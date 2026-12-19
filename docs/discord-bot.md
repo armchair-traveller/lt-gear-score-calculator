@@ -14,7 +14,9 @@ The integration is an outgoing Discord interaction webhook. It does not run a Ga
 
 The app is registered as a global user-install command in guild, app-DM, and private-channel contexts. A user who installs it can invoke it in supported Discord contexts without installing a guild bot.
 
-The equipment menu contains 14 current endgame choices: `[9999] Armor`, `[sLv5] Accessories`, `[9999] Badge 6`, `[9000] Accessories`, and `[8000] Weapons`. Replaced `[6000] Armor`, `[7000] Accessories`, and `[3500] Badge 6` remain in the image-recognition and scoring catalog but are hidden from the menu. Their classification lives in `legacyGearCategories` in `app/utils/gear.js`; menu visibility does not change what screenshots can be evaluated. Previously registered commands can still submit these supported legacy hints while a command update propagates.
+The 16 endgame choices cover `[sLv10] Weapons`, `[sLv5] Accessories`, `[9999] Armor`, `[9999] Badge 6`, and `[9000] Accessories`. For an sLv10 weapon, choose Direct, Hybrid, or Summon to match your build. The importer defaults to Hybrid when no weapon profile is supplied. Choose Stone for an elemental stone.
+
+Replaced `[8000] Weapons`, `[6000] Armor`, `[7000] Accessories`, and `[3500] Badge 6` remain in the image-recognition and scoring catalog but are hidden from the menu. Their classification lives in `legacyGearCategories` in `app/utils/gear.js`; menu visibility does not change what screenshots can be evaluated. Previously registered commands can still submit these supported legacy hints while a command update propagates.
 
 If equipment identity or any active enchant line cannot be verified, the command gives retry guidance instead of returning a partial or guessed score.
 
@@ -118,7 +120,7 @@ After registration has propagated:
 4. Repeat with `private: true` and confirm only the invoking user sees the response.
 5. Try a screenshot with the title cropped, select `equipment`, and confirm the hint is used.
 6. Try a screenshot whose visible title conflicts with the selected equipment and confirm the fallback scores it using the selected hint.
-7. Test the known Chestplate screenshot and confirm `82%`, tier `SS`, and rating `6.33%`.
+7. Test the Lv.5 Chestplate example from `tests/gear-evaluation.test.js` and confirm `73%`, tier `S`, and rating `6.93%`.
 8. Try an ambiguous enchant row and confirm the command gives retry guidance instead of a score.
 9. Verify the same user-installed command is available in a DM/GDM and a server channel where Discord permits user apps.
 

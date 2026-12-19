@@ -1,10 +1,12 @@
+import gears from '../../utils/gear.js'
+
 export const decimalStats = ['Normal Amplification', 'Boss Amplification', 'Cooldown Reduction']
 
 export const repeatableStats = ['Other (Non-damaging)']
 
-export const qualityOddsGearTypes = ['[sLv5] Accessories', '[9999] Armor', '[9000] Accessories', '[8000] Weapons']
+export const qualityOddsGearTypes = ['[sLv10] Weapons', '[sLv5] Accessories', '[9999] Armor', '[9000] Accessories', '[8000] Weapons']
 
-export const inputEnchantGearTypes = ['[sLv5] Accessories', '[9999] Armor', '[9000] Accessories', '[8000] Weapons']
+export const inputEnchantGearTypes = qualityOddsGearTypes
 
 export const defaultOddsEnchantMethod = 'standard'
 export const platinumHammerElyValue = 150_000_000
@@ -188,6 +190,24 @@ export const traitCatalog = [
 ]
 
 export const recommendedOptionGuide = {
+  '[sLv10] Weapons': {
+    Direct: {
+      main: gears['[sLv10] Weapons'].Direct.Optimal,
+      secondary: ['Minimum Damage', 'Basic Stats %', 'Strength/Magic', 'Basic Stats'],
+    },
+    Hybrid: {
+      main: gears['[sLv10] Weapons'].Hybrid.Optimal,
+      secondary: ['Minimum Damage', 'Back Attack Damage', 'Strength/Magic', 'Basic Stats'],
+    },
+    Summon: {
+      main: gears['[sLv10] Weapons'].Summon.Optimal,
+      secondary: ['Minimum Damage', 'Strength/Magic', 'Attack/Intensity'],
+    },
+    Stone: {
+      main: gears['[sLv10] Weapons'].Stone.Optimal,
+      secondary: ['Minimum Damage', 'Accuracy', 'Back Attack Damage'],
+    },
+  },
   '[sLv5] Accessories': {
     Cloak: {
       main: ['Critical Damage', 'Basic Stats %', 'Attack/Intensity'],

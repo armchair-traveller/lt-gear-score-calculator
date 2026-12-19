@@ -39,8 +39,7 @@ Super doubles Normal's Platinum Hammer count and tradable-item Ely fee.
 ## sLv Special enchant
 
 Special enchant has 100% success and is available only on eligible sLv gear.
-The only eligible family currently represented is Rikimo gear,
-`[sLv5] Accessories`.
+The calculator offers it for `[sLv5] Accessories` and `[sLv10] Weapons`.
 
 | Item variant | Success rate | Ely | Platinum Hammers |
 | ------------ | -----------: | --: | ---------------: |
@@ -74,9 +73,9 @@ tradable-item Ely fee.
 
 ## Planner target guidance
 
-- SSS remains the default benchmark. It is a difficult but reasonable target
-  for a player willing to settle for a decent piece rather than an exceptional
-  one.
+- The default quality target uses the SSS threshold for the item's tier
+  table against its fully upgraded benchmark. The score for the current
+  item uses the selected enchant level and the upgrades on entered lines.
 - For `[sLv5] Accessories`, the practical quick targets are 75%, 80%, and
   85%. Reaching 90% is exceptional and generally not pursued with
   conventional methods; 100% is not a practical target.

@@ -132,18 +132,17 @@ export function sanitizeGearPlan(value) {
     return plan
   }
 
+  const occupied = new Set()
   for (const entry of Object.values(value.slots)) {
     const canonicalEntry = sanitizeGearPlanEntry(entry)
     if (!canonicalEntry) {
       continue
     }
 
-    const slotId = getGearPlanSlotId(
-      canonicalEntry.gearType,
-      canonicalEntry.pieceType,
-    )
-    if (!plan.slots[slotId]) {
-      plan.slots[slotId] = canonicalEntry
+    const slot = getGearPlanSlot(canonicalEntry.gearType, canonicalEntry.pieceType)
+    if (!occupied.has(slot.position)) {
+      occupied.add(slot.position)
+      plan.slots[slot.id] = canonicalEntry
     }
   }
 
@@ -167,7 +166,7 @@ export function sanitizeGearPlanEntry(entry) {
 export function encodeGearPlanShare(plan) {
   const sanitized = sanitizeGearPlan(plan)
   const entries = gearPlanSlots.flatMap((slot) => {
-    const entry = sanitized.slots[getGearPlanSlotId(slot.gearType, slot.pieceType)]
+    const entry = sanitized.slots[slot.id]
     return entry ? [encodeShareState(entry)] : []
   })
 
@@ -206,7 +205,7 @@ export function parseGearPlanShare(value) {
     }
 
     return {
-      plan,
+      plan: parseGearPlanStrict(plan),
       error: '',
     }
   }

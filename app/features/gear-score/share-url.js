@@ -1,9 +1,9 @@
-import gears from '../../utils/gear.js'
+import gears, { getGearPieceNames } from '../../utils/gear.js'
 import { statIndex } from './data.js'
 
 export function encodeShareState({ gearType, pieceType, statType, statInput }) {
   const gearNum = Object.keys(gears).reverse().indexOf(gearType).toString().padStart(2, '0')
-  const pieceNum = Object.keys(gears[gearType]).indexOf(pieceType)
+  const pieceNum = getGearPieceNames(gearType).indexOf(pieceType)
   const statNums = []
 
   statType.forEach((stat) => {
@@ -29,7 +29,7 @@ export function getShareParams({ itemString, enchantLevel, includeEnchantLevel }
 
 export function parseShareState(value) {
   const gearName = Object.keys(gears).reverse()[parseInt(value.slice(0, 2))]
-  const pieceName = Object.keys(gears[gearName])[parseInt(value.slice(2, 3))]
+  const pieceName = getGearPieceNames(gearName)[parseInt(value.slice(2, 3))]
   const statNames = []
   const statValues = []
 
@@ -42,7 +42,7 @@ export function parseShareState(value) {
 
   if (
     !Object.keys(gears).includes(gearName) ||
-    !Object.keys(gears[gearName]).includes(pieceName) ||
+    !getGearPieceNames(gearName).includes(pieceName) ||
     statNames.map((item) => statIndex.includes(item)).includes(false) ||
     statValues.map((item) => item < 100000 && item >= 0).includes(false)
   ) {

@@ -2,14 +2,8 @@ import {
   encodeShareState,
   getShareParams,
 } from '../gear-score/share-url.js'
+import { getProjectionEnchantLevel } from '../../utils/gear.js'
 import { sanitizeGearPlanEntry } from './plan-state.js'
-
-const finalEnchantLevelByGearType = new Map([
-  ['[sLv5] Accessories', 5],
-  ['[9999] Armor', 5],
-  ['[9000] Accessories', 4],
-  ['[8000] Weapons', 4],
-])
 
 export function getGearPlanEntryCalculatorPath(entryOrSlot) {
   const rawEntry = getEntry(entryOrSlot)
@@ -19,11 +13,11 @@ export function getGearPlanEntryCalculatorPath(entryOrSlot) {
   }
 
   const itemString = encodeShareState(entry)
-  const enchantLevel = finalEnchantLevelByGearType.get(entry.gearType)
+  const enchantLevel = getProjectionEnchantLevel(entry.gearType)
   const params = getShareParams({
     itemString,
     enchantLevel,
-    includeEnchantLevel: Number.isInteger(enchantLevel),
+    includeEnchantLevel: enchantLevel > 2,
   })
 
   return `/?${params.toString()}`

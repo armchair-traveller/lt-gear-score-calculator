@@ -23,7 +23,7 @@ test('registers one user-installed command with current endgame equipment choice
   assert.ok(choices.length <= 25, 'equipment choices must fit the Discord limit')
   assert.deepEqual(
     [...new Set(choices.map(choice => decodeDiscordEquipmentChoice(choice.value).gearType))],
-    ['[sLv5] Accessories', '[9999] Armor', '[9999] Badge 6', '[9000] Accessories', '[8000] Weapons'],
+    ['[sLv10] Weapons', '[sLv5] Accessories', '[9999] Armor', '[9999] Badge 6', '[9000] Accessories'],
   )
   assert.equal(new Set(choices.map(choice => choice.name)).size, choices.length)
   assert.equal(new Set(choices.map(choice => choice.value)).size, choices.length)
@@ -45,12 +45,14 @@ test('decodes catalog-backed choices, including legacy hints from older command 
     { gearType: '[9999] Armor', pieceType: 'Chestplate' },
   )
   for (const [gearType, pieceType] of [
+    ['[8000] Weapons', 'Weapon'],
     ['[6000] Armor', 'Chestplate'],
     ['[7000] Accessories', 'Cloak'],
     ['[3500] Badge 6', 'Badge'],
   ]) {
     assert.deepEqual(decodeDiscordEquipmentChoice(`${gearType}::${pieceType}`), { gearType, pieceType })
   }
+  assert.equal(decodeDiscordEquipmentChoice('[sLv10] Weapons::Potential Levels'), null)
   assert.equal(decodeDiscordEquipmentChoice('[9999] Armor::Missing'), null)
   assert.equal(decodeDiscordEquipmentChoice('[5000] Accessories::Crystal'), null)
   assert.equal(decodeDiscordEquipmentChoice('[9999] Armor::Chestplate::extra'), null)

@@ -1,19 +1,40 @@
+import gears from '../../utils/gear.js'
+
+function slot(gearType, pieceType, position = pieceType) {
+  return {
+    gearType,
+    pieceType,
+    position,
+    variantLabel: position === pieceType ? gearType.split(' ')[0] : pieceType,
+    id: getGearPlanSlotId(gearType, pieceType),
+    upgradeCount: gears[gearType]['Potential Levels'],
+  }
+}
+
+// Each position counts once. Keep the original gear and piece IDs in
+// storage and share links, including older weapons and stones.
 export const gearPlanSlots = [
-  { gearType: '[sLv5] Accessories', pieceType: 'Cloak', upgradeCount: 3 },
-  { gearType: '[sLv5] Accessories', pieceType: 'Earrings', upgradeCount: 3 },
-  { gearType: '[sLv5] Accessories', pieceType: 'Ring', upgradeCount: 3 },
-  { gearType: '[9999] Armor', pieceType: 'Helmet', upgradeCount: 3 },
-  { gearType: '[9999] Armor', pieceType: 'Chestplate', upgradeCount: 3 },
-  { gearType: '[9999] Armor', pieceType: 'Fauld', upgradeCount: 3 },
-  { gearType: '[9999] Armor', pieceType: 'Gloves', upgradeCount: 3 },
-  { gearType: '[9999] Armor', pieceType: 'Boots', upgradeCount: 3 },
-  { gearType: '[9999] Badge 6', pieceType: 'Badge', upgradeCount: 0 },
-  { gearType: '[9000] Accessories', pieceType: 'Crystal', upgradeCount: 2 },
-  { gearType: '[9000] Accessories', pieceType: 'Glasses', upgradeCount: 2 },
-  { gearType: '[9000] Accessories', pieceType: 'Stockings', upgradeCount: 2 },
-  { gearType: '[8000] Weapons', pieceType: 'Weapon', upgradeCount: 2 },
-  { gearType: '[8000] Weapons', pieceType: 'Stone', upgradeCount: 2 },
+  slot('[sLv5] Accessories', 'Cloak'),
+  slot('[sLv5] Accessories', 'Earrings'),
+  slot('[sLv5] Accessories', 'Ring'),
+  slot('[9999] Armor', 'Helmet'),
+  slot('[9999] Armor', 'Chestplate'),
+  slot('[9999] Armor', 'Fauld'),
+  slot('[9999] Armor', 'Gloves'),
+  slot('[9999] Armor', 'Boots'),
+  slot('[9999] Badge 6', 'Badge'),
+  slot('[9000] Accessories', 'Crystal'),
+  slot('[9000] Accessories', 'Glasses'),
+  slot('[9000] Accessories', 'Stockings'),
+  slot('[sLv10] Weapons', 'Hybrid', 'Weapon'),
+  slot('[sLv10] Weapons', 'Direct', 'Weapon'),
+  slot('[sLv10] Weapons', 'Summon', 'Weapon'),
+  slot('[8000] Weapons', 'Weapon'),
+  slot('[sLv10] Weapons', 'Stone'),
+  slot('[8000] Weapons', 'Stone'),
 ]
+
+export const gearPlanPositions = Object.groupBy(gearPlanSlots, slot => slot.position)
 
 export const gearPlanStorageKey = 'ltGearPlanV1'
 export const gearPlanDeviceMetaStorageKey = 'ltGearPlanDeviceMetaV1'

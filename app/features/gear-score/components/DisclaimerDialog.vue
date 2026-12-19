@@ -23,7 +23,7 @@ const {
           This calculator only scores one item. Your other stats, class behavior, summons, and content can change the real value of a piece.
         </p>
         <p>
-          Ratings are based on +0 unupgraded enchant values. Extra stats from level 3-5 enchants increase score and should not be read as the same thing as +0 enchants.
+          Ratings use the base damage weights. Scores account for the selected enchant level, so choose the level shown on your item.
         </p>
         <ul class="list-disc space-y-2 pl-5">
           <li>Minimum Damage only applies while your minimum is lower than your maximum.</li>

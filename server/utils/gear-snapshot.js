@@ -31,6 +31,7 @@ const itemImageKeys = new Set([
   'Cloak_7000.png',
   'Cloak_sLv5.png',
   'Crystal_9000.png',
+  'Direct_sLv10.png',
   'Earrings_7000.png',
   'Earrings_sLv5.png',
   'Fauld_6000.png',
@@ -40,10 +41,13 @@ const itemImageKeys = new Set([
   'Gloves_9999.png',
   'Helmet_6000.png',
   'Helmet_9999.png',
+  'Hybrid_sLv10.png',
   'Ring_7000.png',
   'Ring_sLv5.png',
   'Stockings_9000.png',
   'Stone_8000.png',
+  'Stone_sLv10.png',
+  'Summon_sLv10.png',
   'Weapon_8000.png',
 ])
 

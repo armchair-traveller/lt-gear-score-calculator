@@ -33,7 +33,7 @@ const chestplateExtraction = {
   ],
 }
 
-test('evaluates a normalized screenshot with the existing scoring and snapshot contracts', () => {
+test('scores a fully upgraded chestplate against its Lv.5 rating cap', () => {
   const imported = normalizeExtraction(
     chestplateExtraction,
     '[9999] Armor',
@@ -44,10 +44,10 @@ test('evaluates a normalized screenshot with the existing scoring and snapshot c
   const evaluation = evaluateImportedGear(imported)
 
   assert.deepEqual(evaluation.summary, {
-    score: 90,
-    tier: 'SS',
+    score: 73,
+    tier: 'S',
     rating: 6.93,
-    scoreText: '90%',
+    scoreText: '73%',
     ratingText: '6.93%',
   })
   assert.equal(evaluation.inputEnchantLevel, 5)
@@ -60,8 +60,8 @@ test('evaluates a normalized screenshot with the existing scoring and snapshot c
   ])
   assert.deepEqual(evaluation.statInputs, [117, 9, 303, 21, 24011])
   assert.equal(evaluation.projection.available, false)
-  assert.equal(evaluation.snapshotPayload.current.value, '90%')
-  assert.equal(evaluation.snapshotPayload.current.tier, 'SS')
+  assert.equal(evaluation.snapshotPayload.current.value, '73%')
+  assert.equal(evaluation.snapshotPayload.current.tier, 'S')
   assert.equal(evaluation.snapshotPayload.itemImageKey, 'Chestplate_9999.png')
   assert.equal(evaluation.snapshotPayload.lines.length, 5)
   assert.match(evaluation.sharePath, /^\/\?it=/)
@@ -309,16 +309,17 @@ test('exposes missing-line, unsupported-equipment, and out-of-range fallback cod
   )
 })
 
-test('exposes all 23 supported equipment hints with reversible values', () => {
+test('exposes all 27 supported equipment hints with reversible values', () => {
   const options = getSupportedEquipmentOptions()
 
-  assert.equal(options.length, 23)
+  assert.equal(options.length, 27)
   options.forEach((option) => {
     assert.deepEqual(parseEquipmentOption(option.value), {
       gearType: option.gearType,
       pieceType: option.pieceType,
     })
   })
+  assert.equal(parseEquipmentOption('[sLv10] Weapons::Potential Levels'), null)
   assert.equal(parseEquipmentOption('[4000] Weapon::Weapon'), null)
   assert.equal(parseEquipmentOption('unknown'), null)
 })
@@ -349,3 +350,49 @@ function createNormalizedLine(stat, value, status = 'matched') {
     reason: 'Ready to apply',
   }
 }
+
+test('sLv10 Hybrid projections match the same item at intermediate and final levels', () => {
+  for (const [level, values, score] of [
+    [2, [220, 168, 18, 19, 301], 85],
+    [3, [246, 188, 19, 20, 336], 86],
+    [5, [298, 228, 21, 22, 406], 88],
+  ]) {
+    const item = gears['[sLv10] Weapons'].Hybrid
+    const evaluation = evaluateImportedGear({
+      gearType: '[sLv10] Weapons',
+      pieceType: 'Hybrid',
+      equipment: { status: 'resolved', source: 'hint' },
+      inputEnchantLevel: level,
+      lines: item.Optimal.map((stat, index) => createNormalizedLine(stat, values[index])),
+    })
+
+    assert.equal(evaluation.summary.score, score)
+    assert.equal(evaluation.projection.available, level < 5)
+    assert.equal(evaluation.projection.finalUpgrade, 'Ascended')
+    assert.equal(evaluation.projection.finalEnchantLevel, 5)
+    assert.equal(evaluation.projection.score, '88%')
+    assert.equal(evaluation.projection.rating, '10.82%')
+    assert.equal(evaluation.result.individual[0].potentialMaxPerc, 87)
+    assert.equal(evaluation.result.qualityOdds.targetQuality, 91)
+    assert.equal(evaluation.snapshotPayload.itemImageKey, 'Hybrid_sLv10.png')
+  }
+})
+
+test('recognizes Lv.5 rolls on sLv10 weapons and stones using their distinct caps', () => {
+  for (const [pieceType, cap] of [['Direct', 339], ['Hybrid', 339], ['Summon', 339], ['Stone', 209]]) {
+    const gearType = '[sLv10] Weapons'
+    const imported = normalizeExtraction({
+      gearType,
+      pieceType,
+      equipmentVisible: true,
+      confidence: 0.99,
+      lines: [createLine(`Lv. 5 Maximum Damage +${cap} [100%]`, 'Maximum Damage', cap, 100)],
+    }, gearType, pieceType, gears)
+    const evaluation = evaluateImportedGear(imported)
+
+    assert.equal(evaluation.inputEnchantLevel, 5)
+    assert.equal(evaluation.snapshotPayload.lines[0].currentMetric, '100%')
+    assert.equal(evaluation.snapshotPayload.itemImageKey, `${pieceType}_sLv10.png`)
+    assert.match(evaluation.shareQuery, /&el=5$/)
+  }
+})

@@ -1,9 +1,6 @@
 import { computed, ref, unref } from 'vue'
-import gears from '@/utils/gear.js'
-import {
-  gearPlanSlots,
-  getGearPlanSlotId,
-} from '@/features/gear-plan/data.js'
+import gears, { getGearImageKey } from '@/utils/gear.js'
+import { gearPlanPositions } from '@/features/gear-plan/data.js'
 import { calculateGearPlanItem } from '@/features/gear-score/score-calculation.js'
 
 const imgUrls = import.meta.glob('../../assets/*.png', {
@@ -14,12 +11,13 @@ const imgUrls = import.meta.glob('../../assets/*.png', {
 export function useGearPlanReadModel(plan, options = {}) {
   const sortMode = options.sortMode ?? ref('impact')
 
-  const slotModels = computed(() => gearPlanSlots.map((slot, index) => {
-    const id = getGearPlanSlotId(slot.gearType, slot.pieceType)
-    const item = gears[slot.gearType][slot.pieceType]
-    const entry = unref(plan)?.slots?.[id]
+  const slotModels = computed(() => Object.values(gearPlanPositions).map((variants, index) => {
+    const entries = unref(plan)?.slots
+    const slot = variants.find(variant => entries?.[variant.id]) ?? variants[0]
+    const details = getSlotDetails(slot)
+    const entry = entries?.[slot.id]
     const result = calculateGearPlanItem({
-      item,
+      item: details.item,
       statTypes: entry?.statType ?? [],
       statInputs: entry?.statInput ?? [],
       upgradeCount: slot.upgradeCount,
@@ -27,13 +25,10 @@ export function useGearPlanReadModel(plan, options = {}) {
     })
 
     return {
-      ...slot,
-      id,
+      ...details,
       index,
-      item,
       entry,
       result,
-      image: getItemImage(slot.pieceType, slot.gearType),
     }
   }))
 
@@ -111,8 +106,13 @@ export function useGearPlanReadModel(plan, options = {}) {
   }
 }
 
-function getItemImage(piece, category) {
-  return imgUrls[`../../assets/${piece}_${category.slice(1, 5)}.png`] ?? ''
+export function getSlotDetails(slot) {
+  const imageKey = getGearImageKey(slot.gearType, slot.pieceType)
+  return {
+    ...slot,
+    item: gears[slot.gearType][slot.pieceType],
+    image: imgUrls[`../../assets/${imageKey}`] ?? '',
+  }
 }
 
 export function getGearPlanPrimaryReason(slot) {

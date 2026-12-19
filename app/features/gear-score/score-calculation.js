@@ -186,6 +186,7 @@ export function calculateGearScore({
   remainingPotentialMultiplier,
   futurePotentialMultiplier,
 }) {
+  const appliedLevels = futurePotentialMultiplier - remainingPotentialMultiplier
   let totalDI = 0
   let potentialGainMin = 0
   let potentialGainMax = 0
@@ -216,14 +217,14 @@ export function calculateGearScore({
       potentialGainMax += pot[1] / maxValue * maxDI
     }
 
-    const singleTier = getTierForPercent(currentValue / maxValue * 100, tierEquivalence, tierAvailable)
-    const potentialTierMin = getTierForPercent(potentialValueMin / maxValue * 100, tierEquivalence, tierAvailable)
-    const potentialTierMax = getTierForPercent(potentialValueMax / maxValue * 100, tierEquivalence, tierAvailable)
+    const currentMax = getFinalStatValue(statInfo, appliedLevels)
+    const projectedMinCap = normalizeStatValue(statInfo, maxValue + pot[0] * futurePotentialMultiplier)
+    const projectedMaxCap = getFinalStatValue(statInfo, futurePotentialMultiplier)
     const individual = result.individual[i]
 
     individual.DI = res.toFixed(2)
-    individual.percent = parseInt(currentValue / maxValue * 100)
-    individual.tier = singleTier
+    individual.percent = Math.floor(currentValue / currentMax * 100)
+    individual.tier = getTierForPercent(individual.percent, tierEquivalence, tierAvailable)
     individual.potentialMin = formatStatValue(potentialValueMin, stat)
     individual.potentialMax = formatStatValue(potentialValueMax, stat)
 
@@ -232,44 +233,41 @@ export function calculateGearScore({
       individual.potentialMaxPerc = 0
     }
     else {
-      individual.potentialMinPerc = parseInt(potentialValueMin / maxValue * 100)
-      individual.potentialMaxPerc = parseInt(potentialValueMax / maxValue * 100)
+      individual.potentialMinPerc = Math.floor(potentialValueMin / projectedMinCap * 100)
+      individual.potentialMaxPerc = Math.floor(potentialValueMax / projectedMaxCap * 100)
       validStats[i] = stat
     }
 
     individual.potentialDIMin = parseFloat(potentialValueMin / maxValue * maxDI).toFixed(2)
     individual.potentialDIMax = parseFloat(potentialValueMax / maxValue * maxDI).toFixed(2)
-    individual.potentialTierMin = potentialTierMin
-    individual.potentialTierMax = potentialTierMax
+    individual.potentialTierMin = getTierForPercent(individual.potentialMinPerc, tierEquivalence, tierAvailable)
+    individual.potentialTierMax = getTierForPercent(individual.potentialMaxPerc, tierEquivalence, tierAvailable)
   }
 
   result.DI = totalDI.toFixed(2)
-  const itemDI = parseInt(totalDI / item.DI * 100)
-  result.percent = itemDI
-  result.tier = getTierForPercent(itemDI, tierEquivalence, tierAvailable)
+  // Upstream adjusts the base rating only for occupied lines. Both ends
+  // of a variable upgrade range use the guaranteed gain as their baseline.
+  const currentCap = item.DI + potentialGainMax * appliedLevels
+  result.percent = Math.floor(totalDI / currentCap * 100)
+  result.tier = getTierForPercent(result.percent, tierEquivalence, tierAvailable)
 
-  const potentialMin = parseInt((potentialGainMin * remainingPotentialMultiplier + totalDI) / item.DI * 100)
-  const potentialMax = parseInt((potentialGainMax * remainingPotentialMultiplier + totalDI) / item.DI * 100)
+  const projectedCap = item.DI + potentialGainMin * futurePotentialMultiplier
   const potentialDIMin = potentialGainMin * remainingPotentialMultiplier + totalDI
   const potentialDIMax = potentialGainMax * remainingPotentialMultiplier + totalDI
 
+  const potentialMin = Math.floor(potentialDIMin / projectedCap * 100)
+  const potentialMax = Math.floor(potentialDIMax / projectedCap * 100)
   let potentialText = potentialMin + '%'
   let potentialDIText = potentialDIMin.toFixed(2) + '%'
   if (potentialMin !== potentialMax) {
     potentialText += ' ~ ' + potentialMax + '%'
+  }
+  if (potentialDIMin.toFixed(2) !== potentialDIMax.toFixed(2)) {
     potentialDIText += ' ~ ' + potentialDIMax.toFixed(2) + '%'
   }
 
-  let finalTierMin = 'F'
-  let finalTierMax = 'F'
-  tierAvailable.forEach((entry) => {
-    if (potentialMin >= parseInt(tierEquivalence[entry].Penta)) {
-      finalTierMin = entry
-    }
-    if (potentialMax >= parseInt(tierEquivalence[entry].Penta)) {
-      finalTierMax = entry
-    }
-  })
+  const finalTierMin = getTierForPercent(potentialMin, tierEquivalence, tierAvailable)
+  const finalTierMax = getTierForPercent(potentialMax, tierEquivalence, tierAvailable)
 
   let potentialTierText = finalTierMin
   if (finalTierMin !== finalTierMax) {
@@ -331,6 +329,15 @@ export function getGearQualityBenchmark(item, upgradeCount, lineWeights = []) {
     return 0
   }
 
+  // The catalog's base DI can differ from the sum of the optimal lines.
+  // Keep that baseline and add just the upgrade portion of those lines.
+  if (Number.isFinite(item.DI) && !lineWeights.length) {
+    return item.Optimal.reduce((total, stat) => {
+      const info = item.Stats[stat]
+      return total + getStatRatingForValue(info, info.Potential[1] * upgradeCount)
+    }, item.DI)
+  }
+
   return item.Optimal.reduce((total, stat, index) => {
     const statInfo = item.Stats[stat]
     const weight = Number.isFinite(lineWeights[index]) ? lineWeights[index] : 1
@@ -338,14 +345,9 @@ export function getGearQualityBenchmark(item, upgradeCount, lineWeights = []) {
   }, 0)
 }
 
-export function getDefaultQualityTargetPercent({ item, tierEquivalence, upgradeCount }) {
-  const legacyTargetPercent = parseFloat(tierEquivalence?.SSS?.Penta)
-  const benchmarkDI = getGearQualityBenchmark(item, upgradeCount)
-  if (!item || !Number.isFinite(legacyTargetPercent) || benchmarkDI <= 0) {
-    return 0
-  }
-
-  return item.DI * legacyTargetPercent / benchmarkDI
+export function getDefaultQualityTargetPercent({ tierEquivalence }) {
+  const target = parseFloat(tierEquivalence?.SSS?.Penta)
+  return Number.isFinite(target) ? target : 0
 }
 
 export function calculateGearPlanItem({

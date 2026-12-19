@@ -35,6 +35,7 @@ const {
   getInputMaxValue,
   clearStatInputs,
   getSelectedRating,
+  getMaxRating,
   isInputOverMax,
   getLineMaxSummaryText,
 } = useGearScoreCalculatorContext()
@@ -47,7 +48,7 @@ const ratingSummary = computed(() => {
   }
 
   const selectedRating = getSelectedRating().toFixed(2)
-  const maxRating = currentItem.value.DI.toFixed(2)
+  const maxRating = getMaxRating().toFixed(2)
 
   return selectedRating === maxRating
     ? `Max rating ${maxRating}%`

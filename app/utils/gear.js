@@ -1,4 +1,297 @@
 const gears = {
+  "[sLv10] Weapons":{
+    "Direct":{
+      "DI": 11.318,
+      "Stats":{
+        "Maximum Damage":{
+          "Value": 261,
+          "DI": 2.178,
+          "Potential": [26,26]
+        },
+        "Critical Damage":{
+          "Value": 201,
+          "DI": 2.293,
+          "Potential": [20,20]
+        },
+        "Back Attack Damage":{
+          "Value": 301,
+          "DI": 2.512,
+          "Potential": [30,30]
+        },
+        "Attack/Intensity %":{
+          "Value": 21,
+          "DI": 2.649,
+          "Potential": [1,1]
+        },
+        "Attack/Intensity":{
+          "Value": 351,
+          "DI": 1.685,
+          "Potential": [35,35]
+        },
+        "Basic Stats %":{
+          "Value": 21,
+          "DI": 1.176,
+          "Potential": [1,1]
+        },
+        "Basic Stats":{
+          "Value": 24001,
+          "DI": 0.723,
+          "Potential": [2400,2400]
+        },
+        "Minimum Damage":{
+          "Value": 261,
+          "DI": 2.256,
+          "Potential": [26,26]
+        },
+        "Strength/Magic":{
+          "Value": 30001,
+          "DI": 0.903,
+          "Potential": [3000,3000]
+        },
+        "Defense Penetration":{
+          "Value": 51,
+          "DI": 1.10,
+          "Potential": [6,6]
+        },
+        "Static Damage %":{
+          "Value": 21,
+          "DI": 0.487,
+          "Potential": [1,1]
+        },
+        "Boss Added %":{
+          "Value": 21,
+          "DI": 0.468,
+          "Potential": [1,1]
+        },
+        "Normal Added %":{
+          "Value": 21,
+          "DI": 0.445,
+          "Potential": [1,1]
+        },
+      },
+      "Optimal": ["Maximum Damage", "Critical Damage", "Back Attack Damage", "Attack/Intensity %", "Attack/Intensity"],
+      "Type": "Type A"
+    },
+    "Hybrid":{
+      "DI": 9.874,
+      "Stats":{
+        "Maximum Damage":{
+          "Value": 261,
+          "DI": 2.178,
+          "Potential": [26,26]
+        },
+        "Critical Damage":{
+          "Value": 201,
+          "DI": 2.341,
+          "Potential": [20,20]
+        },
+        "Attack/Intensity %":{
+          "Value": 21,
+          "DI": 2.153,
+          "Potential": [1,1]
+        },
+        "Basic Stats %":{
+          "Value": 21,
+          "DI": 1.667,
+          "Potential": [1,1]
+        },
+        "Attack/Intensity":{
+          "Value": 351,
+          "DI": 1.534,
+          "Potential": [35,35]
+        },
+        "Back Attack Damage":{
+          "Value": 301,
+          "DI": 1.675,
+          "Potential": [30,30]
+        },
+        "Basic Stats":{
+          "Value": 24001,
+          "DI": 0.913,
+          "Potential": [2400,2400]
+        },
+        "Minimum Damage":{
+          "Value": 261,
+          "DI": 2.256,
+          "Potential": [26,26]
+        },
+        "Strength/Magic":{
+          "Value": 30001,
+          "DI": 1.141,
+          "Potential": [3000,3000]
+        },
+        "Defense Penetration":{
+          "Value": 51,
+          "DI": 0.8,
+          "Potential": [6,6]
+        },
+        "Static Damage %":{
+          "Value": 21,
+          "DI": 0.543,
+          "Potential": [1,1]
+        },
+        "Boss Added %":{
+          "Value": 21,
+          "DI": 0.528,
+          "Potential": [1,1]
+        },
+        "Normal Added %":{
+          "Value": 21,
+          "DI": 0.491,
+          "Potential": [1,1]
+        },
+      },
+      "Optimal": ["Maximum Damage", "Critical Damage", "Attack/Intensity %", "Basic Stats %", "Attack/Intensity"],
+      "Type": "Type A"
+    },
+    "Summon":{
+      "DI": 9.557,
+      "Stats":{
+        "Maximum Damage":{
+          "Value": 261,
+          "DI": 2.178,
+          "Potential": [26,26]
+        },
+        "Critical Damage":{
+          "Value": 201,
+          "DI": 2.468,
+          "Potential": [20,20]
+        },
+        "Attack/Intensity %":{
+          "Value": 21,
+          "DI": 1.791,
+          "Potential": [1,1]
+        },
+        "Basic Stats %":{
+          "Value": 21,
+          "DI": 2.011,
+          "Potential": [1,1]
+        },
+        "Basic Stats":{
+          "Value": 24001,
+          "DI": 1.110,
+          "Potential": [2400,2400]
+        },
+        "Minimum Damage":{
+          "Value": 261,
+          "DI": 2.256,
+          "Potential": [26,26]
+        },
+        "Attack/Intensity":{
+          "Value": 351,
+          "DI": 1.232,
+          "Potential": [35,35]
+        },
+        "Strength/Magic":{
+          "Value": 30001,
+          "DI": 1.387,
+          "Potential": [3000,3000]
+        },
+        "Back Attack Damage":{
+          "Value": 301,
+          "DI": 0.837,
+          "Potential": [30,30]
+        },
+        "Defense Penetration":{
+          "Value": 51,
+          "DI": 0.3,
+          "Potential": [6,6]
+        },
+        "Static Damage %":{
+          "Value": 21,
+          "DI": 0.614,
+          "Potential": [1,1]
+        },
+        "Boss Added %":{
+          "Value": 21,
+          "DI": 0.601,
+          "Potential": [1,1]
+        },
+        "Normal Added %":{
+          "Value": 21,
+          "DI": 0.551,
+          "Potential": [1,1]
+        },
+      },
+      "Optimal": ["Maximum Damage", "Critical Damage", "Attack/Intensity %", "Basic Stats %", "Basic Stats"],
+      "Type": "Type A"
+    },
+    "Stone":{
+      "DI": 5.072,
+      "Stats":{
+        "Maximum Damage":{
+          "Value": 161,
+          "DI": 1.344,
+          "Potential": [16,16]
+        },
+        "Minimum Damage":{
+          "Value": 161,
+          "DI": 1.392,
+          "Potential": [16,16]
+        },
+        "Strength/Magic %":{
+          "Value": 13,
+          "DI": 1.032,
+          "Potential": [1,1]
+        },
+        "Attack/Intensity":{
+          "Value": 201,
+          "DI": 0.878,
+          "Potential": [20,20]
+        },
+        "Basic Stats":{
+          "Value": 14001,
+          "DI": 0.426,
+          "Potential": [1400,1400]
+        },
+        "Accuracy":{
+          "Value": 71,
+          "DI": 0.878,
+          "Potential": [7,7]
+        },
+        "Back Attack Damage":{
+          "Value": 201,
+          "DI": 1.118,
+          "Potential": [20,20]
+        },
+        "Strength/Magic":{
+          "Value": 18001,
+          "DI": 0.548,
+          "Potential": [1800,1800]
+        },
+        "Static Damage %":{
+          "Value": 13,
+          "DI": 0.336,
+          "Potential": [1,1]
+        },
+        "Boss Added":{
+          "Value": 48001,
+          "DI": 0.17,
+          "Potential": [4800,4800]
+        },
+        "Normal Added":{
+          "Value": 48001,
+          "DI": 0.15,
+          "Potential": [4800,4800]
+        },
+        "Stamina": {
+          "Value": 18001,
+          "DI": 0,
+          "Potential": [1800,1800]
+        },
+        "Maximum HP %": {
+          "Value": 13,
+          "DI": 0,
+          "Potential": [1,1]
+        },
+      },
+      "Optimal": ["Maximum Damage", "Strength/Magic %", "Attack/Intensity", "Strength/Magic", "Basic Stats"],
+      "Type": "Type B"
+    },
+    "Sheet Link": "https://docs.google.com/spreadsheets/d/1NOJnyXFQNtGKABTaJVBZ1iLKg5wOQghvcxaZwbarbMk/edit?usp=sharing",
+    "Potential": [0.12, 0.12],
+    "Potential Levels": 3
+  },
   "[sLv5] Accessories":{
     "Cloak":{
       "DI": 5.24,
@@ -232,7 +525,8 @@ const gears = {
       "Type": "Type A"
     },
     "Sheet Link": "",
-    "Potential": [0.12, 0.12]
+    "Potential": [0.12, 0.12],
+    "Potential Levels": 3
   },
   "[9999] Armor":{
     "Helmet":{
@@ -621,7 +915,8 @@ const gears = {
       "Type": "Type A"
     },
     "Sheet Link": "https://docs.google.com/spreadsheets/d/11CI-FMnoX1_D9oPgbY1cAKplOdvaOkkPzZnJ6-3l7IU/edit?usp=sharing",
-    "Potential": [0.15, 0.15]
+    "Potential": [0.15, 0.15],
+    "Potential Levels": 3
   },
   "[9999] Badge 6":{
     "Badge":{
@@ -657,7 +952,8 @@ const gears = {
       "Type": "Type A"
     },
     "Sheet Link": "https://docs.google.com/spreadsheets/d/13G6ct9OnSOMgInuzfXMjoHq6BKKzgI9zEYF8CvrMxrE/edit?usp=sharing",
-    "Potential": [0, 0]
+    "Potential": [0, 0],
+    "Potential Levels": 0
   },
   "[9000] Accessories":{
     "Crystal":{
@@ -862,7 +1158,8 @@ const gears = {
       "Type": "Type A"
     },
     "Sheet Link": "https://docs.google.com/spreadsheets/d/1sN-2_7OVKn_fZlMOOreEBq2J3160lEsZrfShgoXFYWE/edit?usp=sharing",
-    "Potential": [0.12, 0.12]
+    "Potential": [0.12, 0.12],
+    "Potential Levels": 2
   },
   "[8000] Weapons":{
     "Weapon":{
@@ -1020,7 +1317,8 @@ const gears = {
       "Type": "Type B"
     },
     "Sheet Link": "https://docs.google.com/spreadsheets/d/1NOJnyXFQNtGKABTaJVBZ1iLKg5wOQghvcxaZwbarbMk/edit?usp=sharing",
-    "Potential": [0.12, 0.12]
+    "Potential": [0.12, 0.12],
+    "Potential Levels": 2
   },
   "[7000] Accessories":{
     "Cloak":{
@@ -1225,7 +1523,8 @@ const gears = {
       "Type": "Type A"
     },
     "Sheet Link": "https://docs.google.com/spreadsheets/d/1jwj8XJT2Ing0JhxWCEX9TnT86gB869AvHGMulF6yt5o/edit?usp=sharing",
-    "Potential": [0.07, 0.15]
+    "Potential": [0.07, 0.15],
+    "Potential Levels": 2
   },
   "[6000] Armor":{
     "Helmet":{
@@ -1539,7 +1838,8 @@ const gears = {
       "Type": "Type A"
     },
     "Sheet Link": "https://docs.google.com/spreadsheets/d/1orT5LEc09Cux9s3Ocmau4BRIHxCNa8t9j0Ibj2UOHUI/edit?usp=sharing",
-    "Potential": [0.07, 0.15]
+    "Potential": [0.07, 0.15],
+    "Potential Levels": 2
   },
   "[5000] Accessories":{
     "Crystal":{
@@ -1639,7 +1939,8 @@ const gears = {
       "Type": "Type C"
     },
     "Sheet Link": "https://docs.google.com/spreadsheets/d/1v-KGbiRoQkTeyNeCVOcQZJNZH1Up5tgwJh7uOiNIoqM/edit?usp=sharing",
-    "Potential": [1, 0.15]
+    "Potential": [1, 0.15],
+    "Potential Levels": 2
   },
   "[4000] Weapon":{
     "Weapon":{
@@ -1675,7 +1976,8 @@ const gears = {
       "Type": "Type A"
     },
     "Sheet Link": "https://docs.google.com/spreadsheets/d/1A-ZMlTiZ2Qfn0QLZqi0JNtsZpmdDb-3zy6c_4sKDzF0/edit?usp=sharing",
-    "Potential": [1, 0.15]
+    "Potential": [1, 0.15],
+    "Potential Levels": 2
   },
   "[3500] Badge 6":{
     "Badge":{
@@ -1711,11 +2013,33 @@ const gears = {
       "Type": "Type A"
     },
     "Sheet Link": "https://docs.google.com/spreadsheets/d/15i1iPZVCE6WbMmE47cx-dCk1X5KPqVEGCa_O-j4pzIw/edit?usp=sharing",
-    "Potential": [0, 0]
+    "Potential": [0, 0],
+    "Potential Levels": 0
   }
 }
 
+export function getGearPieceNames(gearType, catalog = gears) {
+  const category = catalog?.[gearType]
+  return Object.keys(category ?? {}).filter(key => category[key]?.Stats)
+}
+
+export function getGearImageKey(gearType, pieceType) {
+  const level = gearType.slice(1, gearType.indexOf(']'))
+  return `${pieceType}_${level}.png`
+}
+
+export function getProjectionEnchantLevel(gearType) {
+  return 2 + (gears[gearType]?.['Potential Levels'] ?? 0)
+}
+
+export function getFinalUpgrade(gearType) {
+  const level = getProjectionEnchantLevel(gearType)
+  if (level === 2) return ''
+  return level === 5 ? 'Ascended' : 'Lucent'
+}
+
 export const legacyGearCategories = Object.freeze([
+  '[8000] Weapons',
   '[6000] Armor',
   '[7000] Accessories',
   '[3500] Badge 6',

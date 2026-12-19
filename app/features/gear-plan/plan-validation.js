@@ -1,8 +1,7 @@
 import gears from '../../utils/gear.js'
 import {
-  gearPlanSlots,
+  gearPlanPositions,
   getGearPlanSlot,
-  getGearPlanSlotId,
 } from './data.js'
 import {
   getFinalStatValue,
@@ -115,19 +114,21 @@ export function parseGearPlanStrict(value) {
   }
 
   const entries = Object.entries(value.slots)
-  if (entries.length > gearPlanSlots.length) {
+  if (entries.length > Object.keys(gearPlanPositions).length) {
     rejectInvalidPlan()
   }
 
   const plan = createEmptyGearPlan()
+  const occupied = new Set()
   for (const [slotId, rawEntry] of entries) {
     const entry = parseGearPlanEntry(rawEntry)
-    const canonicalSlotId = getGearPlanSlotId(entry.gearType, entry.pieceType)
-    if (slotId !== canonicalSlotId || plan.slots[canonicalSlotId]) {
+    const slot = getGearPlanSlot(entry.gearType, entry.pieceType)
+    if (slotId !== slot.id || occupied.has(slot.position)) {
       rejectInvalidPlan()
     }
 
-    plan.slots[canonicalSlotId] = entry
+    occupied.add(slot.position)
+    plan.slots[slot.id] = entry
   }
 
   return plan

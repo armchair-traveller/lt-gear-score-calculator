@@ -8,7 +8,7 @@ import {
   unref,
   watch,
 } from 'vue'
-import { getGearPlanSlotId } from '../features/gear-plan/data.js'
+import { gearPlanPositions, getGearPlanSlot } from '../features/gear-plan/data.js'
 import {
   createEmptyGearPlan,
   parseGearPlanStrict,
@@ -600,14 +600,17 @@ export function createGearPlanPersistence({
       return false
     }
 
-    const slotId = getGearPlanSlotId(entry.gearType, entry.pieceType)
-    return commitLocalPlan({
-      version: 1,
-      slots: {
-        ...(pendingDeviceWrite?.plan ?? planState.value).slots,
-        [slotId]: entry,
-      },
-    })
+    const slot = getGearPlanSlot(entry.gearType, entry.pieceType)
+    if (!slot) {
+      return false
+    }
+
+    const slots = { ...(pendingDeviceWrite?.plan ?? planState.value).slots }
+    for (const variant of gearPlanPositions[slot.position]) {
+      delete slots[variant.id]
+    }
+    slots[slot.id] = entry
+    return commitLocalPlan({ version: 1, slots })
   }
 
   function deleteEntry(slotId) {

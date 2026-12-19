@@ -1,4 +1,4 @@
-import gears, { legacyGearCategories } from '../../app/utils/gear.js'
+import gears, { getGearPieceNames, legacyGearCategories } from '../../app/utils/gear.js'
 
 export const discordInteractionType = Object.freeze({
   ping: 1,
@@ -28,17 +28,15 @@ const hiddenEquipmentChoiceCategories = new Set([
   ...excludedGearCategories,
   ...legacyGearCategories,
 ])
-const metadataKeys = new Set(['Sheet Link', 'Potential'])
 const choiceSeparator = '::'
 
 export function getDiscordEquipmentChoices(gearCatalog = gears) {
-  return Object.entries(gearCatalog).flatMap(([gearType, pieces]) => {
+  return Object.entries(gearCatalog).flatMap(([gearType]) => {
     if (hiddenEquipmentChoiceCategories.has(gearType)) {
       return []
     }
 
-    return Object.keys(pieces)
-      .filter(pieceType => !metadataKeys.has(pieceType))
+    return getGearPieceNames(gearType, gearCatalog)
       .map(pieceType => ({
         name: `${gearType} · ${pieceType}`,
         value: encodeDiscordEquipmentChoice({ gearType, pieceType }),
@@ -52,13 +50,10 @@ export function encodeDiscordEquipmentChoice({ gearType, pieceType }) {
 
 export function decodeDiscordEquipmentChoice(value, gearCatalog = gears) {
   const [gearType, pieceType, ...remainder] = String(value || '').split(choiceSeparator)
-  const choices = gearCatalog?.[gearType]
   if (
     remainder.length
     || excludedGearCategories.has(gearType)
-    || !choices
-    || metadataKeys.has(pieceType)
-    || !Object.hasOwn(choices, pieceType)
+    || !getGearPieceNames(gearType, gearCatalog).includes(pieceType)
   ) {
     return null
   }

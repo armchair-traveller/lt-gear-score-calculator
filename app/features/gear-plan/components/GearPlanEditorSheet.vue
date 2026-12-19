@@ -25,6 +25,8 @@ const {
   gearShareCopyStatus,
   isSharedPreview,
   selectedSlot,
+  editorVariants,
+  selectEditorVariant,
   editorStatOptions,
   editorResult,
   isEditorStatSelectedOnOtherLine,
@@ -81,6 +83,23 @@ function getBreakdownScale(value) {
             >
               Shared planner preview is read-only.
             </div>
+
+            <ToggleGroup
+              v-if="!isSharedPreview && editorVariants.length > 1"
+              type="single"
+              variant="outline"
+              :aria-label="`${selectedSlot.position} type`"
+              :model-value="selectedSlot.id"
+              @update:model-value="selectEditorVariant"
+            >
+              <ToggleGroupItem
+                v-for="variant in editorVariants"
+                :key="variant.id"
+                :value="variant.id"
+              >
+                {{ variant.variantLabel }}
+              </ToggleGroupItem>
+            </ToggleGroup>
 
             <div class="grid grid-cols-3 gap-2">
               <div class="parade-metric p-3">

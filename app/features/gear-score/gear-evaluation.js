@@ -1,4 +1,9 @@
-import gears from '../../utils/gear.js'
+import gears, {
+  getFinalUpgrade,
+  getGearImageKey,
+  getGearPieceNames,
+  getProjectionEnchantLevel,
+} from '../../utils/gear.js'
 import tiers from '../../utils/tiers.js'
 import {
   defaultOddsEnchantMethod,
@@ -65,11 +70,7 @@ export function evaluateImportedGear(importResult, { calculatorPath = '/' } = {}
     0,
     futurePotentialMultiplier - inputUpgradeCount,
   )
-  const qualityTargetPercent = getDefaultQualityTargetPercent({
-    item,
-    tierEquivalence,
-    upgradeCount: futurePotentialMultiplier,
-  })
+  const qualityTargetPercent = getDefaultQualityTargetPercent({ tierEquivalence })
   const { result, validStats } = calculateGearScore({
     gearType,
     item,
@@ -138,13 +139,12 @@ export function evaluateImportedGear(importResult, { calculatorPath = '/' } = {}
 }
 
 export function getSupportedEquipmentOptions() {
-  return Object.entries(gears).flatMap(([gearType, category]) => {
+  return Object.entries(gears).flatMap(([gearType]) => {
     if (excludedGearCategories.has(gearType)) {
       return []
     }
 
-    return Object.keys(category)
-      .filter((pieceType) => !['Sheet Link', 'Potential'].includes(pieceType))
+    return getGearPieceNames(gearType)
       .map((pieceType) => ({
         gearType,
         pieceType,
@@ -156,28 +156,12 @@ export function getSupportedEquipmentOptions() {
 
 export function parseEquipmentOption(value) {
   const [gearType = '', pieceType = ''] = String(value || '').split('::')
-  return gears[gearType]?.[pieceType] && !excludedGearCategories.has(gearType)
+  return getGearPieceNames(gearType).includes(pieceType) && !excludedGearCategories.has(gearType)
     ? { gearType, pieceType }
     : null
 }
 
-export function getProjectionEnchantLevel(gearType) {
-  const gearLevel = parseInt(String(gearType).slice(1, 5))
-  return gearType === '[sLv5] Accessories' || gearLevel >= 9999 ? 5 : 4
-}
-
-export function getFinalUpgrade(gearType) {
-  switch (gearType) {
-    case '[3500] Badge 6':
-    case '[9999] Badge 6':
-      return ''
-    case '[sLv5] Accessories':
-    case '[9999] Armor':
-      return 'Ascended'
-    default:
-      return 'Lucent'
-  }
-}
+export { getFinalUpgrade, getProjectionEnchantLevel }
 
 export function supportsInputEnchantLevel(gearType, item = null) {
   const selectedItem = item || getFirstItem(gearType)
@@ -383,7 +367,7 @@ function buildEvaluationSnapshotPayload({
       ? gearType
       : `${gearType} · ${pieceType}`,
     itemImage: '',
-    itemImageKey: `${pieceType}_${gearType.slice(1, 5)}.png`,
+    itemImageKey: getGearImageKey(gearType, pieceType),
     metricMode: 'score',
     current: {
       value: `${result.percent}%`,
@@ -428,8 +412,6 @@ function getFirstItem(gearType) {
     return null
   }
 
-  const pieceType = Object.keys(category).find(
-    (key) => !['Sheet Link', 'Potential'].includes(key),
-  )
+  const [pieceType] = getGearPieceNames(gearType)
   return category[pieceType]
 }

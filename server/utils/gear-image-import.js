@@ -1,10 +1,7 @@
+import { getGearPieceNames, getProjectionEnchantLevel } from '../../app/utils/gear.js'
+import { inputEnchantGearTypes } from '../../app/features/gear-score/data.js'
+
 const excludedGearCategories = new Set(['[5000] Accessories', '[4000] Weapon'])
-const inputEnchantGearTypes = new Set([
-  '[sLv5] Accessories',
-  '[9999] Armor',
-  '[9000] Accessories',
-  '[8000] Weapons',
-])
 const otherStat = 'Other (Non-damaging)'
 const healthStats = ['Stamina', 'Maximum HP %', 'Maximum HP']
 
@@ -97,7 +94,8 @@ export function getExtractorPrompt() {
     'If the full equipment tooltip is visible, infer the gear category and piece from title, required level, and piece wording.',
     'When equipmentVisible is false, use the provided equipment hint when one exists; otherwise copy the parsing fallback values provisionally.',
     'Use exactly one of the allowed gear categories and piece names from the request context.',
-    'If a visible "Class:" line appears in the equipment details, classify the item as [8000] Weapons / Weapon.',
+    'A visible "Class:" line suggests a weapon. Use the required level to distinguish [8000] Weapons / Weapon from [sLv10] Weapons.',
+    'For [sLv10] Weapons, use Stone for an elemental stone. For other weapons use the supplied Direct, Hybrid, or Summon scoring hint, defaulting to Hybrid.',
     'Keep the raw visible stat wording in statText even when translated differently.',
     'Put only the stat name in statText; do not include the level, +value, or [roll%].',
     'For unenchanted placeholder lines like "Lv. 1 Strength / Magic +1", set ignored true with ignoreReason "Unenchanted placeholder".',
@@ -410,7 +408,7 @@ export function getValidPieceType(gearType, pieceType, gearCatalog) {
 }
 
 export function getPieceNames(gearType, gearCatalog) {
-  return Object.keys(gearCatalog?.[gearType] || {}).filter((key) => !['Sheet Link', 'Potential'].includes(key))
+  return getGearPieceNames(gearType, gearCatalog)
 }
 
 export function getLineMaxValue(statInfo, gearType, level) {
@@ -419,7 +417,7 @@ export function getLineMaxValue(statInfo, gearType, level) {
   }
 
   const baseValue = normalizeNumber(statInfo.Value)
-  if (!inputEnchantGearTypes.has(gearType)) {
+  if (!inputEnchantGearTypes.includes(gearType)) {
     return normalizeStatPrecision(statInfo, baseValue)
   }
 
@@ -916,12 +914,11 @@ function getImportEnchantLevel(lines) {
 }
 
 export function getMaxEnchantLevel(gearType) {
-  if (!inputEnchantGearTypes.has(gearType)) {
+  if (!inputEnchantGearTypes.includes(gearType)) {
     return 2
   }
 
-  const gearLevel = parseInt(String(gearType).slice(1, 5))
-  return gearType === '[sLv5] Accessories' || gearLevel >= 9999 ? 5 : 4
+  return getProjectionEnchantLevel(gearType)
 }
 
 function getGearCategories(gearCatalog) {

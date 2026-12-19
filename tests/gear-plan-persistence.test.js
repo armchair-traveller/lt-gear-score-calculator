@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nextTick, ref } from 'vue'
+import gears from '../app/utils/gear.js'
 import {
   createGearPlanPersistence,
 } from '../app/composables/useGearPlanPersistence.js'
 import {
   createEmptyGearPlan,
+  parseGearPlanStrict,
 } from '../app/features/gear-plan/plan-validation.js'
 import {
   encodeGearPlanShare,
@@ -849,4 +851,38 @@ test('legacy planner share encoding and round-trip remain unchanged', () => {
     plan,
     error: '',
   })
+})
+
+test('weapon profiles replace one another without double-counting a weapon or dropping the stone', (t) => {
+  function weapon(gearType, pieceType) {
+    return {
+      gearType,
+      pieceType,
+      statType: gears[gearType][pieceType].Optimal.slice(),
+      statInput: [10, 10, 10, 0, 0],
+    }
+  }
+
+  const oldWeapon = weapon('[8000] Weapons', 'Weapon')
+  const stone = weapon('[8000] Weapons', 'Stone')
+  const hybrid = weapon('[sLv10] Weapons', 'Hybrid')
+  const direct = weapon('[sLv10] Weapons', 'Direct')
+  const newStone = weapon('[sLv10] Weapons', 'Stone')
+  const persistence = createGearPlanPersistence({
+    auth: createAuth(),
+    storage: createStorage(createPlan(oldWeapon, stone)),
+    request: async () => assert.fail('Unexpected request for a signed-out plan'),
+  })
+  t.after(persistence.dispose)
+
+  assert.deepEqual(persistence.plan.value, createPlan(oldWeapon, stone))
+  assert.equal(persistence.saveEntry(hybrid), true)
+  assert.deepEqual(persistence.plan.value, createPlan(hybrid, stone))
+  assert.equal(persistence.saveEntry(direct), true)
+  assert.equal(persistence.saveEntry(newStone), true)
+  const saved = createPlan(direct, newStone)
+  assert.deepEqual(persistence.plan.value, saved)
+  assert.deepEqual(parseGearPlanShare(encodeGearPlanShare(saved)).plan, saved)
+  assert.throws(() => parseGearPlanStrict(createPlan(hybrid, direct)))
+  assert.throws(() => parseGearPlanStrict(createPlan(stone, newStone)))
 })

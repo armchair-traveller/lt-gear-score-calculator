@@ -4,7 +4,8 @@ import {
   encodeGearPlanShare,
   parseGearPlanShare,
 } from '@/features/gear-plan/plan-state.js'
-import { useGearPlanReadModel } from '@/features/gear-plan/useGearPlanReadModel.js'
+import { gearPlanPositions } from '@/features/gear-plan/data.js'
+import { getSlotDetails, useGearPlanReadModel } from '@/features/gear-plan/useGearPlanReadModel.js'
 import {
   getGearPlanEntryCalculatorPath,
 } from '@/features/gear-plan/gear-share-url.js'
@@ -91,9 +92,16 @@ export function useGearPlan() {
     { immediate: true },
   )
 
-  const selectedSlot = computed(() =>
-    slotModels.value.find((slot) => slot.id === editorSlotId.value) ?? null,
-  )
+  const editorSlot = computed(() => slotModels.value.find(slot => slot.id === editorSlotId.value))
+  const editorVariantId = ref('')
+  const levelDrafts = new Map()
+  const editorVariants = computed(() => gearPlanPositions[editorSlot.value?.position] ?? [])
+  const selectedSlot = computed(() => {
+    const variant = editorVariants.value.find(slot => slot.id === editorVariantId.value)
+    return variant && variant.id !== editorSlot.value.id
+      ? getSlotDetails(variant)
+      : editorSlot.value
+  })
   const selectedItem = computed(() => selectedSlot.value?.item ?? null)
   const editorStatOptions = computed(() => Object.keys(selectedItem.value?.Stats ?? {}))
   const editorResult = computed(() => calculateGearPlanItem({
@@ -124,13 +132,38 @@ export function useGearPlan() {
     }
 
     editorSlotId.value = slotId
-    editorStatType.value = (slot.entry?.statType ?? slot.item.Optimal).slice()
-    editorStatInput.value = slot.entry
-      ? slot.entry.statInput.map((value) => value > 0 ? value : '')
-      : ['', '', '', '', '']
+    editorVariantId.value = slotId
+    levelDrafts.clear()
+    loadEditorLines(slot)
+    editorOpen.value = true
+  }
+
+  function loadEditorLines(slot) {
+    const draft = levelDrafts.get(slot.gearType)
+    editorStatType.value = draft?.statType ?? (slot.entry?.statType ?? slot.item.Optimal).slice()
+    editorStatInput.value = draft?.statInput ?? slot.entry?.statInput.map(value => value || '') ?? Array(5).fill('')
     editorPickerOpen.value = []
     setGearShareCopyStatus('idle')
-    editorOpen.value = true
+  }
+
+  function selectEditorVariant(id) {
+    const variant = editorVariants.value.find(slot => slot.id === id)
+    if (isSharedPreview.value || !variant || variant.id === selectedSlot.value.id) {
+      return
+    }
+
+    // The three sLv10 profiles score the same rolls with different weights.
+    if (editorStatInput.value.some(value => Number(value) > 0)) {
+      levelDrafts.set(selectedSlot.value.gearType, {
+        statType: editorStatType.value,
+        statInput: editorStatInput.value,
+      })
+    }
+    else {
+      levelDrafts.delete(selectedSlot.value.gearType)
+    }
+    editorVariantId.value = id
+    loadEditorLines(selectedSlot.value)
   }
 
   function isEditorStatSelectedOnOtherLine(stat, index) {
@@ -429,6 +462,8 @@ export function useGearPlan() {
     maxChartDI,
     categoryGroups,
     selectedSlot,
+    editorVariants,
+    selectEditorVariant,
     editorStatOptions,
     editorResult,
     openEditor,

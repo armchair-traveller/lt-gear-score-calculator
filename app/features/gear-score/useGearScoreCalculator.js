@@ -1,6 +1,12 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from '#app'
-import gears, { getGearSpreadsheetHref } from '@/utils/gear.js'
+import gears, {
+  getFinalUpgrade,
+  getGearImageKey,
+  getGearPieceNames as getPieceNames,
+  getGearSpreadsheetHref,
+  getProjectionEnchantLevel as getCatalogEnchantLevel,
+} from '@/utils/gear.js'
 import tiers from '@/utils/tiers.js'
 import {
   decimalStats,
@@ -32,6 +38,8 @@ import {
   findBestQualityOddsOrder,
   getDefaultQualityTargetPercent,
   getFinalStatValue,
+  getGearQualityBenchmark,
+  getStatRatingForValue,
   getInputValue as getScoreInputValue,
   getStatStep as getScoreStatStep,
   hasRolledValue as hasScoreRolledValue,
@@ -60,10 +68,10 @@ export function useGearScoreCalculator() {
   const planHref = computed(() => router.resolve('/plan').href)
   const damageCalculatorHref = computed(() => String(runtimeConfig.public.damageCalculatorUrl))
 
-  const gearType = ref('[sLv5] Accessories')
+  const gearType = ref('[sLv10] Weapons')
   const gearSpreadsheetHref = computed(() => getGearSpreadsheetHref(gearType.value))
-  const pieceType = ref('Cloak')
-  const highlightedPiece = ref(['[sLv5] Accessories', 'Cloak'])
+  const pieceType = ref('Hybrid')
+  const highlightedPiece = ref([gearType.value, pieceType.value])
   const inputValueMode = ref('value')
   const resultMode = ref('score')
   const inputEnchantLevel = ref('2')
@@ -116,11 +124,7 @@ export function useGearScoreCalculator() {
   const defaultQualityTargetPercent = computed(() => {
     const item = currentItem.value
     const tierEquivalence = item ? tiers[gearType.value]?.[item.Type] : null
-    return getDefaultQualityTargetPercent({
-      item,
-      tierEquivalence,
-      upgradeCount: getPotentialMultiplier(),
-    })
+    return getDefaultQualityTargetPercent({ tierEquivalence })
   })
   const hasCustomQualityTarget = computed(() =>
     Object.prototype.hasOwnProperty.call(qualityTargets.value, qualityTargetKey.value),
@@ -183,12 +187,8 @@ export function useGearScoreCalculator() {
     damageComparisonPayload.value,
   ))
 
-  function getPieceNames(category) {
-    return Object.keys(gears[category] ?? {}).filter((key) => !['Sheet Link', 'Potential'].includes(key))
-  }
-
   function getItemImage(piece, category) {
-    return getAsset(`${piece}_${category.slice(1, 5)}.png`)
+    return getAsset(getGearImageKey(category, piece))
   }
 
   function getAsset(name) {
@@ -358,8 +358,7 @@ export function useGearScoreCalculator() {
   }
 
   function getProjectionEnchantLevel(item = gearType.value) {
-    const gearLevel = parseInt(item.slice(1, 5))
-    return item === '[sLv5] Accessories' || gearLevel >= 9999 ? 5 : 4
+    return getCatalogEnchantLevel(item)
   }
 
   function setInputEnchantLevel(value) {
@@ -613,19 +612,6 @@ export function useGearScoreCalculator() {
     setInputEnchantLevel(importResult.inputEnchantLevel || 2)
   }
 
-  function getFinalUpgrade(item) {
-    switch (item) {
-      case '[3500] Badge 6':
-      case '[9999] Badge 6':
-        return ''
-      case '[sLv5] Accessories':
-      case '[9999] Armor':
-        return 'Ascended'
-      default:
-        return 'Lucent'
-    }
-  }
-
   function saveCurrentGearToPlan() {
     if (!canSaveToGearPlan.value) {
       return
@@ -649,25 +635,17 @@ export function useGearScoreCalculator() {
     }, 1800)
   }
 
+  function getMaxRating() {
+    return getGearQualityBenchmark(currentItem.value, getInputEnchantUpgradeCount())
+  }
+
   function getSelectedRating() {
-    let rating = 0
-    const item = currentItem.value
-    if (!item) {
-      return rating
-    }
-
-    for (let i = 0; i < 4; i++) {
-      rating += item.Stats[statType.value[i]]?.DI ?? 0
-    }
-
-    if (['6000', '7000'].includes(gearType.value.slice(1, 5))) {
-      rating += (item.Stats[statType.value[4]]?.DI ?? 0) * 0.8
-    }
-    else {
-      rating += item.Stats[statType.value[4]]?.DI ?? 0
-    }
-
-    return rating
+    const penalizeLast = ['[6000] Armor', '[7000] Accessories'].includes(gearType.value)
+    return statType.value.reduce((rating, stat, index) => {
+      const info = currentItem.value?.Stats?.[stat]
+      const weight = penalizeLast && index === 4 ? 0.8 : 1
+      return rating + getStatRatingForValue(info, getInputMaxValue(stat)) * weight
+    }, 0)
   }
 
   async function generateURL() {
@@ -757,7 +735,8 @@ export function useGearScoreCalculator() {
   }
 
   function getLineMaxRatingText(index) {
-    const maxRating = currentItem.value?.Stats?.[statType.value[index]]?.DI
+    const stat = statType.value[index]
+    const maxRating = getStatRatingForValue(currentItem.value?.Stats?.[stat], getInputMaxValue(stat))
     return Number.isFinite(maxRating) ? `${maxRating.toFixed(2)}%` : '0.00%'
   }
 
@@ -844,7 +823,7 @@ export function useGearScoreCalculator() {
 
   updateValues()
 
-  watch([gearType, pieceType], ([nextGear, nextPiece]) => {
+  watch([gearType, pieceType], ([nextGear, nextPiece], [previousGear, previousPiece]) => {
     const pieces = getPieceNames(nextGear)
     if (!pieces.includes(nextPiece)) {
       pieceType.value = pieces[0]
@@ -852,6 +831,16 @@ export function useGearScoreCalculator() {
     }
 
     highlightedPiece.value = [nextGear, nextPiece]
+    if (
+      nextGear === '[sLv10] Weapons' && previousGear === nextGear
+      && nextPiece !== 'Stone' && previousPiece !== 'Stone'
+      && statInput.value.some(value => Number(value) > 0)
+    ) {
+      // Compare the same rolls across weapon profiles without resetting them.
+      updateValues()
+      return
+    }
+
     changePiece()
     setInputEnchantLevel(inputEnchantLevel.value)
   }, { flush: 'sync' })
@@ -951,6 +940,7 @@ export function useGearScoreCalculator() {
     getFinalUpgrade,
     saveCurrentGearToPlan,
     getSelectedRating,
+    getMaxRating,
     generateURL,
     acceptDisclaimer,
     clamp,

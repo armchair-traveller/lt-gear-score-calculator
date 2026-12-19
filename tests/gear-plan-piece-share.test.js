@@ -10,6 +10,10 @@ import {
 } from '../app/features/gear-score/share-url.js'
 
 const plannerGearCases = [
+  ['[sLv10] Weapons', 'Direct', '5'],
+  ['[sLv10] Weapons', 'Hybrid', '5'],
+  ['[sLv10] Weapons', 'Summon', '5'],
+  ['[sLv10] Weapons', 'Stone', '5'],
   ['[sLv5] Accessories', 'Cloak', '5'],
   ['[9999] Armor', 'Helmet', '5'],
   ['[9999] Badge 6', 'Badge', null],

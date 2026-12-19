@@ -93,6 +93,12 @@ test('snapshot layout stays compatible with the existing five-line design', () =
 test('Node snapshot renderer creates a PNG and resolves a known local item asset', async () => {
   assert.equal(await registerServerSnapshotFonts(), true)
   assert.match(getGearSnapshotItemAssetUrl('Chestplate_9999.png').pathname, /Chestplate_9999\.png$/)
+  for (const piece of ['Direct', 'Hybrid', 'Summon', 'Stone']) {
+    const url = getGearSnapshotItemAssetUrl(`${piece}_sLv10.png`)
+    const image = await loadImage(url.pathname)
+    assert.equal(image.width, 32)
+    assert.equal(image.height, 32)
+  }
   assert.equal(getGearSnapshotItemAssetUrl('../background.png'), null)
 
   const buffer = await renderGearSnapshotBuffer(createSnapshotPayload(), {
