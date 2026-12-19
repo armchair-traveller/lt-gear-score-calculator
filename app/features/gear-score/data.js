@@ -5,7 +5,7 @@ export const repeatableStats = ['Other (Non-damaging)']
 export const qualityOddsGearTypes = ['[sLv10] Weapons', '[sLv5] Accessories', '[9999] Armor', '[9000] Accessories', '[8000] Weapons']
 
 export const defaultOddsEnchantMethod = 'standard'
-export const tradeabilityLabels = { untradeable: 'Untradeable', tradable: 'Tradable' }
+export const tradeabilityLabels = { untradeable: 'Untradable', tradable: 'Tradable' }
 
 const qualityTargetPresetValues = {
   '[sLv5] Accessories': [75, 80, 85],

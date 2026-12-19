@@ -1,10 +1,13 @@
 <script setup>
-import { CheckCircle2Icon, ChevronDownIcon, InfoIcon, TargetIcon, TriangleAlertIcon } from '@lucide/vue'
+import {
+  CheckCircle2Icon, ChevronDownIcon, CoinsIcon, HammerIcon, InfoIcon, LayersIcon,
+  SparklesIcon, TargetIcon, TriangleAlertIcon,
+} from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { getBaseEnchantLevel } from '@/utils/gear.js'
 import { getQualityTargetPresetValues, tradeabilityLabels } from '../data.js'
 import { getTooltipIconStyle } from '../gear-image-icons.js'
-import { formatStatValue, getMaxRollPercentClass } from '../helpers.js'
+import { formatStatValue } from '../helpers.js'
 import { getIncompatibleOddsStats, getQualityUpgradeBudget, isValidRollValue } from '../score-calculation.js'
 import QualityOddsMethods from './QualityOddsMethods.vue'
 import QualityOddsRollPlan from './QualityOddsRollPlan.vue'
@@ -12,7 +15,7 @@ import QualityOddsCopies from './QualityOddsCopies.vue'
 import QualityOddsUpgrades from './QualityOddsUpgrades.vue'
 
 const {
-  gearType, currentItem, pieceType, results, statInput, statType, lineEnchantLevels,
+  gearType, currentItem, pieceType, selectedImage, results, statInput, statType, lineEnchantLevels,
   getInputEnchantLevelNumber, getProjectionEnchantLevel, isInputOverMax,
   qualityContext, qualitySeries, setQualitySeries,
   defaultQualityTargetPercent, qualityTargetPercent, setQualityTargetPercent,
@@ -26,6 +29,12 @@ const series = computed(() => qualitySeries.value.map(({ optionType, profile }) 
   label: profile.series + ' · ' + tradeabilityLabels[profile.tradeability],
   conflicts: getIncompatibleOddsStats(currentItem.value, statType.value, optionType),
 })))
+const seriesField = ref(null)
+const seriesOpen = ref(false)
+function chooseSeries() {
+  seriesField.value?.scrollIntoView({ block: 'nearest' })
+  seriesOpen.value = true
+}
 const icon = computed(() => getTooltipIconStyle(odds.value.rollItemName))
 const targetDraft = ref('')
 const targetError = ref(false)
@@ -56,6 +65,11 @@ const budget = computed(() => getQualityUpgradeBudget({
   inputEnchantLevel: getInputEnchantLevelNumber(), lineEnchantLevels: lineEnchantLevels.value,
 }))
 const active = computed(() => odds.value.targetState === 'active')
+const currentTab = ref('methods')
+const canTryCopies = computed(() => active.value && odds.value.totalChance < 1)
+watch(canTryCopies, available => {
+  if (!available && currentTab.value === 'copies') currentTab.value = 'methods'
+})
 const secured = computed(() => odds.value.targetState === 'secured')
 const pending = computed(() => odds.value.lines.filter(line => line.status === 'new'))
 const lastRoll = computed(() => pending.value.length === 1 ? pending.value[0] : null)
@@ -63,7 +77,13 @@ const maximum = computed(() => {
   const rounded = odds.value.plannedQualityMax.toFixed(2) + '%'
   return !odds.value.isTargetReachable && rounded === odds.value.targetQualityText ? '<' + rounded : rounded
 })
-const reachableTarget = computed(() => Math.min(100, Math.floor(odds.value.plannedQualityMax + 1e-9)))
+// Targets accept hundredths. Never round the suggestion above the attainable ceiling.
+const reachableTarget = computed(() => Math.min(100, Math.floor(odds.value.plannedQualityMax * 100 + 1e-9) / 100))
+const projection = computed(() => {
+  if (active.value) return odds.value.totalChanceText
+  if (secured.value) return odds.value.qualityText === '—' ? '0.00%' : odds.value.qualityText
+  return maximum.value
+})
 const outcomes = computed(() => [
   { label: 'Hit target', chance: odds.value.totalChance, value: odds.value.totalChanceText, color: 'bg-success' },
   { label: 'Kept below target', chance: odds.value.survivedMissChance, value: odds.value.survivedMissChanceText, color: 'bg-warning' },
@@ -72,59 +92,63 @@ const outcomes = computed(() => [
 </script>
 
 <template>
-  <div class="@container/quality motion-tabular min-w-0 space-y-5">
-    <div class="grid items-end gap-3 @min-[40rem]/quality:grid-cols-[minmax(14rem,1fr)_auto] @min-[40rem]/quality:gap-6">
-      <div class="min-w-0 space-y-1.5">
-        <div class="flex min-w-0 items-center gap-2 text-sm font-semibold">
-          <span v-if="icon" class="size-6 shrink-0" :style="icon" aria-hidden="true" />
-          <span class="min-w-0 break-words">{{ odds.rollItemName || 'Equipment series' }}</span>
-        </div>
-        <Select
-          v-if="series.length > 1"
-          :model-value="String(qualityContext?.optionType ?? 'all')"
-          @update:model-value="setQualitySeries($event === 'all' ? null : Number($event))"
-        >
-          <SelectTrigger class="w-full border-border bg-card whitespace-normal data-[size=default]:h-auto min-h-9 text-left" aria-label="Equipment series">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent position="popper" align="start" class="max-w-[calc(100vw-2rem)]">
-            <SelectItem value="all">Compare trade types</SelectItem>
-            <SelectItem v-for="entry in series" :key="entry.id" :value="entry.id" :disabled="!!entry.conflicts.length">
-              {{ entry.label }}
-              <span v-if="entry.conflicts.length" class="text-xs">Unavailable for {{ entry.conflicts.join(', ') }}</span>
-            </SelectItem>
-          </SelectContent>
-        </Select>
-        <div v-else class="flex min-h-9 items-center gap-2 text-sm text-info-foreground">
-          <CheckCircle2Icon class="size-4" />{{ series[0]?.label }}
-        </div>
+  <div class="@container/quality motion-tabular flex min-w-0 flex-col gap-4">
+    <FieldGroup class="odds-settings">
+      <div ref="seriesField" class="flex min-w-0 items-center gap-3">
+        <span class="odds-item" aria-hidden="true">
+          <span v-if="icon" class="size-9" :style="icon" />
+          <img v-else :src="selectedImage" alt="" class="size-10 object-contain">
+        </span>
+        <Field class="min-w-0 flex-1 gap-1">
+          <span class="odds-label">{{ odds.rollItemName || 'Equipment series' }}</span>
+          <Select
+            v-if="series.length > 1" v-model:open="seriesOpen"
+            :model-value="String(qualityContext?.optionType ?? 'all')"
+            @update:model-value="setQualitySeries($event === 'all' ? null : Number($event))"
+          >
+            <SelectTrigger class="odds-control text-left whitespace-normal" aria-label="Equipment series">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" align="start" class="max-w-[calc(100vw-2rem)]">
+              <SelectGroup>
+                <SelectItem value="all">Compare trade types</SelectItem>
+                <SelectItem v-for="entry in series" :key="entry.id" :value="entry.id" :disabled="!!entry.conflicts.length">
+                  {{ entry.label }}
+                  <span v-if="entry.conflicts.length" class="text-xs">Unavailable for {{ entry.conflicts.join(', ') }}</span>
+                </SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <div v-else class="flex items-center gap-2 text-sm text-info-foreground">
+            <CheckCircle2Icon class="size-4" />{{ series[0]?.label }}
+          </div>
+        </Field>
       </div>
-
-      <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 @min-[40rem]/quality:block @min-[40rem]/quality:space-y-1.5">
-        <label class="flex items-center gap-1.5 text-sm font-semibold" for="quality-target">
+      <Field class="target-field gap-1" :data-invalid="targetError || undefined">
+        <Label class="odds-label" for="quality-target">
           <TargetIcon class="size-4 text-primary" /> Target at Lv.{{ finalLevel }}
-        </label>
-        <div class="contents @min-[40rem]/quality:flex @min-[40rem]/quality:items-center @min-[40rem]/quality:gap-1.5">
-          <InputGroup class="w-26 border-border bg-card">
+        </Label>
+        <div class="target-actions flex flex-wrap items-center gap-1.5">
+          <InputGroup class="odds-control w-24">
             <InputGroupInput
-              id="quality-target" v-model="targetDraft" inputmode="decimal" class="text-base font-semibold"
+              id="quality-target" v-model="targetDraft" inputmode="decimal"
               :aria-invalid="targetError" :aria-describedby="targetError ? 'quality-error' : undefined"
               @focus="$event.target.select()" @blur="saveTarget(targetDraft)"
               @keydown.enter.prevent="$event.target.blur()" @keydown.esc.prevent="restoreTarget()"
             />
             <InputGroupAddon align="inline-end"><InputGroupText>%</InputGroupText></InputGroupAddon>
           </InputGroup>
-          <div class="flex flex-wrap items-center gap-1">
+          <div class="target-presets flex flex-wrap gap-1.5">
             <Button
               v-for="preset in presets" :key="preset.label" size="sm" type="button"
-              :variant="preset.value === qualityTargetPercent ? 'secondary' : 'ghost'"
-              class="px-2" :aria-pressed="preset.value === qualityTargetPercent"
+              :variant="preset.value === qualityTargetPercent ? 'secondary' : 'outline'"
+              class="odds-preset" :aria-pressed="preset.value === qualityTargetPercent"
               @click="saveTarget(preset.value)"
             >{{ preset.label }}</Button>
           </div>
         </div>
-      </div>
-    </div>
+      </Field>
+    </FieldGroup>
     <p v-if="targetError" id="quality-error" role="alert" class="text-sm text-destructive">
       Enter 0 to 100%. The plan still uses {{ odds.targetQualityText }}.
     </p>
@@ -137,63 +161,65 @@ const outcomes = computed(() => [
       <p v-else>This series cannot roll {{ odds.incompatibleStats.join(', ') }}. Choose another series or change the selected lines.</p>
     </div>
     <template v-else>
-      <section class="parade-material-hero space-y-4 rounded-2xl border border-info-border p-4 @min-[36rem]/quality:p-5" aria-label="Quality projection">
-        <div class="grid items-center gap-x-6 gap-y-3 @min-[34rem]/quality:grid-cols-[minmax(12rem,0.85fr)_1.4fr]">
-          <div aria-live="polite" aria-atomic="true" class="min-w-0">
-            <h3 class="text-sm font-semibold text-info-foreground">
-              {{ active ? (odds.approximate ? 'Estimated chance per copy' : 'Chance per copy') : secured || !pending.length ? 'Quality at Lv.' + finalLevel : 'Best possible quality' }}
+      <section class="forecast" aria-label="Quality projection">
+        <div class="outlook">
+          <div aria-live="polite" aria-atomic="true">
+            <h3 class="flex items-center gap-1.5 text-sm font-extrabold">
+              <SparklesIcon class="size-4" aria-hidden="true" />
+              {{ active ? 'Chance per copy' : secured || !pending.length ? 'Quality at Lv.' + finalLevel : 'Best possible quality' }}
             </h3>
-            <MotionValue
-              as="div" :motion-key="active ? odds.totalChanceText : maximum"
-              class="mt-1 text-[clamp(2rem,7cqi,3rem)] leading-none font-bold tracking-[-0.055em]"
-              :class="{ '!text-3xl': active && odds.totalChanceText.length > 7 }"
-            >
-              {{ active ? odds.totalChanceText : secured ? (odds.qualityText === '—' ? '0.00%' : odds.qualityText) : maximum }}
-            </MotionValue>
+            <MotionValue as="div" :motion-key="projection" class="forecast-number">{{ projection }}</MotionValue>
           </div>
-          <div v-if="active" class="min-w-0 space-y-1 text-sm">
-            <p v-if="lastRoll" class="font-semibold">
-              Lv.{{ baseLevel }} {{ lastRoll.stat }}
+          <div v-if="active" class="flex flex-col gap-1">
+            <h4 v-if="lastRoll">Lv.{{ baseLevel }} {{ lastRoll.stat }}</h4>
+            <p v-if="lastRoll">
+              <strong v-if="odds.totalChance === 1">Every roll reaches the target</strong>
+              <template v-else>
+                <strong>+{{ formatStatValue(lastRoll.requiredValue, lastRoll.stat) }} or higher</strong>
+                <span v-if="lastRoll.requiredRollPercent"> · {{ lastRoll.requiredRollPercent }}% roll</span>
+              </template>
             </p>
-            <p v-if="lastRoll" class="flex flex-wrap items-baseline gap-x-2">
-              <strong v-if="odds.totalChance === 1" class="text-lg tracking-tight">Every roll reaches the target</strong>
-              <strong v-else class="text-xl tracking-tight">+{{ formatStatValue(lastRoll.requiredValue, lastRoll.stat) }} or higher</strong>
-              <span v-if="odds.totalChance < 1" class="font-semibold" :class="getMaxRollPercentClass(lastRoll.requiredRollPercent)" title="Roll percentage shown for the minimum value">[{{ lastRoll.requiredRollPercent }}%]</span>
-            </p>
-            <p v-else class="text-base font-semibold">{{ pending.length }} lines left to roll</p>
-            <div class="flex flex-wrap gap-x-4 gap-y-1">
-              <span v-if="odds.qualityText !== '—'">Existing lines at Lv.{{ finalLevel }} <strong>{{ odds.qualityText }}</strong></span>
+            <template v-else>
+              <h4>{{ pending.length }} lines left to roll</h4>
+              <p>First up · <strong>{{ pending[0].stat }}</strong> ({{ pending[0].enchantMethodLabel }})</p>
+            </template>
+            <div class="flex flex-wrap gap-x-4">
+              <span v-if="odds.qualityText !== '—'">Current lines at Lv.{{ finalLevel }} <strong>{{ odds.qualityText }}</strong></span>
               <span>Best possible <strong>{{ maximum }}</strong></span>
             </div>
           </div>
-          <div v-else-if="secured" class="space-y-1 text-sm">
-            <h4 class="flex items-center gap-2 text-base font-bold text-success-foreground">
+          <div v-else-if="secured">
+            <h4 class="flex items-center gap-2">
               <CheckCircle2Icon class="size-5" />{{ budget.entered.some(line => line.steps) ? 'On track after upgrades' : 'Target reached' }}
             </h4>
-            <p>The entered lines cover your {{ odds.targetQualityText }} target at Lv.{{ finalLevel }}. No new rolls needed.</p>
+            <p>These lines cover your {{ odds.targetQualityText }} target at Lv.{{ finalLevel }}. No new rolls needed.</p>
           </div>
-          <div v-else class="space-y-1 text-sm">
-            <h4 class="text-base font-bold">Target out of reach</h4>
+          <div v-else>
+            <h4>Target out of reach</h4>
             <p v-if="pending.length">Even perfect rolls on these lines fall short of {{ odds.targetQualityText }}.</p>
             <p v-else>No damaging lines remain to roll. Final quality falls short of {{ odds.targetQualityText }}.</p>
-            <Button v-if="reachableTarget > 0" type="button" size="sm" variant="outline" class="mt-1 bg-card" @click="saveTarget(reachableTarget)">
+            <Button v-if="reachableTarget > 0" type="button" size="sm" class="mt-2" @click="saveTarget(reachableTarget)">
               Set target to {{ reachableTarget }}%
             </Button>
           </div>
         </div>
-        <div v-if="active && odds.totalChance < 1" class="space-y-2">
-          <div class="flex h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+        <div v-if="canTryCopies" class="outcomes">
+          <div class="outcome-bar" aria-hidden="true">
             <span
               v-for="outcome in outcomes" :key="outcome.label" :class="outcome.color"
               class="motion-safe:transition-[width]" :style="{ width: (outcome.chance * 100) + '%' }"
             />
           </div>
-          <ul class="flex flex-col gap-x-6 gap-y-1 text-[13px] @min-[32rem]/quality:flex-row @min-[32rem]/quality:justify-between">
+          <ul class="flex flex-col gap-1.5 @min-[34rem]/quality:flex-row @min-[34rem]/quality:justify-between">
             <li v-for="outcome in outcomes" :key="outcome.label" class="flex items-center gap-1.5">
-              <span class="size-2 rounded-full" :class="outcome.color" />{{ outcome.label }}
-              <strong class="ml-auto">{{ outcome.value }}</strong>
+              <span class="size-2.5 rounded-full" :class="outcome.color" />
+              {{ outcome.label }} <strong class="ml-auto">{{ outcome.value }}</strong>
             </li>
           </ul>
+          <p class="text-[13px] text-muted-foreground">
+            {{ odds.approximate ? 'Similar rolls are grouped.' : 'All roll values are weighted equally.' }}
+            <template v-if="odds.destroyedChance > 0">Failure is modeled as item loss.</template>
+          </p>
         </div>
       </section>
 
@@ -201,18 +227,28 @@ const outcomes = computed(() => [
         v-if="pending.length && !secured" :key="pending.length === 1 ? 'single' : 'several'"
         :lines="pending" :active="active"
       />
-      <QualityOddsMethods v-if="active" :odds="odds" />
-      <QualityOddsCopies v-if="active && odds.totalChance < 1" :odds="odds" />
-      <QualityOddsUpgrades v-if="budget.entered.length || budget.pending.length" :budget="budget" :odds="odds" />
+      <Tabs v-if="active" v-model="currentTab" class="gap-4" :unmount-on-hide="false">
+        <TabsList aria-label="Enchant planning" class="tool-tabs odds-tabs">
+          <TabsTrigger value="methods"><HammerIcon /> Methods</TabsTrigger>
+          <TabsTrigger v-if="canTryCopies" value="copies"><LayersIcon /> Copies</TabsTrigger>
+          <TabsTrigger value="budget"><CoinsIcon /> Budget</TabsTrigger>
+        </TabsList>
+        <TabsContent value="methods"><QualityOddsMethods :odds="odds" /></TabsContent>
+        <TabsContent v-if="canTryCopies" value="copies"><QualityOddsCopies :odds="odds" /></TabsContent>
+        <TabsContent value="budget">
+          <QualityOddsUpgrades :budget="budget" :odds="odds" @choose-series="chooseSeries" />
+        </TabsContent>
+      </Tabs>
+      <QualityOddsUpgrades v-else-if="budget.entered.length || budget.pending.length" :budget="budget" :odds="odds" @choose-series="chooseSeries" />
 
       <Collapsible class="border-t pt-3">
         <CollapsibleTrigger class="group flex min-h-9 w-full items-center gap-2 rounded-lg text-left text-sm font-semibold text-info-foreground hover:text-primary">
           <InfoIcon class="size-4" /> How the estimate works
           <ChevronDownIcon class="ml-auto size-4 group-data-[state=open]:rotate-180" />
         </CollapsibleTrigger>
-        <CollapsibleContent class="space-y-2 pt-2 text-sm leading-relaxed text-muted-foreground">
+        <CollapsibleContent class="flex flex-col gap-2 pt-2 text-sm leading-relaxed text-muted-foreground">
           <p>Quality compares your damage rating at Lv.{{ finalLevel }} with the fully upgraded benchmark for this piece. The main score uses only occupied lines for upgrade gains. The odds calculation uses the full benchmark, even while lines are blank. The SSS preset uses its tier threshold. Your target is saved for this piece on this device.</p>
-          <p>Each copy starts with the same entered values. A failed enchant destroys it. Stop when the projected quality hits the target or when perfect remaining rolls would fall short. Non-damaging lines are skipped.</p>
+          <p>Each copy starts with the same entered values. The estimate treats failed enchants as item losses. Stop when the projected quality hits the target or when perfect remaining rolls would fall short. Non-damaging lines are skipped.</p>
           <p>Each possible value in a roll range is assumed equally likely. Actual frequencies may differ. {{ odds.approximate ? 'This plan groups nearby values to estimate the odds of several rolls.' : '' }}</p>
           <p v-if="!qualityContext">Comparing trade types uses the full category range. Choose a series for its exact ranges, methods and fees.</p>
           <p>Sealable items use tradable prices even if the current copy cannot be traded. Costs use Platinum Hammers and Ely. Buying copies, recreating their starting rolls and raising the equipment’s enchant limit are excluded.</p>
@@ -221,3 +257,103 @@ const outcomes = computed(() => [
     </template>
   </div>
 </template>
+
+<style scoped>
+.odds-settings {
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .85rem;
+}
+.odds-item {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  background: var(--parade-item-well-bg);
+  border: 2px solid var(--outline);
+  border-radius: 1.05rem;
+  box-shadow: 0 2px var(--outline);
+}
+.odds-label {
+  font-size: .875rem;
+  font-weight: 820;
+  color: var(--muted-foreground);
+}
+.odds-control {
+  min-height: 2.5rem;
+  height: auto;
+  border-radius: .875rem;
+  background: var(--card);
+  font-weight: 750;
+}
+.odds-control:not(:focus-visible):not(:has([aria-invalid=true], :focus-visible)) { border-color: var(--border) }
+.odds-control :deep(input) { font-size: 1rem }
+.odds-preset {
+  border-radius: .75rem;
+  padding-inline: .55rem;
+  font-weight: 800;
+  min-height: 2.25rem;
+}
+.odds-preset[aria-pressed=true] { border-color: var(--primary) }
+
+.forecast {
+  border: 2px solid var(--outline);
+  box-shadow: 0 3px var(--outline);
+  border-radius: 1.25rem;
+  background: var(--paper);
+  overflow: hidden;
+  margin: .1rem 0 .25rem;
+  font-size: .875rem;
+}
+.outlook {
+  display: grid;
+  align-items: center;
+  gap: .75rem 1.75rem;
+  padding: 1rem 1.15rem;
+  color: var(--ink);
+  background:
+    radial-gradient(color-mix(in srgb, white 32%, transparent) 1px, transparent 1.5px) 0 0 / 14px 14px,
+    linear-gradient(105deg, color-mix(in srgb, var(--sunny), white 18%), color-mix(in srgb, var(--sunny), white 62%));
+}
+.outlook h4 { font: 600 1.18rem/1.25 var(--font-heading) }
+.forecast-number {
+  font: 600 clamp(2rem, 7cqi, 3.1rem)/1.05 var(--font-heading);
+  letter-spacing: -.03em;
+  margin-top: .25rem;
+}
+.outcomes {
+  display: grid;
+  gap: .5rem;
+  padding: 1rem 1.15rem .8rem;
+  font-size: .84rem;
+  border-top: 1.5px solid var(--outline);
+}
+.outcome-bar {
+  height: .875rem;
+  display: flex;
+  border-radius: 999px;
+  border: 1.5px solid var(--outline);
+  overflow: hidden;
+}
+.odds-tabs :deep([data-slot=tabs-trigger]) { padding-inline: .4rem; min-width: 0 }
+@container quality (width >= 40rem) {
+  .odds-settings { grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem }
+}
+@container quality (width >= 34rem) {
+  .outlook { grid-template-columns: minmax(14rem, .8fr) 1.2fr; padding: 1.2rem 1.35rem }
+  .outcomes { padding-inline: 1.35rem }
+}
+@container quality (width < 23rem) {
+  .target-field:has(.odds-preset + .odds-preset) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 6rem;
+    gap: .5rem;
+  }
+  .target-actions:has(.odds-preset + .odds-preset) { display: contents }
+  .target-presets { grid-column: 1 / -1 }
+  .odds-tabs :deep(svg) { display: none }
+  .outlook, .outcomes { padding: .75rem .9rem; gap: .5rem }
+}
+</style>

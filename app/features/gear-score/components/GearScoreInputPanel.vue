@@ -1,12 +1,14 @@
 <script setup>
-import { BookOpenIcon, RotateCcwIcon, SparklesIcon } from '@lucide/vue'
+import { RotateCcwIcon, SparklesIcon, Undo2Icon } from '@lucide/vue'
+
+import GearStatPriorities from './GearStatPriorities.vue'
 
 const {
-  gearType, pieceType, inputValueMode, lineEnchantLevels,
-  statType, statInput, statPickerOpen, statOptions, currentRecommendations,
+  inputValueMode, lineEnchantLevels,
+  statType, statInput, statPickerOpen, statOptions,
   isStatSelectedOnOtherLine, selectStatType, setInputValueMode,
   getStatStep, getInputMaxValue, clearStatInputs, fillExample,
-  getSelectedRating, getMaxRating, isInputOverMax, getLineMaxSummaryText,
+  canUndoClear, undoClear, isInputOverMax, getLineMaxSummaryText,
 } = useGearScoreCalculatorContext()
 </script>
 
@@ -45,27 +47,11 @@ const {
       />
     </CardContent>
     <CardFooter class="justify-between">
-      <Dialog>
-        <DialogTrigger as-child>
-          <Button variant="link"><BookOpenIcon data-icon="inline-start" /> Stat priorities</Button>
-        </DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Stat priorities</DialogTitle>
-            <DialogDescription>{{ pieceType }} · {{ gearType }}</DialogDescription>
-          </DialogHeader>
-          <dl v-if="currentRecommendations" class="flex flex-col gap-2">
-            <dt class="font-bold">Main</dt>
-            <dd>{{ currentRecommendations.main.join(' · ') }}</dd>
-            <dt class="font-bold">Secondary</dt>
-            <dd>{{ currentRecommendations.secondary.join(' · ') }}</dd>
-          </dl>
-          <Separator />
-          <p>At maximum rolls, these stats give a {{ getSelectedRating().toFixed(2) }}% damage rating.
-            The benchmark for this piece is {{ getMaxRating().toFixed(2) }}%.</p>
-        </DialogContent>
-      </Dialog>
-      <Button v-if="statInput.every(value => !Number(value))" variant="ghost" @click="fillExample">
+      <GearStatPriorities />
+      <Button v-if="canUndoClear" variant="ghost" @click="undoClear">
+        <Undo2Icon data-icon="inline-start" /> Undo clear
+      </Button>
+      <Button v-else-if="statInput.every(value => !Number(value))" variant="ghost" @click="fillExample">
         <SparklesIcon data-icon="inline-start" /> Try example
       </Button>
       <Button v-else variant="ghost" @click="clearStatInputs">

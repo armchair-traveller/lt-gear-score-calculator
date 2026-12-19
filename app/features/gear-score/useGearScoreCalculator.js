@@ -1,5 +1,5 @@
-import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from '#app'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useRoute, useRouter, useState } from '#app'
 import gears, {
   getBaseEnchantLevel,
   getEnchantOptionTypes,
@@ -274,18 +274,65 @@ export function useGearScoreCalculator() {
     statPickerOpen.value[index] = false
   }
 
+  // Keep edits within this running app. A new tab or refresh starts fresh.
+  const drafts = useState('enchant-drafts', () => ({}))
+  const lastPiece = useState('last-enchant-piece', () => null)
+  const cleared = ref(null)
+  const draftFields = {
+    statType, statInput, inputEnchantLevel, lineEnchantLevels, rollContext,
+    qualityOddsOrder, qualityLineEnchantMethods, inputValueMode,
+  }
+  const draftKey = (category, piece) =>
+    category + '/' + (isWeaponProfile(category, piece) ? 'Weapon' : piece)
+
+  function readDraft() {
+    return Object.fromEntries(Object.entries(draftFields).map(([name, field]) => {
+      const value = field.value
+      return [name, Array.isArray(value) ? value.slice() : value]
+    }))
+  }
+
+  function restoreDraft(draft) {
+    for (const [name, field] of Object.entries(draftFields)) {
+      field.value = Array.isArray(draft[name]) ? draft[name].slice() : draft[name]
+    }
+  }
+
+  function rememberPiece() {
+    drafts.value[draftKey(gearType.value, pieceType.value)] = readDraft()
+  }
+
+  function hasDraft(category, piece) {
+    const key = draftKey(category, piece)
+    return key !== draftKey(gearType.value, pieceType.value)
+      && Boolean(drafts.value[key]?.statInput.some(value => Number(value) > 0))
+  }
+
   function setGear(category, piece) {
+    const pieces = getPieceNames(category)
+    if (!pieces.length) return
+    if (!pieces.includes(piece)) piece = pieces[0]
+    gearSheetOpen.value = false
+    if (gearType.value === category && pieceType.value === piece) return
+    rememberPiece()
+    cleared.value = null
     gearType.value = category
     pieceType.value = piece
     highlightedPiece.value = [category, piece]
-    gearSheetOpen.value = false
+    const draft = drafts.value[draftKey(category, piece)]
+    if (draft) {
+      restoreDraft(draft)
+    } else {
+      changePiece()
+      setInputEnchantLevel(inputEnchantLevel.value)
+    }
   }
 
   function changePiece() {
     const options = statOptions.value
     statType.value = options.slice(0, 5)
     resetQualityOddsOrder()
-    clearStatInputs()
+    resetInputs()
   }
 
   function isDecimalStat(stat) {
@@ -585,13 +632,25 @@ export function useGearScoreCalculator() {
     )
   }
 
-  function clearStatInputs() {
+  function resetInputs() {
     rollContext.value = null
     resetOddsEnchantMethods()
     lineEnchantLevels.value = null
     for (let i = 0; i < 5; i++) {
       statInput.value[i] = ''
     }
+  }
+
+  function clearStatInputs() {
+    const previous = readDraft()
+    resetInputs()
+    cleared.value = previous
+  }
+
+  function undoClear() {
+    if (!cleared.value) return
+    restoreDraft(cleared.value)
+    cleared.value = null
   }
 
   function applyGearImageImport(importResult) {
@@ -610,6 +669,8 @@ export function useGearScoreCalculator() {
       return
     }
 
+    rememberPiece()
+    cleared.value = null
     gearType.value = nextGear
     pieceType.value = nextPiece
     highlightedPiece.value = [nextGear, nextPiece]
@@ -847,31 +908,27 @@ export function useGearScoreCalculator() {
         getQueryValue(route.query.els), gearType.value, getInputEnchantLevelNumber(),
       )
     }
+  } else if (lastPiece.value) {
+    const [category, piece] = lastPiece.value
+    gearType.value = category
+    pieceType.value = piece
+    highlightedPiece.value = [category, piece]
+    restoreDraft(drafts.value[draftKey(category, piece)])
   }
 
   updateValues()
 
-  watch([gearType, pieceType], ([nextGear, nextPiece], [previousGear, previousPiece]) => {
-    const pieces = getPieceNames(nextGear)
-    if (!pieces.includes(nextPiece)) {
-      pieceType.value = pieces[0]
-      return
-    }
+  onBeforeUnmount(() => {
+    rememberPiece()
+    lastPiece.value = [gearType.value, pieceType.value]
+    clearTimeout(gearPlanSaveTimeout.value)
+    clearTimeout(clipboardToolTipTimeout.value)
+  })
 
-    highlightedPiece.value = [nextGear, nextPiece]
-    if (
-      isWeaponProfile(nextGear, nextPiece)
-      && isWeaponProfile(previousGear, previousPiece)
-      && statInput.value.some(value => Number(value) > 0)
-    ) {
-      // Compare the same rolls across weapon profiles without resetting them.
-      updateValues()
-      return
-    }
-
-    changePiece()
-    setInputEnchantLevel(inputEnchantLevel.value)
-  }, { flush: 'sync' })
+  watch([statInput, statType, inputEnchantLevel, lineEnchantLevels, rollContext], () => {
+    cleared.value = null
+    gearPlanSaveSucceeded.value = false
+  }, { deep: true, flush: 'sync' })
 
   watch([statType, statInput, inputEnchantLevel, lineEnchantLevels, rollContext, qualityLineEnchantMethods, qualityTargetPercent], () => {
     updateValues()
@@ -945,6 +1002,7 @@ export function useGearScoreCalculator() {
     isStatSelectedOnOtherLine,
     selectStatType,
     setGear,
+    hasDraft,
     getStatStep,
     hasRolledValue,
     supportsInputEnchantLevel,
@@ -962,6 +1020,8 @@ export function useGearScoreCalculator() {
     optimizeQualityOddsOrder,
     setQualityTargetPercent,
     clearStatInputs,
+    canUndoClear: computed(() => Boolean(cleared.value)),
+    undoClear,
     fillExample,
     applyGearImageImport,
     getFinalUpgrade,

@@ -1,5 +1,5 @@
 <script setup>
-import { ClipboardPasteIcon, ImagePlusIcon, LoaderCircleIcon, ScanTextIcon, ShieldCheckIcon } from '@lucide/vue'
+import { CircleAlertIcon, ClipboardPasteIcon, ImagePlusIcon, LoaderCircleIcon, ScanTextIcon, ShieldCheckIcon, SparkleIcon } from '@lucide/vue'
 import { useEventListener } from '@vueuse/core'
 import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { cn } from '@/lib/utils'
@@ -11,37 +11,48 @@ const picker = ref(null)
 const canPaste = typeof navigator.clipboard?.read === 'function'
 const pasteKey = navigator.platform.includes('Mac') ? '⌘V' : 'Ctrl+V'
 const tooltips = shallowRef(null)
+const batch = ref(0)
+const replacing = ref(false)
 const error = ref('')
 const busy = ref(false)
 const dragging = ref(false)
 let pending
 let revision = 0
 
-function reset() {
+function cancelRead() {
   revision++
   pending?.abort()
   pending = null
   busy.value = false
   dragging.value = false
-  tooltips.value = null
   error.value = ''
 }
 
-watch(open, value => {
-  if (!value) reset()
-})
+function reset() {
+  cancelRead()
+  tooltips.value = null
+}
+
+watch(open, value => { if (!value) reset() })
 onBeforeUnmount(reset)
 
-async function read(file) {
+async function read(file, replace = false) {
   if (!file) return
-  reset()
+  cancelRead()
   open.value = true
   const request = new AbortController()
   pending = request
   busy.value = true
   try {
     const result = await readScreenshot(file, request.signal)
-    if (!request.signal.aborted) tooltips.value = result
+    if (request.signal.aborted) return
+    // Preserve earlier corrections until a replacement actually succeeds.
+    if (replace || !tooltips.value) {
+      batch.value++
+      tooltips.value = result
+    } else {
+      tooltips.value = [...tooltips.value, ...result]
+    }
   } catch (cause) {
     if (!request.signal.aborted) error.value = cause.message
   } finally {
@@ -71,8 +82,13 @@ async function pasteImage() {
   }
 }
 
+function pickFile(replace = false) {
+  replacing.value = replace
+  picker.value.click()
+}
+
 function chooseFile(event) {
-  read(event.target.files?.[0])
+  read(event.target.files?.[0], replacing.value)
   event.target.value = ''
 }
 
@@ -109,8 +125,8 @@ function apply(result) {
   <Dialog v-model:open="open">
     <DialogContent
       :class="cn(
-        'flex max-h-[95dvh] flex-col gap-0 overflow-hidden rounded-3xl p-0',
-        tooltips ? 'sm:max-w-[min(55rem,calc(100%-2rem))]' : 'sm:max-w-lg',
+        'tool-dialog flex max-h-[95dvh] flex-col gap-4 overflow-hidden p-0',
+        tooltips ? 'sm:max-w-[min(58rem,calc(100%-2rem))]' : 'sm:max-w-lg',
         dragging && 'ring-2 ring-primary',
       )"
     >
@@ -122,43 +138,55 @@ function apply(result) {
         aria-label="Equipment screenshot"
         @change="chooseFile"
       >
-      <DialogHeader class="shrink-0 gap-2 px-4 pt-5 pr-14 pb-4 sm:px-6 sm:pt-6 sm:pr-16">
-        <DialogTitle class="flex items-center gap-2">
-          <ScanTextIcon class="size-5 text-primary" />
-          <span class="text-xl font-semibold tracking-tight">{{ tooltips ? 'Review enchants' : 'Import screenshot' }}</span>
+      <DialogHeader class="shrink-0 gap-2">
+        <DialogTitle>
+          <ScanTextIcon /> {{ tooltips ? 'Review enchants' : 'Import screenshot' }}
         </DialogTitle>
         <DialogDescription :class="tooltips && 'sr-only'">
-          <span v-if="tooltips">Choose an item and check the values against the original text.</span>
-          <span v-else class="text-base">Use a full screenshot or a cropped tooltip from the English client.</span>
+          <span v-if="tooltips">Compare items, check each line against the screenshot, then apply one item.</span>
+          <span v-else>Include the item name and all “Lv.” lines from the English client. A full screenshot or a cropped tooltip works.</span>
         </DialogDescription>
       </DialogHeader>
 
+      <p v-if="error" role="alert" class="scan-notice mx-5 sm:mx-6">
+        <CircleAlertIcon /> {{ error }}
+      </p>
+      <p v-else-if="tooltips && (busy || dragging)" role="status" class="mx-5 flex items-center gap-2 font-bold sm:mx-6">
+        <LoaderCircleIcon v-if="busy" class="animate-spin" />
+        {{ busy ? 'Reading enchants…' : 'Drop to add this screenshot.' }}
+      </p>
+
       <LazyGearImageImportReview
         v-if="tooltips"
+        :key="batch"
         :tooltips="tooltips"
-        @replace="picker.click()"
+        :busy="busy"
+        @add="pickFile()"
+        @replace="pickFile(true)"
         @apply="apply"
       />
       <div v-else class="flex min-h-0 flex-col gap-4 overflow-y-auto px-5 pb-5 sm:px-6">
-        <Empty :class="cn('parade-goal-card min-h-60 rounded-2xl border border-dashed border-primary/45 p-4 sm:p-6', dragging && 'ring-2 ring-primary')">
+        <Empty class="scan-drop" :data-dragging="dragging">
           <EmptyHeader aria-live="polite">
             <EmptyMedia v-if="busy" variant="icon"><LoaderCircleIcon class="animate-spin" /></EmptyMedia>
-            <EmptyMedia v-else aria-hidden="true" class="relative mb-3 h-16 w-36">
-              <span class="parade-item-well absolute left-0 flex size-12 -rotate-12 items-center justify-center rounded-xl">
+            <EmptyMedia v-else aria-hidden="true" class="scan-items">
+              <SparkleIcon />
+              <span>
                 <img :src="getItemImage('Ring', '[sLv5] Accessories')" class="gear-sprite size-8" alt="">
               </span>
-              <span class="parade-item-well absolute right-0 flex size-12 rotate-12 items-center justify-center rounded-xl">
+              <span class="scan-hero">
+                <img :src="getItemImage('Weapon', '[8000] Weapons')" class="gear-sprite size-10" alt="">
+              </span>
+              <span>
                 <img :src="getItemImage('Stone', '[sLv10] Weapons')" class="gear-sprite size-8" alt="">
               </span>
-              <span class="parade-item-well absolute -top-0.5 flex size-14 items-center justify-center rounded-2xl">
-                <img :src="getItemImage('Weapon', '[8000] Weapons')" class="gear-sprite size-8" alt="">
-              </span>
+              <SparkleIcon />
             </EmptyMedia>
             <EmptyTitle>{{ busy ? 'Reading enchants…' : dragging ? 'Drop to read enchants' : 'Drop a screenshot here' }}</EmptyTitle>
             <EmptyDescription v-if="!busy">PNG, JPEG or WebP</EmptyDescription>
           </EmptyHeader>
-          <EmptyContent v-if="!busy" class="flex-row flex-wrap justify-center gap-2">
-            <Button size="lg" @click="picker.click()">
+          <EmptyContent v-if="!busy" class="flex-row flex-wrap justify-center gap-3">
+            <Button size="lg" @click="pickFile()">
               <ImagePlusIcon data-icon="inline-start" />Choose file
             </Button>
             <Button v-if="canPaste" variant="outline" size="lg" @click="pasteImage">
@@ -168,11 +196,77 @@ function apply(result) {
             <span v-else class="text-sm text-muted-foreground">or press {{ pasteKey }}</span>
           </EmptyContent>
         </Empty>
-        <p v-if="error" role="alert" class="text-sm text-destructive">{{ error }}</p>
         <p class="flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
-          <ShieldCheckIcon class="size-4" /> Your screenshot stays on this device.
+          <ShieldCheckIcon class="size-4 shrink-0" /> Your screenshot stays on this device.
         </p>
       </div>
     </DialogContent>
   </Dialog>
 </template>
+
+<style scoped>
+.scan-notice {
+  display: flex;
+  gap: .5rem;
+  align-items: flex-start;
+  border: 1px solid var(--warning-border);
+  color: var(--warning-foreground);
+  background: var(--warning-surface);
+  border-radius: .9rem;
+  padding: .7rem .9rem;
+}
+.scan-notice svg { width: 1.1rem; height: 1.25rem; flex: none }
+.scan-drop {
+  min-height: 16rem;
+  padding: 1.65rem .75rem;
+  border-radius: 1.25rem;
+  border: 2px dashed color-mix(in srgb, var(--primary) 50%, var(--border));
+  background:
+    radial-gradient(var(--dot) 1.25px, transparent 1.5px) 0 0 / 17px 17px,
+    linear-gradient(165deg, var(--parade-yellow-soft), var(--secondary));
+}
+.scan-drop[data-dragging=true] { border-color: var(--link); background: var(--accent) }
+.scan-drop [data-slot=empty-title] { font: 600 1.4rem/1.1 var(--font-heading) }
+.scan-items {
+  display: flex;
+  align-items: center;
+  margin: .65rem 0 1rem;
+}
+.scan-items span {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  aspect-ratio: 1;
+  rotate: -14deg;
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  background: var(--paper);
+  box-shadow: 0 3px var(--ink);
+}
+.scan-items .scan-hero {
+  width: 4rem;
+  margin-inline: -.25rem;
+  border-radius: 1.2rem;
+  rotate: 0deg;
+  translate: 0 -.7rem;
+  background: var(--sunny);
+  z-index: 1;
+}
+.scan-items span:last-of-type { rotate: 14deg }
+.scan-items svg { fill: var(--berry); stroke: var(--ink); margin-inline: .5rem; translate: 0 -.9rem }
+.scan-items svg:last-child { fill: var(--sunny); translate: 0 .8rem }
+.scan-drop [data-slot=button] {
+  background-color: var(--card);
+  border: 2px solid var(--outline);
+  box-shadow: 0 3px var(--outline);
+  font-weight: 850;
+  border-radius: .875rem;
+  padding-inline: .9rem;
+}
+.scan-drop [data-slot=button]:first-child { background-color: var(--berry); color: var(--ink) }
+.scan-drop [data-slot=button]:hover { border-color: var(--link) }
+@media (width < 25rem) {
+  .scan-drop [data-slot=button] { padding-inline: .6rem }
+  .scan-drop [data-slot=empty-content] { gap: .45rem }
+}
+</style>

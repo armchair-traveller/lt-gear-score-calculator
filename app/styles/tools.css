@@ -1,0 +1,169 @@
+/* Shared framing for the calculator's dialogs and slide-over tools. */
+.tool-dialog,
+.tool-sheet {
+  --inset: clamp(1rem, 4vw, 1.5rem);
+  --stamp: var(--sunny);
+  --tint: color-mix(in srgb, var(--stamp) 16%, var(--paper));
+  background: var(--paper);
+  font-weight: 600;
+}
+.tool-dialog {
+  max-height: calc(100dvh - 2.5rem);
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  overflow: hidden;
+  gap: 1.1rem;
+}
+.tool-sheet {
+  border-left: 2px solid var(--outline);
+  gap: 0;
+}
+:where(.tool-dialog,.tool-sheet) :is([data-slot=dialog-header],[data-slot=sheet-header]) {
+  padding: 1.25rem 3.9rem 0 var(--inset);
+  min-width: 0;
+  gap: .25rem;
+}
+.tool-sheet > [data-slot=sheet-header] {
+  background: radial-gradient(var(--dot) 1.3px, transparent 1.5px) 0 0 / 18px 18px, var(--tint);
+  border-bottom: 2px solid var(--outline);
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+}
+.tool-dialog [data-slot=dialog-title],
+.tool-sheet [data-slot=sheet-title] {
+  font: 600 1.5rem/1.12 var(--font-heading);
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  letter-spacing: -.015em;
+}
+:is(.tool-dialog,.tool-sheet) :is([data-slot=dialog-title],[data-slot=sheet-title]) > svg,
+.tool-stamp {
+  background: var(--stamp);
+  border: 2px solid var(--outline);
+  color: var(--ink);
+  width: 2.3rem;
+  height: 2.3rem;
+  box-shadow: 0 2px var(--outline);
+  border-radius: .8rem;
+  padding: .36rem;
+  transform: rotate(-6deg);
+  flex: none;
+  stroke-width: 2.3;
+}
+:is(.tool-dialog,.tool-sheet) :is([data-slot=dialog-title],[data-slot=sheet-title]):has(> svg) + :is([data-slot=dialog-description],[data-slot=sheet-description]) {
+  margin-left: 3.05rem;
+  margin-top: -.27rem;
+  font-weight: 650;
+}
+:is(.tool-dialog,.tool-sheet) :is([data-slot=sheet-close],[data-slot=dialog-close]) {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1.5px solid var(--border);
+  color: var(--foreground);
+  background: var(--card);
+  top: 1.15rem;
+  right: 1rem;
+}
+:is(.tool-dialog,.tool-sheet) :is([data-slot=sheet-close],[data-slot=dialog-close]):hover {
+  background: var(--secondary);
+  border-color: var(--foreground);
+}
+.tool-body {
+  padding: 0 var(--inset) 1.35rem;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.tool-dialog [data-slot=dialog-footer] {
+  padding: 0 var(--inset) 1.35rem;
+  gap: .75rem;
+}
+.tool-dialog [data-slot=dialog-footer] [data-slot=button] {
+  min-height: 2.65rem;
+  border-radius: .85rem;
+  font-weight: 800;
+}
+.tool-dialog [data-slot=dialog-footer] :is([data-variant=default],[data-slot=button]:not([data-variant])),
+.tool-dialog [data-slot=dialog-footer] [data-variant=outline] {
+  box-shadow: 0 3px var(--outline);
+  background: var(--card);
+  border: 2px solid var(--outline);
+  color: var(--foreground);
+}
+.tool-dialog [data-slot=dialog-footer] :is([data-variant=default],[data-slot=button]:not([data-variant])) {
+  color: var(--ink);
+  background: var(--berry);
+}
+.tool-dialog [data-slot=dialog-footer] :is(button:enabled,a):hover {
+  border-color: var(--foreground);
+  translate: 0 -1px;
+}
+.tool-dialog [data-slot=button-group] { gap: .5rem }
+.tool-tabs {
+  width: 100%;
+  padding: .28rem;
+  height: auto;
+  gap: .25rem;
+  border-radius: 1rem;
+  background: var(--muted);
+}
+.tool-tabs [data-slot=tabs-trigger] {
+  border: 2px solid transparent;
+  border-radius: .8rem;
+  font-weight: 820;
+  padding-block: .4rem;
+  height: auto;
+}
+.tool-tabs [data-slot=tabs-trigger][data-state=active] {
+  color: var(--ink);
+}
+.tool-tabs > .motion-tabs-indicator {
+  background: var(--sunny);
+  border: 2px solid var(--outline);
+  border-radius: .8rem;
+  box-shadow: 0 2px var(--outline);
+}
+.tool-banner {
+  background: var(--tint);
+  border: 1.5px solid color-mix(in srgb, var(--stamp) 45%, var(--border));
+  border-radius: 1.1rem;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+}
+.tool-banner strong {
+  font: 600 1.35rem/1.15 var(--font-heading);
+}
+.tool-banner p {
+  color: var(--muted-foreground);
+  margin-top: .25rem;
+}
+.tool-dialog [data-slot=badge],
+.tool-sheet [data-slot=badge] { font-weight: 850 }
+:where(.tool-dialog,.tool-sheet) [data-slot=table-container] {
+  border-radius: 1rem;
+  background: var(--card);
+}
+:where(.tool-dialog,.tool-sheet) [data-slot=table-head] { font-weight: 830 }
+@media (min-width: 40rem) {
+  .tool-dialog > [data-slot=dialog-header] { padding-top: 1.5rem }
+}
+@media (max-width: 28rem) {
+  .tool-dialog { max-width: calc(100vw - 1.25rem); gap: 1rem }
+  .tool-dialog [data-slot=dialog-title], .tool-sheet [data-slot=sheet-title] { font-size: 1.3rem }
+  :is(.tool-dialog,.tool-sheet) :is([data-slot=dialog-header],[data-slot=sheet-header]) { padding-right: 3.45rem }
+  :is(.tool-dialog,.tool-sheet) :is([data-slot=dialog-title],[data-slot=sheet-title]):has(> svg) + :is([data-slot=dialog-description],[data-slot=sheet-description]) {
+    margin-top: .22rem;
+    font-size: .8rem;
+    line-height: 1.35;
+  }
+  .tool-dialog [data-slot=dialog-footer] { padding-bottom: 1rem }
+  .tool-banner { padding: .8rem; gap: .65rem }
+}
+@media (max-height: 32rem) {
+  .tool-dialog { overflow-y: auto; display: block; padding-block: .25rem }
+  .tool-dialog > [data-slot=dialog-header] { margin-bottom: 1rem }
+  .tool-sheet > [data-slot=sheet-header] { margin-bottom: .5rem; padding-block: .75rem }
+}

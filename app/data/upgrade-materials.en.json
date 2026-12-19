@@ -1,0 +1,391 @@
+{
+  "materials": {
+    "Gnosis Enlightenment": {
+      "id": 190148886,
+      "dungeon": 434,
+      "stackLimit": 9999,
+      "description": "A crystal forged by Gnosis after visiting a world doomed to destruction. Its intentions are unknown, but it allows you to realize the power hidden within your equipment."
+    },
+    "Gnosis Liberation": {
+      "id": 190148887,
+      "dungeon": 434,
+      "stackLimit": 9999,
+      "description": "A crystal forged by Gnosis after visiting a world doomed to destruction. Its intentions are unknown, but it allows you to unlock new powers hidden within your equipment."
+    },
+    "Torn Wing of the Incomplete Demon God": {
+      "id": 190148890,
+      "dungeon": 435,
+      "stackLimit": 9999,
+      "description": "Part of a wing torn off by an adventurer's attack during the battle with the demon god Demiurge. It is filled with feelings of unimaginable pain. To use it properly, purification is required."
+    },
+    "Horn of the Incomplete Demon God": {
+      "id": 190148891,
+      "dungeon": 435,
+      "stackLimit": 9999,
+      "description": "A horn broken by an adventurer's attack during the battle with the demon god Demiurge. It is surrounded by sad feelings that can penetrate into the abyss. To use it properly, purification is required."
+    },
+    "Demiurge Stone of Ascension": {
+      "id": 190148894,
+      "dungeon": 435,
+      "difficulty": 5,
+      "stackLimit": 9999,
+      "description": "Material used to obtain the final upgrade of Pleroma weapons."
+    },
+    "Dorothea's Emerald Bow": {
+      "id": 190149189,
+      "dungeon": 441,
+      "stackLimit": 9999,
+      "description": "The bow Dorothea uses to play her cello. It cannot be used without a matching instrument. However, she may be able to use it in other manners if she releases the power of the sealed sword."
+    },
+    "Dorothea's Red Shoes": {
+      "id": 190149190,
+      "dungeon": 441,
+      "stackLimit": 9999,
+      "description": "Red shoes of Dorothea that reflect the beauty of the past. They are imbued with dark magic and cannot be worn by anyone else. If purified, they can be used for other purposes."
+    },
+    "Tipeta's Dragon Mace": {
+      "id": 190149191,
+      "dungeon": 441,
+      "stackLimit": 9999,
+      "description": "A mace forged from the bones of an evil ancestor. It is imbued with dark magic that makes it so only descendants of the Dark Dragon can wield it. It can be used to upgrade new equipment through a purification ritual."
+    },
+    "Tip's Dragon Blade": {
+      "id": 190149192,
+      "dungeon": 441,
+      "stackLimit": 9999,
+      "description": "A greatsword forged from the bones of an evil ancestor. It is imbued with dark magic that makes it so only descendants of the Dark Dragon can wield it. It can be used to upgrade new equipment through a purification ritual."
+    },
+    "Dorothea Ascension Stone": {
+      "id": 190149194,
+      "dungeon": 441,
+      "difficulty": 5,
+      "stackLimit": 9999,
+      "description": "Material used to finalize an Emeraldia Accessory."
+    },
+    "Horn Fragment of a Demon Statue": {
+      "id": 190149323,
+      "dungeon": 444,
+      "stackLimit": 9999,
+      "description": "A piece of horn that fell from the head of a demon statue. It is surrounded by evil power, but if this power is removed, you may be able to use it to upgrade special equipment."
+    },
+    "Tyrhenia's Horseshoe": {
+      "id": 190149324,
+      "dungeon": 445,
+      "stackLimit": 9999,
+      "description": "Ironwork that protects Tyrhenia's hooves. Crafted by skilled artisans, it is sturdy and extremely durable. With special processing, it may be usable in other places as well."
+    },
+    "Demon Lord Gluttony": {
+      "id": 190149403,
+      "dungeon": 449,
+      "stackLimit": 9999,
+      "description": "Traces of Lux shed by Grendel. An excessive yearning for Etoile is palpable. Pufiry these traces to erase all remnants of Lux, then imbue new equipment with power."
+    },
+    "Demon Lord Pride": {
+      "id": 190149404,
+      "dungeon": 449,
+      "stackLimit": 9999,
+      "description": "Traces of Lux shed by Grendel. You can sense the demon race's characteristic stubborness and foolishness. By undergoing a purification process to erase all traces of Lux, you can imbue new equipment with power."
+    },
+    "Ferdia Sailor Cap": {
+      "id": 190149405,
+      "dungeon": 449,
+      "stackLimit": 9999,
+      "description": "The hat worn by Fredia. It contains a remote device capable of controlling a starship, but current technology cannot repair it. It can be dismantled and used to upgrade other equipment."
+    },
+    "Craft Keeper Wheel": {
+      "id": 190149406,
+      "dungeon": 449,
+      "stackLimit": 9999,
+      "description": "The orbital wheel left behind after the Craft Keeper was destroyed. It cannot be used alone and must be dismantled to upgrade other equipment."
+    },
+    "Gabriella Angel Halo": {
+      "id": 190149407,
+      "dungeon": 448,
+      "stackLimit": 9999,
+      "description": "The angelic ring that floated above the head of the battle angel, Gabriella. Her halo is formed from a strange type of metal, with small wings attached. It can be used for good purposes according to Gabriella's will."
+    },
+    "Grendel Ascension Stone": {
+      "id": 190149408,
+      "dungeon": 449,
+      "difficulty": 5,
+      "stackLimit": 9999,
+      "description": "Material used to finalize a Wings of Icarus Armor."
+    },
+    "Banner of Inspiration": {
+      "id": 190149498,
+      "dungeon": 453,
+      "stackLimit": 9999,
+      "description": "A small flag that was stuck in Tire Man’s head. Carrying it feels like it could inspire ideas you never had before. If you don’t need inspiration, it can be used to enhance special equipment."
+    },
+    "Coin of Restraint": {
+      "id": 190149499,
+      "dungeon": 454,
+      "stackLimit": 9999,
+      "description": "A suspicious coin used to restrain demons and beasts by imbuing a curse ritual. If purified, it seems usable for enhancing decent equipment."
+    },
+    "Essence of the Training Hall": {
+      "id": 190149539,
+      "dungeon": 328,
+      "stackLimit": 9999,
+      "description": "Magical essence rarely found in the Magic Training Hall"
+    },
+    "Belial's Brooch": {
+      "id": 190149591,
+      "dungeon": 456,
+      "stackLimit": 9999,
+      "description": "A brooch Belial cherishes. It is said to contain melted-down pieces of those who fell to him. After purification, it can be used as a material to upgrade new equipment."
+    },
+    "Belial's Heart Sticker": {
+      "id": 190149592,
+      "dungeon": 456,
+      "stackLimit": 9999,
+      "description": "A sticker Belial places on things he likes. Notorious in the Demon World as a mark of bondage. After purification, it can be used as a material to upgrade new equipment."
+    },
+    "Lauma's Lamp": {
+      "id": 190149593,
+      "dungeon": 456,
+      "stackLimit": 9999,
+      "description": "The lamp Lauma was holding. Light that could not reach flowers and trees is trapped within, ready to burn everything. With purification, the wicked aura vanishes and it can empower special equipment."
+    },
+    "Giltine's Ice Flower": {
+      "id": 190149594,
+      "dungeon": 456,
+      "stackLimit": 9999,
+      "description": "A small ice flower that bloomed around Giltine. Water that could not reach flowers and trees turned to ice. With purification, it can empower special equipment."
+    },
+    "S-Grade Peridot": {
+      "id": 190149595,
+      "dungeon": 455,
+      "stackLimit": 9999,
+      "description": "A mysterious gem dropped by the Strange Bird Peridot. Appraised by Jewelstar Shuvie, it received a very high grade. It carries beast magic and must be purified before use."
+    },
+    "Belial Stone of Ascension": {
+      "id": 190149598,
+      "dungeon": 456,
+      "difficulty": 5,
+      "stackLimit": 9999,
+      "description": "A material used to perform the final upgrade on Rikimo Pelke accessories."
+    },
+    "Captain Camelot's Sharp Scale": {
+      "id": 190149716,
+      "dungeon": 458,
+      "stackLimit": 9999,
+      "description": "A scale from Captain Camelot's back. Sharp yet beautiful, it is widely used for ornaments. Only after a purification process can it be used to enhance special equipment."
+    },
+    "Minuet's Sacred Leaf": {
+      "id": 190149717,
+      "dungeon": 459,
+      "stackLimit": 9999,
+      "description": "A beautiful leaf created from the memories of Gaia, goddess of the earth. It holds strong vitality and grants power only to those it permits. It lends power to new equipment without any special purification process."
+    },
+    "Stigmata of the Despairing Demon God": {
+      "id": 190149769,
+      "dungeon": 528,
+      "stackLimit": 9999,
+      "description": "A scar of light carved into the face of Demon God Kaulini. The moment he lost his power, it fell to the ground and became a long, sharp gem. Once in the Adventurer's hands, it is purified and can be used to enhance new equipment."
+    },
+    "Ashen Butterfly of the Despairing Demon God": {
+      "id": 190149770,
+      "dungeon": 528,
+      "stackLimit": 9999,
+      "description": "A small butterfly that fluttered at Demon God Kaulini's fingertips. The moment he lost his power, it too lost its color and hardened. Once in the Adventurer's hands, it is purified and can be used to enhance new equipment."
+    },
+    "Nuckalava's Feather": {
+      "id": 190149771,
+      "dungeon": 528,
+      "stackLimit": 9999,
+      "description": "A feather Nuckalava dropped just before vanishing. Somehow, it feels similar to an angel's feather. Once purified, it can lend its power to special equipment."
+    },
+    "Ellone's Lamp": {
+      "id": 190149772,
+      "dungeon": 527,
+      "stackLimit": 9999,
+      "description": "The lamp Ellone carried. Now that its negative will has faded, Adventurers can touch it too. The flame within, which wishes for the well-being and health of all life, can be drawn out to enhance special equipment."
+    },
+    "Kaulini's Stone of Ascension": {
+      "id": 190149773,
+      "dungeon": 528,
+      "difficulty": 5,
+      "stackLimit": 9999,
+      "description": "Material used for the final enhancement of Amaranth Nova equipment"
+    }
+  },
+  "dungeons": {
+    "328": {
+      "name": "Zerenis Training Center",
+      "aliases": [
+        "Magic Training Hall"
+      ],
+      "partySize": 4,
+      "accuracy": {
+        "3": 105,
+        "4": 371,
+        "5": 380
+      }
+    },
+    "434": {
+      "name": "Boundary of the Void",
+      "partySize": 4,
+      "accuracy": {
+        "1": 315,
+        "2": 415,
+        "3": 465,
+        "4": 515
+      }
+    },
+    "435": {
+      "name": "Pleroma",
+      "partySize": 8,
+      "accuracy": {
+        "1": 350,
+        "2": 450,
+        "3": 500,
+        "4": 550,
+        "5": 600
+      }
+    },
+    "441": {
+      "name": "Emeraldia",
+      "partySize": 8,
+      "accuracy": {
+        "1": 400,
+        "2": 500,
+        "3": 550,
+        "4": 600,
+        "5": 650
+      }
+    },
+    "444": {
+      "name": "Helepol Fort",
+      "partySize": 4,
+      "accuracy": {
+        "1": 339,
+        "2": 439,
+        "3": 489,
+        "4": 539
+      }
+    },
+    "445": {
+      "name": "Trials of Iron",
+      "partySize": 4,
+      "accuracy": {
+        "1": 346,
+        "2": 446,
+        "3": 496,
+        "4": 546
+      }
+    },
+    "448": {
+      "name": "Mare Ingenii",
+      "partySize": 4,
+      "accuracy": {
+        "1": 353,
+        "2": 453,
+        "3": 503,
+        "4": 553
+      }
+    },
+    "449": {
+      "name": "Wings of Icarus",
+      "partySize": 8,
+      "accuracy": {
+        "1": 425,
+        "2": 525,
+        "3": 575,
+        "4": 625,
+        "5": 675
+      }
+    },
+    "453": {
+      "name": "Inspirational Playground",
+      "aliases": [
+        "Playground of Inspiration"
+      ],
+      "partySize": 4,
+      "accuracy": {
+        "1": 375,
+        "2": 475,
+        "3": 525,
+        "4": 575
+      }
+    },
+    "454": {
+      "name": "Nectar Circus Hall",
+      "aliases": [
+        "Nectar Circus"
+      ],
+      "partySize": 4,
+      "accuracy": {
+        "1": 375,
+        "2": 475,
+        "3": 525,
+        "4": 575
+      }
+    },
+    "455": {
+      "name": "Nest of the Blind Bird",
+      "aliases": [
+        "Blind Bird's Nest"
+      ],
+      "partySize": 4,
+      "accuracy": {
+        "1": 395,
+        "2": 495,
+        "3": 545,
+        "4": 595
+      }
+    },
+    "456": {
+      "name": "Rikimo Pelke",
+      "partySize": 8,
+      "accuracy": {
+        "1": 450,
+        "2": 550,
+        "3": 650,
+        "4": 700,
+        "5": 750
+      }
+    },
+    "458": {
+      "name": "Camelot Ranch",
+      "partySize": 4,
+      "accuracy": {
+        "1": 405,
+        "2": 505,
+        "3": 555,
+        "4": 605
+      }
+    },
+    "459": {
+      "name": "Spiral of Silence",
+      "partySize": 4,
+      "accuracy": {
+        "1": 405,
+        "2": 505,
+        "3": 555,
+        "4": 605
+      }
+    },
+    "527": {
+      "name": "River of Hatred and Oath",
+      "partySize": 4,
+      "accuracy": {
+        "1": 425,
+        "2": 525,
+        "3": 575,
+        "4": 625
+      }
+    },
+    "528": {
+      "name": "Amaranth Nova",
+      "partySize": 8,
+      "accuracy": {
+        "1": 550,
+        "2": 650,
+        "3": 700,
+        "4": 750,
+        "5": 800
+      }
+    }
+  }
+}

@@ -1,26 +1,22 @@
 <script setup>
 import {
   ArrowLeftRightIcon, BookmarkPlusIcon, CameraIcon, CheckIcon, ChevronRightIcon, CrownIcon,
-  DicesIcon, ListTreeIcon, SparklesIcon, ChevronDownIcon,
+  DicesIcon, HeartIcon, SparklesIcon, SparkleIcon, ChevronDownIcon,
 } from '@lucide/vue'
 import { useElementVisibility } from '@vueuse/core'
-import { assignTraitNotesToLines } from '../stat-notes.js'
+import GearLineBreakdown from './GearLineBreakdown.vue'
 
 const {
-  gearType, pieceType, resultMode, statType, statInput, results, selectedTraitRows,
+  gearType, pieceType, resultMode, statType, results,
   supportsGearPlan, canSaveToGearPlan, gearPlanSaveSucceeded, totalProgress, potentialProgress,
-  hasRolledValue, getInputEnchantLevelLabel, lineEnchantLevels, invalidInputs,
+  hasRolledValue, getInputEnchantLevelLabel, invalidInputs,
   getProjectionEnchantLevel, hasSnapshotProjection, setResultMode, getFinalUpgrade,
-  openSnapshot, saveCurrentGearToPlan, getPotentialLineTier, getTierClass,
-  getPotentialLineText, getLineScoreText,
+  openSnapshot, saveCurrentGearToPlan,
 } = useGearScoreCalculatorContext()
 
 const dial = ref(null)
 const visible = useElementVisibility(dial)
 const filled = computed(() => statType.value.map((_, index) => index).filter(hasRolledValue))
-const notes = computed(() => assignTraitNotesToLines({
-  traits: selectedTraitRows.value, statTypes: statType.value, lineIndexes: filled.value,
-}))
 const ready = computed(() => !invalidInputs.value && filled.value.length > 0)
 const isScore = computed(() => resultMode.value === 'score')
 const metric = computed(() => isScore.value ? 'Gear score' : 'Damage rating')
@@ -52,7 +48,7 @@ const reminder = computed(() => {
   return ''
 })
 
-// Wait for a multi-digit edit to settle before reacting to a new tier.
+// React to milestones once, after a multi-digit edit has settled.
 const face = computed(() => {
   if (invalidInputs.value) return 'dizzy'
   if (gearPlanSaveSucceeded.value) return 'hearts'
@@ -61,17 +57,27 @@ const face = computed(() => {
   return tier.value ? 'smile' : 'rest'
 })
 const expression = ref(face.value)
-watch(face, (next, _, onCleanup) => {
+const complete = computed(() => ready.value && filled.value.length === statType.value.length)
+const reaction = ref('')
+watch([face, complete, preview], ([next, full, projected], [previous, wasFull, wasProjected], onCleanup) => {
+  reaction.value = ''
+  let end
   const timer = setTimeout(() => {
     expression.value = next
-  }, gearPlanSaveSucceeded.value || preview.value ? 0 : 450)
-  onCleanup(() => clearTimeout(timer))
+    if (next === 'hearts') reaction.value = 'save'
+    else if (next === 'dizzy') reaction.value = 'puzzled'
+    else if (projected) reaction.value = 'peek'
+    else if (!wasProjected && previous !== 'hearts' && (full && !wasFull || next === 'stars')) {
+      reaction.value = 'finish'
+    }
+    end = setTimeout(() => { reaction.value = '' }, 1000)
+  }, next === 'hearts' || projected || !ready.value && !invalidInputs.value ? 0 : 450)
+  onCleanup(() => {
+    clearTimeout(timer)
+    clearTimeout(end)
+  })
 })
 
-function projectedValue(index) {
-  const { potentialMin, potentialMax } = results.value.individual[index]
-  return potentialMin === potentialMax ? potentialMin : potentialMin + '–' + potentialMax
-}
 </script>
 
 <template>
@@ -127,12 +133,18 @@ function projectedValue(index) {
         <span class="title-spark" aria-hidden="true">✦</span>
         <span
           v-if="ready || invalidInputs"
-          :key="expression"
           class="priring"
           :data-face="expression"
+          :data-reaction="reaction || undefined"
           aria-hidden="true"
         >
           <span class="priring-face" />
+          <template v-if="reaction === 'finish' || reaction === 'save'">
+            <component
+              :is="reaction === 'save' ? HeartIcon : SparkleIcon"
+              v-for="i in 3" :key="i" class="priring-confetti"
+            />
+          </template>
         </span>
       </div>
 
@@ -156,54 +168,7 @@ function projectedValue(index) {
       </div>
 
       <p v-if="reminder" class="score-reminder" aria-live="polite">{{ reminder }}</p>
-      <Dialog v-if="ready">
-        <DialogTrigger as-child>
-          <Button variant="ghost" class="result-link">
-            <ListTreeIcon data-icon="inline-start" /> Line breakdown <ChevronRightIcon data-icon="inline-end" />
-          </Button>
-        </DialogTrigger>
-        <DialogContent class="max-h-[90dvh] overflow-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>{{ pieceType }} · {{ gearType }}</DialogTitle>
-            <DialogDescription>
-              {{ metric }} by enchant line. Blank lines are excluded.
-            </DialogDescription>
-          </DialogHeader>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Stat</TableHead>
-                <TableHead>{{ getInputEnchantLevelLabel() }}</TableHead>
-                <TableHead v-if="hasSnapshotProjection()">{{ finalLevel }} {{ getFinalUpgrade(gearType) }}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="index in filled" :key="index">
-                <TableCell class="whitespace-normal">
-                  <span v-if="lineEnchantLevels">{{ getInputEnchantLevelLabel(index) }} </span>
-                  {{ statType[index] }}
-                  <GearStatNoteDisclosure v-if="notes.has(index)" :stat="statType[index]" :notes="notes.get(index)" />
-                </TableCell>
-                <TableCell>
-                  {{ statInput[index] }}
-                  <Badge variant="outline" :class="getTierClass(results.individual[index].tier)">{{ results.individual[index].tier }}</Badge>
-                  <p class="text-muted-foreground">{{ getLineScoreText(index) }}</p>
-                </TableCell>
-                <TableCell v-if="hasSnapshotProjection()">
-                  {{ projectedValue(index) }}
-                  <Badge variant="outline" :class="getTierClass(getPotentialLineTier(index))">
-                    {{ getPotentialLineTier(index).replaceAll(' ~ ', '–') }}
-                  </Badge>
-                  <p class="text-muted-foreground">{{ getPotentialLineText(index).replaceAll(' ~ ', '–') }}</p>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-          <p class="text-sm text-muted-foreground">
-            The score weighs each stat by its damage rating. Your class and other gear can change its impact.
-          </p>
-        </DialogContent>
-      </Dialog>
+      <GearLineBreakdown v-if="ready" />
 
       <Sheet v-if="results.qualityOdds.available">
         <SheetTrigger as-child>
@@ -211,9 +176,9 @@ function projectedValue(index) {
             <DicesIcon data-icon="inline-start" /> Quality odds <ChevronRightIcon data-icon="inline-end" />
           </Button>
         </SheetTrigger>
-        <SheetContent class="gap-0 data-[side=right]:w-full sm:data-[side=right]:max-w-3xl">
+        <SheetContent class="tool-sheet data-[side=right]:w-full sm:data-[side=right]:max-w-3xl">
           <SheetHeader>
-            <SheetTitle>Quality odds</SheetTitle>
+            <SheetTitle><DicesIcon /> Quality odds</SheetTitle>
             <SheetDescription>{{ pieceType }} · {{ gearType }}</SheetDescription>
           </SheetHeader>
           <div class="min-h-0 overflow-auto px-4 pb-8 sm:px-6">

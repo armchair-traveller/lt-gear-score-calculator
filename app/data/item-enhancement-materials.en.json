@@ -1,88 +1,986 @@
 [
   {
     "value": "weapon",
-    "name": "Weapon/Elemental Stone (Annihilation, Remembrance)",
+    "catalogOrder": 1,
+    "name": "Weapon / Elemental Stone (Annihilation, Remembrance)",
     "disabled": false,
+    "sealable": true,
     "summary": {
-      "type": "Weapon/Elemental Stone (Annihilation, Remembrance)",
+      "type": "Weapon / Elemental Stone (Annihilation, Remembrance)",
       "farm": "Pleroma",
       "max": "+6",
-      "total": "3,839",
-      "fee": "100M (600M total)",
+      "total": "120",
+      "fee": "0 (0 total)",
       "quarter": "24.2Q"
     },
+    "aliases": [
+      "Annihiliation of Covenants",
+      "Remembrance of Covenants",
+      "Annihiliation of Laceration",
+      "Remembrance of Laceration",
+      "Annihiliation of Justice",
+      "Remembrance of Justice",
+      "Annihiliation of Champions",
+      "Remembrance of Champions",
+      "Annihiliation of Divine Light",
+      "Remembrance of Divine Light",
+      "Annihiliation of Severance",
+      "Remembrance of Severance",
+      "Annihiliation of Righteousness",
+      "Remembrance of Righteousness",
+      "Annihilation of Warden",
+      "Remembrance of Warden",
+      "Annihilation of Providence",
+      "Remembrance of Providence",
+      "Annihilation of Celerity",
+      "Remembrance of Celerity",
+      "Annihilation of Praise",
+      "Remembrance of Praise",
+      "Annihilation of Requiem",
+      "Remembrance of Requiem",
+      "Annihilation of Ordnance",
+      "Remembrance of Ordnance",
+      "Annihilation of Absolution",
+      "Remembrance of Absolution",
+      "Annihilation of Vortex",
+      "Remembrance of Vortex",
+      "Annihilation of Flux",
+      "Remembrance of Flux",
+      "Annihilation of Might",
+      "Remembrance of Might",
+      "Annihilation of Fragility",
+      "Remembrance of Fragility",
+      "Annihilation of Harmony",
+      "Remembrance of Harmony",
+      "Annihilation of Precision",
+      "Remembrance of Precision",
+      "Annihilation of Pursuit",
+      "Remembrance of Pursuit",
+      "Annihilation of Duality",
+      "Remembrance of Duality",
+      "Annihilation of Revenant",
+      "Remembrance of Revenant",
+      "Annihilation of Arcana",
+      "Remembrance of Arcana",
+      "Annihilation of Luminosity",
+      "Remembrance of Luminosity",
+      "Annihilation of Serenity",
+      "Remembrance of Serenity",
+      "Annihilation of Ashes",
+      "Remembrance of Ashes",
+      "Annihilation of Division",
+      "Remembrance of Division",
+      "Annihilation of Brilliance",
+      "Remembrance of Brilliance",
+      "Annihilation of Ruin",
+      "Remembrance of Ruin",
+      "Annihilation of Gale",
+      "Remembrance of Gale",
+      "Annihilation of Tempest",
+      "Remembrance of Tempest",
+      "Annihilation of Vitality",
+      "Remembrance of Vitality",
+      "Annihilation of Devotion",
+      "Remembrance of Devotion",
+      "Annihilation of Souls",
+      "Remembrance of Souls",
+      "Annihilation of Parthenope",
+      "Rememberance of Parthenope",
+      "Annihilation of Veneration"
+    ],
+    "finishes": [
+      "weapon_transcend",
+      "weapon_transcend_praise"
+    ],
+    "levelNames": [
+      "Base",
+      "Eminent",
+      "Radiant",
+      "Immortal",
+      "Mythic",
+      "Ethereal",
+      "Lucent"
+    ],
+    "materials": [
+      "Torn Wing of the Incomplete Demon God",
+      "Horn of the Incomplete Demon God"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
-        "material": "400",
-        "fee": "100M",
-        "cumulative": "400"
+        "material": "10",
+        "fee": "0",
+        "cumulative": "10"
       },
       {
         "step": "+1 → +2",
-        "material": "480",
-        "fee": "100M",
-        "cumulative": "880"
+        "material": "10",
+        "fee": "0",
+        "cumulative": "20"
       },
       {
         "step": "+2 → +3",
-        "material": "560",
-        "fee": "100M",
-        "cumulative": "1,440"
+        "material": "10",
+        "fee": "0",
+        "cumulative": "30"
       },
       {
         "step": "+3 → +4",
-        "material": "640",
-        "fee": "100M",
-        "cumulative": "2,080"
+        "material": "10",
+        "fee": "0",
+        "cumulative": "40"
       },
       {
         "step": "+4 → +5",
-        "material": "760",
-        "fee": "100M",
-        "cumulative": "2,840"
+        "material": "10",
+        "fee": "0",
+        "cumulative": "50"
       },
       {
         "step": "+5 → +6",
-        "material": "999",
-        "fee": "100M",
-        "cumulative": "3,839"
+        "material": "10",
+        "fee": "0",
+        "cumulative": "60"
       }
     ]
   },
   {
     "value": "weapon_transcend",
-    "name": "Weapon/Elemental Stone [Ascended]",
+    "catalogOrder": 2,
+    "name": "Weapon / Elemental Stone [Ascended] (Annihilation, Remembrance)",
     "disabled": false,
+    "sealable": true,
     "summary": {
-      "type": "Weapon/Elemental Stone [Ascended] + Demiurge Ascension Stone x999",
-      "farm": "Pleroma [Stage 5]",
-      "max": "+1",
-      "total": "999",
-      "fee": "2B (2B total)",
+      "type": "Weapon / Elemental Stone [Ascended] (Annihilation, Remembrance)",
+      "farm": "Pleroma",
+      "max": "Ascended",
+      "total": "250",
+      "fee": "200M (200M total)",
       "quarter": "24.2Q"
     },
+    "stoneIndex": 2,
+    "transition": [
+      "Lucent",
+      "Ascended"
+    ],
+    "note": "For Annihilation of Praise, choose its separate recipe.",
+    "aliases": [
+      "Lucent Annihiliation of Covenants",
+      "Lucent Remembrance of Covenants",
+      "Lucent Annihiliation of Laceration",
+      "Lucent Remembrance of Laceration",
+      "Lucent Annihiliation of Justice",
+      "Lucent Remembrance of Justice",
+      "Lucent Annihiliation of Champions",
+      "Lucent Remembrance of Champions",
+      "Lucent Annihiliation Divine Light",
+      "Lucent Remembrance of Divine Light",
+      "Lucent Annihiliation of Severance",
+      "Lucent Remembrance of Severance",
+      "Lucent Annihiliation of Righteousness",
+      "Lucent Remembrance of Righteousness",
+      "Lucent Annihilation of Warden",
+      "Lucent Remembrance of Warden",
+      "Lucent Annihilation of Providence",
+      "Lucent Remembrance of Providence",
+      "Lucent Annihilation of Celerity",
+      "Lucent Remembrance of Celerity",
+      "Lucent Remembrance of Praise",
+      "Lucent Annihilation of Requiem",
+      "Lucent Remembrance of Requiem",
+      "Lucent Annihilation of Ordnance",
+      "Lucent Remembrance of Ordnance",
+      "Lucent Annihilation of Absolution",
+      "Lucent Remembrance of Absolution",
+      "Lucent Annihilation of Vortex",
+      "Lucent Remembrance of Vortex",
+      "Lucent Annihilation of Flux",
+      "Lucent Remembrance of Flux",
+      "Lucent Annihilation of Might",
+      "Lucent Remembrance of Might",
+      "Lucent Annihilation of Fragility",
+      "Lucent Remembrance of Fragility",
+      "Lucent Annihilation of Harmony",
+      "Lucent Remembrance of Harmony",
+      "Lucent Annihilation of Precision",
+      "Lucent Remembrance of Precision",
+      "Lucent Annihilation of Pursuit",
+      "Lucent Remembrance of Pursuit",
+      "Lucent Annihilation of Duality",
+      "Lucent Remembrance of Duality",
+      "Lucent Annihilation of Revenant",
+      "Lucent Remembrance of Revenant",
+      "Lucent Annihilation of Arcana",
+      "Lucent Remembrance of Arcana",
+      "Lucent Annihilation of Luminosity",
+      "Lucent Remembrance of Luminosity",
+      "Lucent Annihilation of Serenity",
+      "Lucent Remembrance of Serenity",
+      "Lucent Annihilation of Ashes",
+      "Lucent Remembrance of Ashes",
+      "Lucent Annihilation of Division",
+      "Lucent Remembrance of Division",
+      "Lucent Annihilation of Brilliance",
+      "Lucent Remembrance of Brilliance",
+      "Lucent Annihilation of Ruin",
+      "Lucent Remembrance of Ruin",
+      "Lucent Annihilation of Gale",
+      "Lucent Remembrance of Gale",
+      "Lucent Annihilation of Tempest",
+      "Lucent Remembrance of Tempest",
+      "Lucent Annihilation of Vitality",
+      "Lucent Remembrance of Vitality",
+      "Lucent Annihilation of Devotion",
+      "Lucent Remembrance of Devotion",
+      "Lucent Annihilation of Souls",
+      "Lucent Remembrance of Souls",
+      "Lucent Annihilation of Parthenope",
+      "Lucent Rememberance of Parthenope",
+      "Lucent Annihilation of Veneration"
+    ],
+    "materials": [
+      "Torn Wing of the Incomplete Demon God",
+      "Horn of the Incomplete Demon God",
+      "Demiurge Stone of Ascension"
+    ],
+    "rows": [
+      {
+        "step": "Lucent → Ascended",
+        "material": "100",
+        "amounts": [
+          100,
+          100,
+          50
+        ],
+        "fee": "200M",
+        "cumulative": "100"
+      }
+    ],
+    "targetLabel": "Ascended (standard)"
+  },
+  {
+    "value": "weapon_transcend_praise",
+    "catalogOrder": 3,
+    "name": "Weapon [Ascended] (Annihilation of Praise)",
+    "disabled": false,
+    "sealable": true,
+    "summary": {
+      "type": "Weapon [Ascended] (Annihilation of Praise)",
+      "farm": "Pleroma",
+      "max": "Ascended",
+      "total": "70",
+      "fee": "200M (200M total)",
+      "quarter": "24.2Q"
+    },
+    "stoneIndex": 2,
+    "transition": [
+      "Lucent",
+      "Ascended"
+    ],
+    "aliases": [
+      "Lucent Annihilation of Praise"
+    ],
+    "materials": [
+      "Torn Wing of the Incomplete Demon God",
+      "Horn of the Incomplete Demon God",
+      "Demiurge Stone of Ascension"
+    ],
+    "rows": [
+      {
+        "step": "Lucent → Ascended",
+        "material": "10",
+        "amounts": [
+          10,
+          10,
+          50
+        ],
+        "fee": "200M",
+        "cumulative": "10"
+      }
+    ],
+    "targetLabel": "Ascended (Praise)"
+  },
+  {
+    "value": "weapon_severance",
+    "catalogOrder": 2,
+    "name": "Weapon / Elemental Stone (Severance)",
+    "disabled": false,
+    "sealable": false,
+    "summary": {
+      "type": "Weapon / Elemental Stone (Severance)",
+      "farm": "Amaranth Nova",
+      "max": "+6",
+      "total": "6,300",
+      "fee": "100M (600M total)",
+      "quarter": "26.2Q"
+    },
+    "aliases": [
+      "Severance Weapon / Elemental Stone",
+      "Severance of the Hostile",
+      "Severance of the Spared",
+      "Severance of the Damned",
+      "Severance of the Calamity",
+      "Severance of the Universe",
+      "Severance of the Restless",
+      "Severance of the Demons",
+      "Severance of the Subjugated",
+      "Severance of the Approximate",
+      "Severance of the Demised",
+      "Severance of the Elements",
+      "Severance of the Erased",
+      "Severance of the Opposer",
+      "Severance of the Forces",
+      "Severance of the Horde",
+      "Severance of the Still",
+      "Severance of the Cursed",
+      "Severance of the Chained",
+      "Severance of the Follower",
+      "Severance of the Offender",
+      "Severance of the Obsolete",
+      "Severance of the Blade",
+      "Severance of the Soul",
+      "Severance of the Indefinite",
+      "Severance of the Light",
+      "Severance of the Flawed",
+      "Severance of the Slaughtered",
+      "Severance of the Ascended",
+      "Severance of the Earth",
+      "Severance of the Divine",
+      "Severance of the Winds",
+      "Severance of the Clouds",
+      "Severance of the Path",
+      "Severance of the Wicked",
+      "Severance of the Deceived",
+      "Severance of the Silence",
+      "Severance of the Spirit"
+    ],
+    "finishes": [
+      "weapon_transcend_severance"
+    ],
+    "levelNames": [
+      "Base",
+      "Eminent",
+      "Radiant",
+      "Immortal",
+      "Mythic",
+      "Ethereal",
+      "Lucent"
+    ],
+    "materials": [
+      "Stigmata of the Despairing Demon God",
+      "Ashen Butterfly of the Despairing Demon God"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
-        "material": "999",
-        "fee": "2B",
-        "cumulative": "999"
+        "material": "350",
+        "fee": "100M",
+        "cumulative": "350"
+      },
+      {
+        "step": "+1 → +2",
+        "material": "400",
+        "fee": "100M",
+        "cumulative": "750"
+      },
+      {
+        "step": "+2 → +3",
+        "material": "450",
+        "fee": "100M",
+        "cumulative": "1,200"
+      },
+      {
+        "step": "+3 → +4",
+        "material": "500",
+        "fee": "100M",
+        "cumulative": "1,700"
+      },
+      {
+        "step": "+4 → +5",
+        "material": "600",
+        "fee": "100M",
+        "cumulative": "2,300"
+      },
+      {
+        "step": "+5 → +6",
+        "material": "850",
+        "fee": "100M",
+        "cumulative": "3,150"
       }
+    ]
+  },
+  {
+    "value": "weapon_transcend_severance",
+    "catalogOrder": 4,
+    "name": "Weapon / Elemental Stone [Ascended] (Severance)",
+    "disabled": false,
+    "sealable": false,
+    "summary": {
+      "type": "Weapon / Elemental Stone [Ascended] (Severance)",
+      "farm": "Amaranth Nova",
+      "max": "Ascended",
+      "total": "2,200",
+      "fee": "2B (2B total)",
+      "quarter": "26.2Q"
+    },
+    "stoneIndex": 2,
+    "transition": [
+      "Lucent",
+      "Ascended"
+    ],
+    "aliases": [
+      "Severance Weapon / Elemental Stone [Ascended]",
+      "Lucent Severance of the Hostile",
+      "Lucent Severance of the Spared",
+      "Lucent Severance of the Damned",
+      "Lucent Severance of the Calamity",
+      "Lucent Severance of the Universe",
+      "Lucent Severance of the Restless",
+      "Lucent Severance of the Demons",
+      "Lucent Severance of the Subjugated",
+      "Lucent Severance of the Approximate",
+      "Lucent Severance of the Demised",
+      "Lucent Severance of the Elements",
+      "Lucent Severance of the Erased",
+      "Lucent Severance of the Opposer",
+      "Lucent Severance of the Forces",
+      "Lucent Severance of the Horde",
+      "Lucent Severance of the Still",
+      "Lucent Severance of the Cursed",
+      "Lucent Severance of the Chained",
+      "Lucent Severance of the Follower",
+      "Lucent Severance of the Offender",
+      "Lucent Severance of the Obsolete",
+      "Lucent Severance of the Blade",
+      "Lucent Severance of the Soul",
+      "Lucent Severance of the Indefinite",
+      "Lucent Severance of the Light",
+      "Lucent Severance of the Flawed",
+      "Lucent Severance of the Slaughtered",
+      "Lucent Severance of the Ascended",
+      "Lucent Severance of the Earth",
+      "Lucent Severance of the Divine",
+      "Lucent Severance of the Winds",
+      "Lucent Severance of the Clouds",
+      "Lucent Severance of the Path",
+      "Lucent Severance of the Wicked",
+      "Lucent Severance of the Deceived",
+      "Lucent Severance of the Silence",
+      "Lucent Severance of the Spirit"
+    ],
+    "materials": [
+      "Stigmata of the Despairing Demon God",
+      "Ashen Butterfly of the Despairing Demon God",
+      "Kaulini's Stone of Ascension"
+    ],
+    "rows": [
+      {
+        "step": "Lucent → Ascended",
+        "material": "850",
+        "amounts": [
+          850,
+          850,
+          500
+        ],
+        "fee": "2B",
+        "cumulative": "850"
+      }
+    ]
+  },
+  {
+    "value": "weapon_kaulini",
+    "catalogOrder": 1,
+    "name": "Weapon / Elemental Stone (Kaulini)",
+    "disabled": false,
+    "sealable": true,
+    "summary": {
+      "type": "Weapon / Elemental Stone (Kaulini)",
+      "farm": "Amaranth Nova",
+      "max": "+6",
+      "total": "12,600",
+      "fee": "100M (600M total)",
+      "quarter": "26.2Q"
+    },
+    "aliases": [
+      "Kaulini Weapon / Elemental Stone",
+      "Kaulini's Hostility",
+      "Kaulini's Sparing",
+      "Kaulini's Damnation",
+      "Kaulini's Calamity",
+      "Kaulini's Universe",
+      "Kaulini's Restlessness",
+      "Kaulini's Demons",
+      "Kaulini's Subjugation",
+      "Kaulini's Approximation",
+      "Kaulini's Demise",
+      "Kaulini's Elements",
+      "Kaulini's Erasure",
+      "Kaulini's Opposition",
+      "Kaulini's Forces",
+      "Kaulini's Horde",
+      "Kaulini's Stillness",
+      "Kaulini's Curse",
+      "Kaulini's Chains",
+      "Kaulini's Followers",
+      "Kaulini's Offense",
+      "Kaulini's Absolution",
+      "Kaulini's Blade",
+      "Kaulini's Soul",
+      "Kaulini's Indefinition",
+      "Kaulini's Light",
+      "Kaulini's Flaw",
+      "Kaulini's Slaughtering",
+      "Kaulini's Ascension",
+      "Kaulini's Earth",
+      "Kaulini's Divinity",
+      "Kaulini's Winds",
+      "Kaulini's Clouds",
+      "Kaulini's Path",
+      "Kaulini's Wickedness",
+      "Kaulini's Deceit",
+      "Kaulini's Silence",
+      "Kaulini's Spirit"
+    ],
+    "finishes": [
+      "weapon_transcend_kaulini"
+    ],
+    "levelNames": [
+      "Base",
+      "Eminent",
+      "Radiant",
+      "Immortal",
+      "Mythic",
+      "Ethereal",
+      "Lucent"
+    ],
+    "materials": [
+      "Stigmata of the Despairing Demon God",
+      "Ashen Butterfly of the Despairing Demon God"
+    ],
+    "rows": [
+      {
+        "step": "+0 → +1",
+        "material": "700",
+        "fee": "100M",
+        "cumulative": "700"
+      },
+      {
+        "step": "+1 → +2",
+        "material": "800",
+        "fee": "100M",
+        "cumulative": "1,500"
+      },
+      {
+        "step": "+2 → +3",
+        "material": "900",
+        "fee": "100M",
+        "cumulative": "2,400"
+      },
+      {
+        "step": "+3 → +4",
+        "material": "1,000",
+        "fee": "100M",
+        "cumulative": "3,400"
+      },
+      {
+        "step": "+4 → +5",
+        "material": "1,200",
+        "fee": "100M",
+        "cumulative": "4,600"
+      },
+      {
+        "step": "+5 → +6",
+        "material": "1,700",
+        "fee": "100M",
+        "cumulative": "6,300"
+      }
+    ]
+  },
+  {
+    "value": "weapon_transcend_kaulini",
+    "catalogOrder": 3,
+    "name": "Weapon / Elemental Stone [Ascended] (Kaulini)",
+    "disabled": false,
+    "sealable": true,
+    "summary": {
+      "type": "Weapon / Elemental Stone [Ascended] (Kaulini)",
+      "farm": "Amaranth Nova",
+      "max": "Ascended",
+      "total": "4,399",
+      "fee": "2B (2B total)",
+      "quarter": "26.2Q"
+    },
+    "stoneIndex": 2,
+    "transition": [
+      "Lucent",
+      "Ascended"
+    ],
+    "aliases": [
+      "Kaulini Weapon / Elemental Stone [Ascended]",
+      "Lucent Kaulini's Hostility",
+      "Lucent Kaulini's Sparing",
+      "Lucent Kaulini's Damnation",
+      "Lucent Kaulini's Calamity",
+      "Lucent Kaulini's Universe",
+      "Lucent Kaulini's Restlessness",
+      "Lucent Kaulini's Demons",
+      "Lucent Kaulini's Subjugation",
+      "Lucent Kaulini's Approximation",
+      "Lucent Kaulini's Demise",
+      "Lucent Kaulini's Elements",
+      "Lucent Kaulini's Erasure",
+      "Lucent Kaulini's Opposition",
+      "Lucent Kaulini's Forces",
+      "Lucent Kaulini's Horde",
+      "Lucent Kaulini's Stillness",
+      "Lucent Kaulini's Curse",
+      "Lucent Kaulini's Chains",
+      "Lucent Kaulini's Followers",
+      "Lucent Kaulini's Offense",
+      "Lucent Kaulini's Absolution",
+      "Lucent Kaulini's Blade",
+      "Lucent Kaulini's Soul",
+      "Lucent Kaulini's Indefinition",
+      "Lucent Kaulini's Light",
+      "Lucent Kaulini's Flaw",
+      "Lucent Kaulini's Slaughtering",
+      "Lucent Kaulini's Ascension",
+      "Lucent Kaulini's Earth",
+      "Lucent Kaulini's Divinity",
+      "Lucent Kaulini's Winds",
+      "Lucent Kaulini's Clouds",
+      "Lucent Kaulini's Path",
+      "Lucent Kaulini's Wickedness",
+      "Lucent Kaulini's Deceit",
+      "Lucent Kaulini's Silence",
+      "Lucent Kaulini's Spirit"
+    ],
+    "materials": [
+      "Stigmata of the Despairing Demon God",
+      "Ashen Butterfly of the Despairing Demon God",
+      "Kaulini's Stone of Ascension"
+    ],
+    "rows": [
+      {
+        "step": "Lucent → Ascended",
+        "material": "1,700",
+        "amounts": [
+          1700,
+          1700,
+          999
+        ],
+        "fee": "2B",
+        "cumulative": "1,700"
+      }
+    ]
+  },
+  {
+    "value": "necklace_nuckalava",
+    "catalogOrder": 5,
+    "name": "Necklace (Nuckalava)",
+    "disabled": false,
+    "sealable": true,
+    "summary": {
+      "type": "Necklace (Nuckalava)",
+      "farm": "Amaranth Nova",
+      "max": "+6",
+      "total": "6,144",
+      "fee": "100M (600M total)",
+      "quarter": "26.2Q"
+    },
+    "levelNames": [
+      "Base",
+      "★",
+      "★",
+      "★★",
+      "★★",
+      "★★★",
+      "★★★"
+    ],
+    "materials": [
+      "Nuckalava's Feather"
+    ],
+    "rows": [
+      {
+        "step": "+0 → +1",
+        "material": "640",
+        "fee": "100M",
+        "cumulative": "640"
+      },
+      {
+        "step": "+1 → +2",
+        "material": "768",
+        "fee": "100M",
+        "cumulative": "1,408"
+      },
+      {
+        "step": "+2 → +3",
+        "material": "896",
+        "fee": "100M",
+        "cumulative": "2,304"
+      },
+      {
+        "step": "+3 → +4",
+        "material": "1,024",
+        "fee": "100M",
+        "cumulative": "3,328"
+      },
+      {
+        "step": "+4 → +5",
+        "material": "1,216",
+        "fee": "100M",
+        "cumulative": "4,544"
+      },
+      {
+        "step": "+5 → +6",
+        "material": "1,600",
+        "fee": "100M",
+        "cumulative": "6,144"
+      }
+    ],
+    "aliases": [
+      "Nuckalava's Necklace"
+    ]
+  },
+  {
+    "value": "totem_ellone",
+    "catalogOrder": 6,
+    "name": "Totem (Ellone)",
+    "disabled": false,
+    "sealable": true,
+    "summary": {
+      "type": "Totem (Ellone)",
+      "farm": "River of Hatred and Oath",
+      "max": "+30",
+      "total": "6,675",
+      "fee": "100M (3B total)",
+      "quarter": "26.2Q"
+    },
+    "materials": [
+      "Ellone's Lamp"
+    ],
+    "rows": [
+      {
+        "step": "+0 → +1",
+        "material": "150",
+        "fee": "100M",
+        "cumulative": "150"
+      },
+      {
+        "step": "+1 → +2",
+        "material": "155",
+        "fee": "100M",
+        "cumulative": "305"
+      },
+      {
+        "step": "+2 → +3",
+        "material": "160",
+        "fee": "100M",
+        "cumulative": "465"
+      },
+      {
+        "step": "+3 → +4",
+        "material": "165",
+        "fee": "100M",
+        "cumulative": "630"
+      },
+      {
+        "step": "+4 → +5",
+        "material": "170",
+        "fee": "100M",
+        "cumulative": "800"
+      },
+      {
+        "step": "+5 → +6",
+        "material": "175",
+        "fee": "100M",
+        "cumulative": "975"
+      },
+      {
+        "step": "+6 → +7",
+        "material": "180",
+        "fee": "100M",
+        "cumulative": "1,155"
+      },
+      {
+        "step": "+7 → +8",
+        "material": "185",
+        "fee": "100M",
+        "cumulative": "1,340"
+      },
+      {
+        "step": "+8 → +9",
+        "material": "190",
+        "fee": "100M",
+        "cumulative": "1,530"
+      },
+      {
+        "step": "+9 → +10",
+        "material": "195",
+        "fee": "100M",
+        "cumulative": "1,725"
+      },
+      {
+        "step": "+10 → +11",
+        "material": "200",
+        "fee": "100M",
+        "cumulative": "1,925"
+      },
+      {
+        "step": "+11 → +12",
+        "material": "205",
+        "fee": "100M",
+        "cumulative": "2,130"
+      },
+      {
+        "step": "+12 → +13",
+        "material": "210",
+        "fee": "100M",
+        "cumulative": "2,340"
+      },
+      {
+        "step": "+13 → +14",
+        "material": "215",
+        "fee": "100M",
+        "cumulative": "2,555"
+      },
+      {
+        "step": "+14 → +15",
+        "material": "220",
+        "fee": "100M",
+        "cumulative": "2,775"
+      },
+      {
+        "step": "+15 → +16",
+        "material": "225",
+        "fee": "100M",
+        "cumulative": "3,000"
+      },
+      {
+        "step": "+16 → +17",
+        "material": "230",
+        "fee": "100M",
+        "cumulative": "3,230"
+      },
+      {
+        "step": "+17 → +18",
+        "material": "235",
+        "fee": "100M",
+        "cumulative": "3,465"
+      },
+      {
+        "step": "+18 → +19",
+        "material": "240",
+        "fee": "100M",
+        "cumulative": "3,705"
+      },
+      {
+        "step": "+19 → +20",
+        "material": "245",
+        "fee": "100M",
+        "cumulative": "3,950"
+      },
+      {
+        "step": "+20 → +21",
+        "material": "250",
+        "fee": "100M",
+        "cumulative": "4,200"
+      },
+      {
+        "step": "+21 → +22",
+        "material": "255",
+        "fee": "100M",
+        "cumulative": "4,455"
+      },
+      {
+        "step": "+22 → +23",
+        "material": "260",
+        "fee": "100M",
+        "cumulative": "4,715"
+      },
+      {
+        "step": "+23 → +24",
+        "material": "265",
+        "fee": "100M",
+        "cumulative": "4,980"
+      },
+      {
+        "step": "+24 → +25",
+        "material": "270",
+        "fee": "100M",
+        "cumulative": "5,250"
+      },
+      {
+        "step": "+25 → +26",
+        "material": "275",
+        "fee": "100M",
+        "cumulative": "5,525"
+      },
+      {
+        "step": "+26 → +27",
+        "material": "280",
+        "fee": "100M",
+        "cumulative": "5,805"
+      },
+      {
+        "step": "+27 → +28",
+        "material": "285",
+        "fee": "100M",
+        "cumulative": "6,090"
+      },
+      {
+        "step": "+28 → +29",
+        "material": "290",
+        "fee": "100M",
+        "cumulative": "6,380"
+      },
+      {
+        "step": "+29 → +30",
+        "material": "295",
+        "fee": "100M",
+        "cumulative": "6,675"
+      }
+    ],
+    "aliases": [
+      "Ellone's Totem"
     ]
   },
   {
     "value": "armor_icarus",
     "name": "Armor (Icarus)",
     "disabled": false,
+    "sealable": false,
     "summary": {
       "type": "Armor (Icarus)",
       "farm": "Wings of Icarus",
       "max": "+6",
-      "total": "1,650",
+      "total": "3,300",
       "fee": "100M (600M total)",
       "quarter": "25.2Q"
     },
+    "aliases": [
+      "Icarus Gloves",
+      "Icarus Breastplate",
+      "Icarus Fauld",
+      "Icarus Boots",
+      "Icarus Helmet"
+    ],
+    "finishes": [
+      "armor_combine_icarus"
+    ],
+    "levelNames": [
+      "Base",
+      "Eminent",
+      "Radiant",
+      "Immortal",
+      "Mythic",
+      "Ethereal",
+      "Lucent"
+    ],
+    "materials": [
+      "Demon Lord Gluttony",
+      "Demon Lord Pride"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
@@ -126,14 +1024,38 @@
     "value": "armor_grendel",
     "name": "Armor (Grendel)",
     "disabled": false,
+    "sealable": true,
     "summary": {
       "type": "Armor (Grendel)",
       "farm": "Wings of Icarus",
       "max": "+6",
-      "total": "4,990",
+      "total": "9,980",
       "fee": "100M (600M total)",
       "quarter": "25.2Q"
     },
+    "aliases": [
+      "Grendel Gloves",
+      "Grendel Breastplate",
+      "Grendel Fauld",
+      "Grendel Boots",
+      "Grendel Helmet"
+    ],
+    "finishes": [
+      "armor_combine_grendel"
+    ],
+    "levelNames": [
+      "Base",
+      "Eminent",
+      "Radiant",
+      "Immortal",
+      "Mythic",
+      "Ethereal",
+      "Lucent"
+    ],
+    "materials": [
+      "Demon Lord Gluttony",
+      "Demon Lord Pride"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
@@ -175,42 +1097,88 @@
   },
   {
     "value": "armor_combine_icarus",
-    "name": "Armor [Combined] (Icarus)",
+    "name": "Armor [Ascended] (Icarus)",
     "disabled": false,
+    "sealable": false,
     "summary": {
-      "type": "Armor [Combined] (Icarus) + Grendel Ascension Stone x166",
-      "farm": "Wings of Icarus [Stage 5]",
-      "max": "+1",
-      "total": "430",
-      "fee": "-",
+      "type": "Armor [Ascended] (Icarus)",
+      "farm": "Wings of Icarus",
+      "max": "Ascended",
+      "total": "1,026",
+      "fee": "2B (2B total)",
       "quarter": "25.2Q"
     },
+    "stoneIndex": 2,
+    "transition": [
+      "Lucent",
+      "Ascended"
+    ],
+    "aliases": [
+      "Lucent Icarus Gloves",
+      "Lucent Icarus Breastplate",
+      "Lucent Icarus Fauld",
+      "Lucent Icarus Boots",
+      "Lucent Icarus Helmet"
+    ],
+    "materials": [
+      "Demon Lord Gluttony",
+      "Demon Lord Pride",
+      "Grendel Ascension Stone"
+    ],
     "rows": [
       {
-        "step": "+0 → +1",
+        "step": "Lucent → Ascended",
         "material": "430",
-        "fee": "-",
+        "amounts": [
+          430,
+          430,
+          166
+        ],
+        "fee": "2B",
         "cumulative": "430"
       }
     ]
   },
   {
     "value": "armor_combine_grendel",
-    "name": "Armor [Combined] (Grendel)",
+    "name": "Armor [Ascended] (Grendel)",
     "disabled": false,
+    "sealable": true,
     "summary": {
-      "type": "Armor [Combined] (Grendel) + Grendel Ascension Stone x500",
-      "farm": "Wings of Icarus [Stage 5]",
-      "max": "+1",
-      "total": "1,300",
-      "fee": "-",
+      "type": "Armor [Ascended] (Grendel)",
+      "farm": "Wings of Icarus",
+      "max": "Ascended",
+      "total": "3,100",
+      "fee": "2B (2B total)",
       "quarter": "25.2Q"
     },
+    "stoneIndex": 2,
+    "transition": [
+      "Lucent",
+      "Ascended"
+    ],
+    "aliases": [
+      "Lucent Grendel Gloves",
+      "Lucent Grendel Breastplate",
+      "Lucent Grendel Fauld",
+      "Lucent Grendel Boots",
+      "Lucent Grendel Helmet"
+    ],
+    "materials": [
+      "Demon Lord Gluttony",
+      "Demon Lord Pride",
+      "Grendel Ascension Stone"
+    ],
     "rows": [
       {
-        "step": "+0 → +1",
+        "step": "Lucent → Ascended",
         "material": "1,300",
-        "fee": "-",
+        "amounts": [
+          1300,
+          1300,
+          500
+        ],
+        "fee": "2B",
         "cumulative": "1,300"
       }
     ]
@@ -219,44 +1187,114 @@
     "value": "relic",
     "name": "Relic (Mirror)",
     "disabled": false,
+    "sealable": false,
     "summary": {
       "type": "Relic (Mirror)",
       "farm": "Rikimo Pelke",
-      "max": "+5",
-      "total": "16,250",
-      "fee": "-",
+      "max": "+4",
+      "total": "18,000",
+      "fee": "100M (400M total)",
       "quarter": "25.4Q"
     },
+    "aliases": [
+      "Mirror Relic"
+    ],
+    "materials": [
+      "Lauma's Lamp",
+      "Giltine's Ice Flower",
+      "Belial's Brooch",
+      "Belial's Heart Sticker"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
-        "material": "3,250",
-        "fee": "-",
-        "cumulative": "3,250"
+        "material": "900",
+        "amounts": [
+          900,
+          900,
+          450,
+          450
+        ],
+        "fee": "100M",
+        "cumulative": "900"
       },
       {
         "step": "+1 → +2",
-        "material": "3,250",
-        "fee": "-",
-        "cumulative": "6,500"
+        "material": "1,300",
+        "amounts": [
+          1300,
+          1300,
+          650,
+          650
+        ],
+        "fee": "100M",
+        "cumulative": "2,200"
       },
       {
         "step": "+2 → +3",
-        "material": "3,250",
-        "fee": "-",
-        "cumulative": "9,750"
+        "material": "1,700",
+        "amounts": [
+          1700,
+          1700,
+          850,
+          850
+        ],
+        "fee": "100M",
+        "cumulative": "3,900"
       },
       {
         "step": "+3 → +4",
-        "material": "3,250",
-        "fee": "-",
-        "cumulative": "13,000"
-      },
+        "material": "2,100",
+        "amounts": [
+          2100,
+          2100,
+          1050,
+          1050
+        ],
+        "fee": "100M",
+        "cumulative": "6,000"
+      }
+    ]
+  },
+  {
+    "value": "relic_conversion",
+    "name": "Relic [Conversion] (Doll → Mirror)",
+    "disabled": false,
+    "sealable": false,
+    "summary": {
+      "type": "Relic [Conversion] (Doll → Mirror)",
+      "farm": "Rikimo Pelke",
+      "max": "Mirror",
+      "total": "1,500",
+      "fee": "100M (100M total)",
+      "quarter": "25.4Q"
+    },
+    "transition": [
+      "Doll +4",
+      "Mirror"
+    ],
+    "aliases": [
+      "Doll Relic +4",
+      "Doll Relic → Mirror Relic"
+    ],
+    "materials": [
+      "Lauma's Lamp",
+      "Giltine's Ice Flower",
+      "Belial's Brooch",
+      "Belial's Heart Sticker"
+    ],
+    "rows": [
       {
-        "step": "+4 → +5",
-        "material": "3,250",
-        "fee": "-",
-        "cumulative": "16,250"
+        "step": "Doll +4 → Mirror",
+        "material": "500",
+        "amounts": [
+          500,
+          500,
+          250,
+          250
+        ],
+        "fee": "100M",
+        "cumulative": "500"
       }
     ]
   },
@@ -264,65 +1302,107 @@
     "value": "clock",
     "name": "Watch (Dark Dragon)",
     "disabled": false,
+    "sealable": false,
     "summary": {
       "type": "Watch (Dark Dragon)",
       "farm": "Emeraldia",
       "max": "+6",
       "total": "3,840",
-      "fee": "100M (600M total)",
+      "fee": "50M (300M total)",
       "quarter": "24.4Q"
     },
+    "aliases": [
+      "Dark Dragon Watch"
+    ],
+    "levelNames": [
+      "Base",
+      "Eminent",
+      "Radiant",
+      "Immortal",
+      "Mythic",
+      "Ethereal",
+      "Lucent"
+    ],
+    "materials": [
+      "Tip's Dragon Blade"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
         "material": "400",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "400"
       },
       {
         "step": "+1 → +2",
         "material": "480",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "880"
       },
       {
         "step": "+2 → +3",
         "material": "560",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "1,440"
       },
       {
         "step": "+3 → +4",
         "material": "640",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "2,080"
       },
       {
         "step": "+4 → +5",
         "material": "760",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "2,840"
       },
       {
         "step": "+5 → +6",
         "material": "1,000",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "3,840"
       }
     ]
   },
   {
     "value": "acc1",
-    "name": "Accessory 1 (Crystal/Glasses/Stockings)",
+    "name": "Accessory 1 (Witch, Dark Elf)",
     "disabled": false,
+    "sealable": true,
     "summary": {
-      "type": "Accessory 1 (Crystal/Glasses/Stockings)",
+      "type": "Accessory 1 (Witch, Dark Elf)",
       "farm": "Emeraldia",
       "max": "+6",
-      "total": "3,839",
+      "total": "7,678",
       "fee": "100M (600M total)",
       "quarter": "24.4Q"
     },
+    "aliases": [
+      "Witch Stockings",
+      "Dark Elf Stockings",
+      "Witch Glasses",
+      "Dark Elf Glasses",
+      "Witch Crystal",
+      "Dark Elf Crystal",
+      "Accessory 1 (Crystal / Glasses / Stockings)"
+    ],
+    "finishes": [
+      "acc1_combine"
+    ],
+    "levelNames": [
+      "Base",
+      "Eminent",
+      "Radiant",
+      "Immortal",
+      "Mythic",
+      "Ethereal",
+      "Lucent"
+    ],
+    "materials": [
+      "Dorothea's Emerald Bow",
+      "Dorothea's Red Shoes"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
@@ -364,20 +1444,47 @@
   },
   {
     "value": "acc1_combine",
-    "name": "Accessory 1 [Combined]",
+    "name": "Accessory 1 [Combined] (Emeraldia)",
     "disabled": false,
+    "sealable": true,
     "summary": {
-      "type": "Accessory 1 [Combined] + Dorothea Ascension Stone x500",
-      "farm": "Emeraldia [Stage 5]",
-      "max": "+1",
-      "total": "999",
+      "type": "Accessory 1 [Combined] (Emeraldia)",
+      "farm": "Emeraldia",
+      "max": "Combined",
+      "total": "2,498",
       "fee": "2B (2B total)",
       "quarter": "24.4Q"
     },
+    "stoneIndex": 2,
+    "transition": [
+      "Lucent",
+      "Combined"
+    ],
+    "aliases": [
+      "Lucent Witch Stockings",
+      "Lucent Dark Elf Stockings",
+      "Lucent Witch Glasses",
+      "Lucent Dark Elf Glasses",
+      "Lucent Witch Crystal",
+      "Lucent Dark Elf Crystal",
+      "Combined Emeraldia Crystal",
+      "Combined Emeraldia Glasses",
+      "Combined Emeraldia Stockings"
+    ],
+    "materials": [
+      "Dorothea's Emerald Bow",
+      "Dorothea's Red Shoes",
+      "Dorothea Ascension Stone"
+    ],
     "rows": [
       {
-        "step": "+0 → +1",
+        "step": "Lucent → Combined",
         "material": "999",
+        "amounts": [
+          999,
+          999,
+          500
+        ],
         "fee": "2B",
         "cumulative": "999"
       }
@@ -387,14 +1494,36 @@
     "value": "acc2_mirror",
     "name": "Accessory 2 (Mirror)",
     "disabled": false,
+    "sealable": false,
     "summary": {
       "type": "Accessory 2 (Mirror)",
       "farm": "Rikimo Pelke",
       "max": "+6",
-      "total": "2,495",
+      "total": "4,990",
       "fee": "100M (600M total)",
       "quarter": "25.4Q"
     },
+    "aliases": [
+      "Mirror Cloak",
+      "Mirror Earrings",
+      "Mirror Ring"
+    ],
+    "finishes": [
+      "acc2_combine_mirror"
+    ],
+    "levelNames": [
+      "Base",
+      "Eminent",
+      "Radiant",
+      "Immortal",
+      "Mythic",
+      "Ethereal",
+      "Lucent"
+    ],
+    "materials": [
+      "Belial's Brooch",
+      "Belial's Heart Sticker"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
@@ -438,14 +1567,36 @@
     "value": "acc2_belial",
     "name": "Accessory 2 (Belial)",
     "disabled": false,
+    "sealable": true,
     "summary": {
       "type": "Accessory 2 (Belial)",
       "farm": "Rikimo Pelke",
       "max": "+6",
-      "total": "4,990",
+      "total": "9,980",
       "fee": "100M (600M total)",
       "quarter": "25.4Q"
     },
+    "aliases": [
+      "Belial Cloak",
+      "Belial Earrings",
+      "Belial Ring"
+    ],
+    "finishes": [
+      "acc2_combine_belial"
+    ],
+    "levelNames": [
+      "Base",
+      "Eminent",
+      "Radiant",
+      "Immortal",
+      "Mythic",
+      "Ethereal",
+      "Lucent"
+    ],
+    "materials": [
+      "Belial's Brooch",
+      "Belial's Heart Sticker"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
@@ -487,58 +1638,108 @@
   },
   {
     "value": "acc2_combine_mirror",
-    "name": "Accessory 2 [Combined] (Mirror)",
+    "name": "Accessory 2 [Ascended] (Mirror)",
     "disabled": false,
+    "sealable": false,
     "summary": {
-      "type": "Accessory 2 [Combined] (Mirror) + Belial Ascension Stone x250",
-      "farm": "Rikimo Pelke [Stage 5]",
-      "max": "+1",
-      "total": "650",
-      "fee": "-",
+      "type": "Accessory 2 [Ascended] (Mirror)",
+      "farm": "Rikimo Pelke",
+      "max": "Ascended",
+      "total": "1,550",
+      "fee": "1B (1B total)",
       "quarter": "25.4Q"
     },
+    "stoneIndex": 2,
+    "transition": [
+      "Lucent",
+      "Ascended"
+    ],
+    "aliases": [
+      "Lucent Mirror Cloak",
+      "Lucent Mirror Earrings",
+      "Lucent Mirror Ring"
+    ],
+    "materials": [
+      "Belial's Brooch",
+      "Belial's Heart Sticker",
+      "Belial Stone of Ascension"
+    ],
     "rows": [
       {
-        "step": "+0 → +1",
+        "step": "Lucent → Ascended",
         "material": "650",
-        "fee": "-",
+        "amounts": [
+          650,
+          650,
+          250
+        ],
+        "fee": "1B",
         "cumulative": "650"
       }
     ]
   },
   {
     "value": "acc2_combine_belial",
-    "name": "Accessory 2 [Combined] (Belial)",
+    "name": "Accessory 2 [Ascended] (Belial)",
     "disabled": false,
+    "sealable": true,
     "summary": {
-      "type": "Accessory 2 [Combined] (Belial) + Belial Ascension Stone x500",
-      "farm": "Rikimo Pelke [Stage 5]",
-      "max": "+1",
-      "total": "1,300",
-      "fee": "-",
+      "type": "Accessory 2 [Ascended] (Belial)",
+      "farm": "Rikimo Pelke",
+      "max": "Ascended",
+      "total": "3,100",
+      "fee": "2B (2B total)",
       "quarter": "25.4Q"
     },
+    "stoneIndex": 2,
+    "transition": [
+      "Lucent",
+      "Ascended"
+    ],
+    "aliases": [
+      "Lucent Belial Cloak",
+      "Lucent Belial Earrings",
+      "Lucent Belial Ring"
+    ],
+    "materials": [
+      "Belial's Brooch",
+      "Belial's Heart Sticker",
+      "Belial Stone of Ascension"
+    ],
     "rows": [
       {
-        "step": "+0 → +1",
+        "step": "Lucent → Ascended",
         "material": "1,300",
-        "fee": "-",
+        "amounts": [
+          1300,
+          1300,
+          500
+        ],
+        "fee": "2B",
         "cumulative": "1,300"
       }
     ]
   },
   {
     "value": "charm",
-    "name": "Charm (Dmitri)",
+    "name": "Charm (Dmitrij)",
     "disabled": false,
+    "sealable": true,
     "summary": {
-      "type": "Charm (Dmitri)",
+      "type": "Charm (Dmitrij)",
       "farm": "Helepol Fort",
       "max": "+9",
       "total": "5,400",
       "fee": "100M (900M total)",
       "quarter": "24.3Q"
     },
+    "aliases": [
+      "Dmitrij Charm",
+      "Charm (Dmitri)"
+    ],
+    "materials": [
+      "Horn Fragment of a Demon Statue"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
@@ -600,314 +1801,322 @@
     "value": "totem",
     "name": "Totem (Gnosis)",
     "disabled": false,
+    "sealable": false,
     "summary": {
       "type": "Totem (Gnosis)",
       "farm": "Boundary of the Void",
       "max": "+50",
-      "total": "5,450",
-      "fee": "10M (500M total)",
+      "total": "100",
+      "fee": "0 (0 total)",
       "quarter": "24.2Q"
     },
+    "aliases": [
+      "Gnosis Totem"
+    ],
+    "materials": [
+      "Gnosis Enlightenment",
+      "Gnosis Liberation"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
-        "material": "60",
-        "fee": "10M",
-        "cumulative": "60"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "1"
       },
       {
         "step": "+1 → +2",
-        "material": "62",
-        "fee": "10M",
-        "cumulative": "122"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "2"
       },
       {
         "step": "+2 → +3",
-        "material": "64",
-        "fee": "10M",
-        "cumulative": "186"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "3"
       },
       {
         "step": "+3 → +4",
-        "material": "66",
-        "fee": "10M",
-        "cumulative": "252"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "4"
       },
       {
         "step": "+4 → +5",
-        "material": "68",
-        "fee": "10M",
-        "cumulative": "320"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "5"
       },
       {
         "step": "+5 → +6",
-        "material": "70",
-        "fee": "10M",
-        "cumulative": "390"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "6"
       },
       {
         "step": "+6 → +7",
-        "material": "72",
-        "fee": "10M",
-        "cumulative": "462"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "7"
       },
       {
         "step": "+7 → +8",
-        "material": "74",
-        "fee": "10M",
-        "cumulative": "536"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "8"
       },
       {
         "step": "+8 → +9",
-        "material": "76",
-        "fee": "10M",
-        "cumulative": "612"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "9"
       },
       {
         "step": "+9 → +10",
-        "material": "78",
-        "fee": "10M",
-        "cumulative": "690"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "10"
       },
       {
         "step": "+10 → +11",
-        "material": "80",
-        "fee": "10M",
-        "cumulative": "770"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "11"
       },
       {
         "step": "+11 → +12",
-        "material": "82",
-        "fee": "10M",
-        "cumulative": "852"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "12"
       },
       {
         "step": "+12 → +13",
-        "material": "84",
-        "fee": "10M",
-        "cumulative": "936"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "13"
       },
       {
         "step": "+13 → +14",
-        "material": "86",
-        "fee": "10M",
-        "cumulative": "1,022"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "14"
       },
       {
         "step": "+14 → +15",
-        "material": "88",
-        "fee": "10M",
-        "cumulative": "1,110"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "15"
       },
       {
         "step": "+15 → +16",
-        "material": "90",
-        "fee": "10M",
-        "cumulative": "1,200"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "16"
       },
       {
         "step": "+16 → +17",
-        "material": "92",
-        "fee": "10M",
-        "cumulative": "1,292"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "17"
       },
       {
         "step": "+17 → +18",
-        "material": "94",
-        "fee": "10M",
-        "cumulative": "1,386"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "18"
       },
       {
         "step": "+18 → +19",
-        "material": "96",
-        "fee": "10M",
-        "cumulative": "1,482"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "19"
       },
       {
         "step": "+19 → +20",
-        "material": "98",
-        "fee": "10M",
-        "cumulative": "1,580"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "20"
       },
       {
         "step": "+20 → +21",
-        "material": "100",
-        "fee": "10M",
-        "cumulative": "1,680"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "21"
       },
       {
         "step": "+21 → +22",
-        "material": "102",
-        "fee": "10M",
-        "cumulative": "1,782"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "22"
       },
       {
         "step": "+22 → +23",
-        "material": "104",
-        "fee": "10M",
-        "cumulative": "1,886"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "23"
       },
       {
         "step": "+23 → +24",
-        "material": "106",
-        "fee": "10M",
-        "cumulative": "1,992"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "24"
       },
       {
         "step": "+24 → +25",
-        "material": "108",
-        "fee": "10M",
-        "cumulative": "2,100"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "25"
       },
       {
         "step": "+25 → +26",
-        "material": "110",
-        "fee": "10M",
-        "cumulative": "2,210"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "26"
       },
       {
         "step": "+26 → +27",
-        "material": "112",
-        "fee": "10M",
-        "cumulative": "2,322"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "27"
       },
       {
         "step": "+27 → +28",
-        "material": "114",
-        "fee": "10M",
-        "cumulative": "2,436"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "28"
       },
       {
         "step": "+28 → +29",
-        "material": "116",
-        "fee": "10M",
-        "cumulative": "2,552"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "29"
       },
       {
         "step": "+29 → +30",
-        "material": "118",
-        "fee": "10M",
-        "cumulative": "2,670"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "30"
       },
       {
         "step": "+30 → +31",
-        "material": "120",
-        "fee": "10M",
-        "cumulative": "2,790"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "31"
       },
       {
         "step": "+31 → +32",
-        "material": "122",
-        "fee": "10M",
-        "cumulative": "2,912"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "32"
       },
       {
         "step": "+32 → +33",
-        "material": "124",
-        "fee": "10M",
-        "cumulative": "3,036"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "33"
       },
       {
         "step": "+33 → +34",
-        "material": "126",
-        "fee": "10M",
-        "cumulative": "3,162"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "34"
       },
       {
         "step": "+34 → +35",
-        "material": "128",
-        "fee": "10M",
-        "cumulative": "3,290"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "35"
       },
       {
         "step": "+35 → +36",
-        "material": "130",
-        "fee": "10M",
-        "cumulative": "3,420"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "36"
       },
       {
         "step": "+36 → +37",
-        "material": "132",
-        "fee": "10M",
-        "cumulative": "3,552"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "37"
       },
       {
         "step": "+37 → +38",
-        "material": "134",
-        "fee": "10M",
-        "cumulative": "3,686"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "38"
       },
       {
         "step": "+38 → +39",
-        "material": "136",
-        "fee": "10M",
-        "cumulative": "3,822"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "39"
       },
       {
         "step": "+39 → +40",
-        "material": "138",
-        "fee": "10M",
-        "cumulative": "3,960"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "40"
       },
       {
         "step": "+40 → +41",
-        "material": "140",
-        "fee": "10M",
-        "cumulative": "4,100"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "41"
       },
       {
         "step": "+41 → +42",
-        "material": "142",
-        "fee": "10M",
-        "cumulative": "4,242"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "42"
       },
       {
         "step": "+42 → +43",
-        "material": "144",
-        "fee": "10M",
-        "cumulative": "4,386"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "43"
       },
       {
         "step": "+43 → +44",
-        "material": "146",
-        "fee": "10M",
-        "cumulative": "4,532"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "44"
       },
       {
         "step": "+44 → +45",
-        "material": "148",
-        "fee": "10M",
-        "cumulative": "4,680"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "45"
       },
       {
         "step": "+45 → +46",
-        "material": "150",
-        "fee": "10M",
-        "cumulative": "4,830"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "46"
       },
       {
         "step": "+46 → +47",
-        "material": "152",
-        "fee": "10M",
-        "cumulative": "4,982"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "47"
       },
       {
         "step": "+47 → +48",
-        "material": "154",
-        "fee": "10M",
-        "cumulative": "5,136"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "48"
       },
       {
         "step": "+48 → +49",
-        "material": "156",
-        "fee": "10M",
-        "cumulative": "5,292"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "49"
       },
       {
         "step": "+49 → +50",
-        "material": "158",
-        "fee": "10M",
-        "cumulative": "5,450"
+        "material": "1",
+        "fee": "0",
+        "cumulative": "50"
       }
     ]
   },
@@ -915,14 +2124,97 @@
     "value": "necklace",
     "name": "Necklace (Dark Dragon)",
     "disabled": false,
+    "sealable": true,
     "summary": {
       "type": "Necklace (Dark Dragon)",
       "farm": "Emeraldia",
       "max": "+6",
-      "total": "3,840",
-      "fee": "100M (600M total)",
+      "total": "60",
+      "fee": "0 (0 total)",
       "quarter": "24.4Q"
     },
+    "aliases": [
+      "Dark Dragon Necklace"
+    ],
+    "levelNames": [
+      "Base",
+      "Eminent",
+      "Radiant",
+      "Immortal",
+      "Mythic",
+      "Ethereal",
+      "Lucent"
+    ],
+    "materials": [
+      "Tipeta's Dragon Mace"
+    ],
+    "rows": [
+      {
+        "step": "+0 → +1",
+        "material": "10",
+        "fee": "0",
+        "cumulative": "10"
+      },
+      {
+        "step": "+1 → +2",
+        "material": "10",
+        "fee": "0",
+        "cumulative": "20"
+      },
+      {
+        "step": "+2 → +3",
+        "material": "10",
+        "fee": "0",
+        "cumulative": "30"
+      },
+      {
+        "step": "+3 → +4",
+        "material": "10",
+        "fee": "0",
+        "cumulative": "40"
+      },
+      {
+        "step": "+4 → +5",
+        "material": "10",
+        "fee": "0",
+        "cumulative": "50"
+      },
+      {
+        "step": "+5 → +6",
+        "material": "10",
+        "fee": "0",
+        "cumulative": "60"
+      }
+    ]
+  },
+  {
+    "value": "manual",
+    "name": "Textbook (Craft Keeper)",
+    "disabled": false,
+    "sealable": true,
+    "summary": {
+      "type": "Textbook (Craft Keeper)",
+      "farm": "Wings of Icarus",
+      "max": "+6",
+      "total": "3,840",
+      "fee": "100M (600M total)",
+      "quarter": "25.2Q"
+    },
+    "aliases": [
+      "Craft Keeper Textbook"
+    ],
+    "levelNames": [
+      "Base",
+      "Eminent",
+      "Radiant",
+      "Immortal",
+      "Mythic",
+      "Ethereal",
+      "Lucent"
+    ],
+    "materials": [
+      "Craft Keeper Wheel"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
@@ -963,60 +2255,10 @@
     ]
   },
   {
-    "value": "manual",
-    "name": "Textbook (Craft Keeper)",
-    "disabled": false,
-    "summary": {
-      "type": "Textbook (Craft Keeper)",
-      "farm": "Wings of Icarus",
-      "max": "+6",
-      "total": "3,839",
-      "fee": "100M (600M total)",
-      "quarter": "25.2Q"
-    },
-    "rows": [
-      {
-        "step": "+0 → +1",
-        "material": "400",
-        "fee": "100M",
-        "cumulative": "400"
-      },
-      {
-        "step": "+1 → +2",
-        "material": "480",
-        "fee": "100M",
-        "cumulative": "880"
-      },
-      {
-        "step": "+2 → +3",
-        "material": "560",
-        "fee": "100M",
-        "cumulative": "1,440"
-      },
-      {
-        "step": "+3 → +4",
-        "material": "640",
-        "fee": "100M",
-        "cumulative": "2,080"
-      },
-      {
-        "step": "+4 → +5",
-        "material": "760",
-        "fee": "100M",
-        "cumulative": "2,840"
-      },
-      {
-        "step": "+5 → +6",
-        "material": "999",
-        "fee": "100M",
-        "cumulative": "3,839"
-      }
-    ]
-  },
-  {
     "value": "sticker",
     "name": "Sticker (Camelot)",
     "disabled": false,
+    "sealable": true,
     "summary": {
       "type": "Sticker (Camelot)",
       "farm": "Camelot Ranch",
@@ -1025,6 +2267,12 @@
       "fee": "100M (3B total)",
       "quarter": "26.1Q"
     },
+    "aliases": [
+      "Camelot Sticker"
+    ],
+    "materials": [
+      "Captain Camelot's Sharp Scale"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
@@ -1212,6 +2460,7 @@
     "value": "belt",
     "name": "Belt (Minuet)",
     "disabled": false,
+    "sealable": true,
     "summary": {
       "type": "Belt (Minuet)",
       "farm": "Spiral of Silence",
@@ -1220,6 +2469,12 @@
       "fee": "100M (3B total)",
       "quarter": "26.1Q"
     },
+    "aliases": [
+      "Minuet Belt"
+    ],
+    "materials": [
+      "Minuet's Sacred Leaf"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
@@ -1407,14 +2662,22 @@
     "value": "brooch",
     "name": "Brooch (Tyrhenia)",
     "disabled": false,
+    "sealable": true,
     "summary": {
       "type": "Brooch (Tyrhenia)",
-      "farm": "Trial of Iron",
+      "farm": "Trials of Iron",
       "max": "+30",
       "total": "5,775",
       "fee": "50M (1.5B total)",
       "quarter": "24.3Q"
     },
+    "aliases": [
+      "Trial of Iron",
+      "Tyrhenia Brooch"
+    ],
+    "materials": [
+      "Tyrhenia's Horseshoe"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
@@ -1600,16 +2863,25 @@
   },
   {
     "value": "badge1",
-    "name": "Badge #1 (Tire Man)",
+    "name": "Badge 1 (Tire Man)",
     "disabled": false,
+    "sealable": true,
     "summary": {
-      "type": "Badge #1 (Tire Man)",
-      "farm": "Playground of Inspiration",
+      "type": "Badge 1 (Tire Man)",
+      "farm": "Inspirational Playground",
       "max": "+20",
       "total": "6,750",
       "fee": "100M (2B total)",
       "quarter": "25.3Q"
     },
+    "aliases": [
+      "Playground of Inspiration",
+      "Tire Man First Badge",
+      "Badge #1 (Tire Man)"
+    ],
+    "materials": [
+      "Banner of Inspiration"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
@@ -1735,211 +3007,228 @@
   },
   {
     "value": "badge2",
-    "name": "Badge #2 (Gabriela)",
+    "name": "Badge 2 (Gabriella)",
     "disabled": false,
+    "sealable": true,
     "summary": {
-      "type": "Badge #2 (Gabriela)",
+      "type": "Badge 2 (Gabriella)",
       "farm": "Mare Ingenii",
       "max": "+30",
       "total": "5,775",
-      "fee": "100M (2B total)",
+      "fee": "50M (1.5B total)",
       "quarter": "25.2Q"
     },
+    "aliases": [
+      "Gabriella Second Badge",
+      "Badge #2 (Gabriela)"
+    ],
+    "materials": [
+      "Gabriella Angel Halo"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
         "material": "120",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "120"
       },
       {
         "step": "+1 → +2",
         "material": "125",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "245"
       },
       {
         "step": "+2 → +3",
         "material": "130",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "375"
       },
       {
         "step": "+3 → +4",
         "material": "135",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "510"
       },
       {
         "step": "+4 → +5",
         "material": "140",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "650"
       },
       {
         "step": "+5 → +6",
         "material": "145",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "795"
       },
       {
         "step": "+6 → +7",
         "material": "150",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "945"
       },
       {
         "step": "+7 → +8",
         "material": "155",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "1,100"
       },
       {
         "step": "+8 → +9",
         "material": "160",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "1,260"
       },
       {
         "step": "+9 → +10",
         "material": "165",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "1,425"
       },
       {
         "step": "+10 → +11",
         "material": "170",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "1,595"
       },
       {
         "step": "+11 → +12",
         "material": "175",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "1,770"
       },
       {
         "step": "+12 → +13",
         "material": "180",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "1,950"
       },
       {
         "step": "+13 → +14",
         "material": "185",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "2,135"
       },
       {
         "step": "+14 → +15",
         "material": "190",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "2,325"
       },
       {
         "step": "+15 → +16",
         "material": "195",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "2,520"
       },
       {
         "step": "+16 → +17",
         "material": "200",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "2,720"
       },
       {
         "step": "+17 → +18",
         "material": "205",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "2,925"
       },
       {
         "step": "+18 → +19",
         "material": "210",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "3,135"
       },
       {
         "step": "+19 → +20",
         "material": "215",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "3,350"
       },
       {
         "step": "+20 → +21",
         "material": "220",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "3,570"
       },
       {
         "step": "+21 → +22",
         "material": "225",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "3,795"
       },
       {
         "step": "+22 → +23",
         "material": "230",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "4,025"
       },
       {
         "step": "+23 → +24",
         "material": "235",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "4,260"
       },
       {
         "step": "+24 → +25",
         "material": "240",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "4,500"
       },
       {
         "step": "+25 → +26",
         "material": "245",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "4,745"
       },
       {
         "step": "+26 → +27",
         "material": "250",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "4,995"
       },
       {
         "step": "+27 → +28",
         "material": "255",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "5,250"
       },
       {
         "step": "+28 → +29",
         "material": "260",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "5,510"
       },
       {
         "step": "+29 → +30",
         "material": "265",
-        "fee": "100M",
+        "fee": "50M",
         "cumulative": "5,775"
       }
     ]
   },
   {
     "value": "badge3",
-    "name": "Badge #3 (Circus)",
+    "name": "Badge 3 (Circus)",
     "disabled": false,
+    "sealable": true,
     "summary": {
-      "type": "Badge #3 (Circus)",
-      "farm": "Nectar Circus",
+      "type": "Badge 3 (Circus)",
+      "farm": "Nectar Circus Hall",
       "max": "+20",
       "total": "6,750",
       "fee": "100M (2B total)",
       "quarter": "25.3Q"
     },
+    "aliases": [
+      "Nectar Circus",
+      "Circus Third Badge",
+      "Badge #3 (Circus)"
+    ],
+    "materials": [
+      "Coin of Restraint"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
@@ -2065,16 +3354,33 @@
   },
   {
     "value": "badge4",
-    "name": "Badge #4 (Ferdia)",
+    "name": "Badge 4 (Fredia)",
     "disabled": false,
+    "sealable": true,
     "summary": {
-      "type": "Badge #4 (Ferdia)",
+      "type": "Badge 4 (Fredia)",
       "farm": "Wings of Icarus",
       "max": "+6",
-      "total": "3,840",
+      "total": "3,839",
       "fee": "100M (600M total)",
       "quarter": "25.2Q"
     },
+    "aliases": [
+      "Fredia Fourth Badge",
+      "Badge #4 (Ferdia)"
+    ],
+    "levelNames": [
+      "Base",
+      "Eminent",
+      "Radiant",
+      "Immortal",
+      "Mythic",
+      "Ethereal",
+      "Lucent"
+    ],
+    "materials": [
+      "Ferdia Sailor Cap"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
@@ -2108,233 +3414,257 @@
       },
       {
         "step": "+5 → +6",
-        "material": "1,000",
+        "material": "999",
         "fee": "100M",
-        "cumulative": "3,840"
+        "cumulative": "3,839"
       }
     ]
   },
   {
     "value": "badge5",
-    "name": "Badge #5 (Zephyros)",
+    "name": "Badge 5 (Zephyrus)",
     "disabled": false,
+    "sealable": false,
     "summary": {
-      "type": "Badge #5 (Zephyros)",
-      "farm": "Zerenis Training Center (Stage 4)",
+      "type": "Badge 5 (Zephyrus)",
+      "farm": "Zerenis Training Center",
       "max": "+30",
-      "total": "7,350",
+      "total": "7,650",
       "fee": "100M (3B total)",
       "quarter": "25.3Q"
     },
+    "aliases": [
+      "Vigor Mighty Zephyrus Badge",
+      "Badge #5 (Zephyros)"
+    ],
+    "materials": [
+      "Essence of the Training Hall"
+    ],
     "rows": [
       {
         "step": "+0 → +1",
-        "material": "100",
+        "material": "110",
         "fee": "100M",
-        "cumulative": "100"
+        "cumulative": "110"
       },
       {
         "step": "+1 → +2",
-        "material": "110",
+        "material": "120",
         "fee": "100M",
-        "cumulative": "210"
+        "cumulative": "230"
       },
       {
         "step": "+2 → +3",
-        "material": "120",
+        "material": "130",
         "fee": "100M",
-        "cumulative": "330"
+        "cumulative": "360"
       },
       {
         "step": "+3 → +4",
-        "material": "130",
+        "material": "140",
         "fee": "100M",
-        "cumulative": "460"
+        "cumulative": "500"
       },
       {
         "step": "+4 → +5",
-        "material": "140",
+        "material": "150",
         "fee": "100M",
-        "cumulative": "600"
+        "cumulative": "650"
       },
       {
         "step": "+5 → +6",
-        "material": "150",
+        "material": "160",
         "fee": "100M",
-        "cumulative": "750"
+        "cumulative": "810"
       },
       {
         "step": "+6 → +7",
-        "material": "160",
+        "material": "170",
         "fee": "100M",
-        "cumulative": "910"
+        "cumulative": "980"
       },
       {
         "step": "+7 → +8",
-        "material": "170",
+        "material": "180",
         "fee": "100M",
-        "cumulative": "1,080"
+        "cumulative": "1,160"
       },
       {
         "step": "+8 → +9",
-        "material": "180",
+        "material": "190",
         "fee": "100M",
-        "cumulative": "1,260"
+        "cumulative": "1,350"
       },
       {
         "step": "+9 → +10",
-        "material": "190",
+        "material": "200",
         "fee": "100M",
-        "cumulative": "1,450"
+        "cumulative": "1,550"
       },
       {
         "step": "+10 → +11",
-        "material": "200",
+        "material": "210",
         "fee": "100M",
-        "cumulative": "1,650"
+        "cumulative": "1,760"
       },
       {
         "step": "+11 → +12",
-        "material": "210",
+        "material": "220",
         "fee": "100M",
-        "cumulative": "1,860"
+        "cumulative": "1,980"
       },
       {
         "step": "+12 → +13",
-        "material": "220",
+        "material": "230",
         "fee": "100M",
-        "cumulative": "2,080"
+        "cumulative": "2,210"
       },
       {
         "step": "+13 → +14",
-        "material": "230",
+        "material": "240",
         "fee": "100M",
-        "cumulative": "2,310"
+        "cumulative": "2,450"
       },
       {
         "step": "+14 → +15",
-        "material": "240",
+        "material": "250",
         "fee": "100M",
-        "cumulative": "2,550"
+        "cumulative": "2,700"
       },
       {
         "step": "+15 → +16",
-        "material": "250",
+        "material": "260",
         "fee": "100M",
-        "cumulative": "2,800"
+        "cumulative": "2,960"
       },
       {
         "step": "+16 → +17",
-        "material": "260",
+        "material": "270",
         "fee": "100M",
-        "cumulative": "3,060"
+        "cumulative": "3,230"
       },
       {
         "step": "+17 → +18",
-        "material": "270",
+        "material": "280",
         "fee": "100M",
-        "cumulative": "3,330"
+        "cumulative": "3,510"
       },
       {
         "step": "+18 → +19",
-        "material": "280",
+        "material": "290",
         "fee": "100M",
-        "cumulative": "3,610"
+        "cumulative": "3,800"
       },
       {
         "step": "+19 → +20",
-        "material": "290",
+        "material": "300",
         "fee": "100M",
-        "cumulative": "3,900"
+        "cumulative": "4,100"
       },
       {
         "step": "+20 → +21",
-        "material": "300",
+        "material": "310",
         "fee": "100M",
-        "cumulative": "4,200"
+        "cumulative": "4,410"
       },
       {
         "step": "+21 → +22",
-        "material": "310",
+        "material": "320",
         "fee": "100M",
-        "cumulative": "4,510"
+        "cumulative": "4,730"
       },
       {
         "step": "+22 → +23",
-        "material": "320",
+        "material": "330",
         "fee": "100M",
-        "cumulative": "4,830"
+        "cumulative": "5,060"
       },
       {
         "step": "+23 → +24",
-        "material": "330",
+        "material": "340",
         "fee": "100M",
-        "cumulative": "5,160"
+        "cumulative": "5,400"
       },
       {
         "step": "+24 → +25",
-        "material": "340",
+        "material": "350",
         "fee": "100M",
-        "cumulative": "5,500"
+        "cumulative": "5,750"
       },
       {
         "step": "+25 → +26",
-        "material": "350",
+        "material": "360",
         "fee": "100M",
-        "cumulative": "5,850"
+        "cumulative": "6,110"
       },
       {
         "step": "+26 → +27",
-        "material": "360",
+        "material": "370",
         "fee": "100M",
-        "cumulative": "6,210"
+        "cumulative": "6,480"
       },
       {
         "step": "+27 → +28",
-        "material": "370",
+        "material": "380",
         "fee": "100M",
-        "cumulative": "6,580"
+        "cumulative": "6,860"
       },
       {
         "step": "+28 → +29",
-        "material": "380",
+        "material": "390",
         "fee": "100M",
-        "cumulative": "6,960"
+        "cumulative": "7,250"
       },
       {
         "step": "+29 → +30",
-        "material": "390",
+        "material": "400",
         "fee": "100M",
-        "cumulative": "7,350"
+        "cumulative": "7,650"
       }
     ]
   },
   {
     "value": "badge6",
-    "name": "Badge #6 (Cancer) (Unconfirmed)",
+    "name": "Badge 6 (Mutant Clawrence)",
     "disabled": true,
+    "sealable": false,
     "summary": {
-      "type": "Badge #6 (Cancer)",
+      "type": "Badge 6 (Mutant Clawrence)",
       "farm": "Unknown Beach",
       "max": "-",
       "total": "Unconfirmed",
       "fee": "-",
       "quarter": "-"
     },
-    "rows": []
+    "rows": [],
+    "aliases": [
+      "Mutant Clawrence Badge 6",
+      "Badge #6 (Cancer) (Unconfirmed)"
+    ]
   },
   {
     "value": "gem1",
-    "name": "Gem #1 (Peridot)",
+    "name": "Gem 1 (Peridot)",
     "disabled": false,
+    "sealable": true,
     "summary": {
-      "type": "Gem #1 (Peridot)",
-      "farm": "Blind Bird's Nest",
+      "type": "Gem 1 (Peridot)",
+      "farm": "Nest of the Blind Bird",
       "max": "+9",
       "total": "4,950",
       "fee": "100M (900M total)",
       "quarter": "25.4Q"
     },
+    "aliases": [
+      "Blind Bird's Nest",
+      "Peridot Red Crystal",
+      "Peridot Yellow Crystal",
+      "Peridot Blue Crystal",
+      "Gem #1 (Peridot)"
+    ],
+    "materials": [
+      "S-Grade Peridot"
+    ],
     "rows": [
       {
         "step": "+0 → +1",

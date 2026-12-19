@@ -1,46 +1,52 @@
 <script setup>
-import { CheckIcon } from '@lucide/vue'
-import { cn } from '@/lib/utils.js'
-import { formatUpgradeFee, formatUpgradeNumber } from '@/features/upgrade/calculation.js'
+import { CheckIcon, ChevronDownIcon } from '@lucide/vue'
+import { useUpgradePlannerContext } from '../context.js'
+import MaterialIcon from './MaterialIcon.vue'
 
-const props = defineProps({
-  step: {
-    type: Object,
-    required: true,
-  },
+defineProps({
+  step: { type: Object, required: true },
+  total: Boolean,
 })
+const { plan, formatFee, formatNumber, inspected, targetLevel } = useUpgradePlannerContext()
 </script>
 
 <template>
-  <div
-    :class="cn('upgrade-step-row', props.step.affordable && 'is-affordable')"
-    role="group"
-    :aria-label="`${props.step.step}: ${formatUpgradeNumber(props.step.material)} material, ${formatUpgradeFee(props.step.feeMillions)}. ${props.step.affordable ? 'Covered by entered inventory.' : 'Not covered by entered inventory.'}`"
-  >
-    <span class="upgrade-step-node" aria-hidden="true">
-      <CheckIcon v-if="props.step.affordable" />
-      <span v-else>+{{ props.step.level }}</span>
-    </span>
-
-    <div class="min-w-0">
-      <div class="flex items-baseline justify-between gap-3">
-        <strong class="text-sm">{{ props.step.step }}</strong>
-        <span class="motion-tabular shrink-0 text-sm font-semibold">
-          {{ formatUpgradeNumber(props.step.material) }}
+  <Collapsible class="step-info">
+    <CollapsibleTrigger
+      class="upgrade-step-row"
+      :data-covered="step.affordable || undefined"
+      :data-next="step === plan.nextStep || undefined"
+      :aria-label="`${step.label} ${step.grade ?? ''}, ${plan.supplies.map((s,i) => formatNumber((total ? step.runningAmounts : step.amounts)[i]) + ' ' + s.name).join(', ')}. ${formatFee(total ? step.runningFeeMillions : step.feeMillions)} Ely. ${step.affordable ? 'Materials ready.' : 'More materials needed.'}`"
+    >
+      <span class="upgrade-step-node">
+        <span>{{ step.label }}</span><small v-if="step.grade">{{ step.grade }}</small>
+      </span>
+      <span class="step-amounts">
+        <span v-for="(amount, index) in (total ? step.runningAmounts : step.amounts)" :key="index" class="step-amount">
+          <MaterialIcon :name="plan.supplies[index].name" decorative />
+          {{ amount ? formatNumber(amount) : '–' }}
         </span>
+      </span>
+      <span class="step-fee">{{ formatFee(total ? step.runningFeeMillions : step.feeMillions) }}</span>
+      <CheckIcon v-if="step.affordable" /><ChevronDownIcon v-else />
+    </CollapsibleTrigger>
+    <CollapsibleContent>
+      <div class="step-ingredients">
+        <strong>{{ step.grade }} {{ step.label }} · {{ formatFee(step.runningFeeMillions) }} Ely total</strong>
+        <span v-if="step.affordable">All materials ready</span>
+        <button
+          v-for="resource in step.shortages" :key="resource.name" type="button"
+          aria-haspopup="dialog" @click="inspected = resource.name"
+        >
+          <MaterialIcon :name="resource.name" decorative />
+          <span>{{ resource.name }}</span>
+          <b>{{ formatNumber(resource.remaining) }} more</b>
+        </button>
+        <Button
+          v-if="step.level !== plan.targetLevel"
+          variant="outline" size="sm" @click="targetLevel = String(step.level)"
+        >Set target to {{ step.label }}</Button>
       </div>
-      <div class="upgrade-step-bar" aria-hidden="true">
-        <span :style="{ width: `${props.step.barPercent}%` }" />
-      </div>
-      <div class="mt-1 flex items-center justify-between gap-3 text-xs text-muted-foreground">
-        <span>Material</span>
-        <span class="motion-tabular">Total {{ formatUpgradeNumber(props.step.runningMaterial) }}</span>
-      </div>
-    </div>
-
-    <div class="upgrade-step-fee">
-      <span>Ely fee</span>
-      <strong class="motion-tabular">{{ formatUpgradeFee(props.step.feeMillions) }}</strong>
-    </div>
-  </div>
+    </CollapsibleContent>
+  </Collapsible>
 </template>

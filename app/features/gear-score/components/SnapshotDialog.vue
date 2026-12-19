@@ -1,5 +1,6 @@
 <script setup>
 import {
+  CameraIcon,
   CheckIcon,
   ClipboardIcon,
   DownloadIcon,
@@ -131,17 +132,17 @@ async function copyInputLink() {
 <template>
   <Dialog v-model:open="snapshotOpen">
     <DialogContent
-      class="max-h-[calc(100dvh-1rem)] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto_auto] gap-0 overflow-hidden p-0 sm:!max-w-4xl"
+      class="tool-dialog snapshot-dialog grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-3xl"
     >
-      <DialogHeader class="px-5 py-4 pr-16 sm:px-6 sm:pr-16">
-        <DialogTitle>Share snapshot</DialogTitle>
+      <DialogHeader>
+        <DialogTitle><CameraIcon /> Share snapshot</DialogTitle>
         <DialogDescription class="truncate">
           Item data · no account details
         </DialogDescription>
       </DialogHeader>
 
-      <div class="min-h-0 min-w-0 overflow-y-auto p-2 sm:p-4">
-        <div class="grid place-items-center overflow-hidden rounded-lg border bg-surface-inset p-2 sm:p-5">
+      <div class="snapshot-body min-h-0 min-w-0 overflow-y-auto">
+        <div class="grid place-items-center">
           <Transition name="motion-fade" mode="out-in">
             <div
               v-if="snapshotIsGenerating"
@@ -165,7 +166,7 @@ async function copyInputLink() {
               title="Open snapshot full size"
             >
               <img
-                class="max-h-[calc(100dvh-12rem)] w-auto max-w-full rounded-lg object-contain"
+                class="max-h-[calc(100dvh-15rem)] w-auto max-w-full rounded-xl object-contain"
                 :src="snapshotImageUrl"
                 :alt="snapshotAlt"
                 aria-describedby="snapshot-details"
@@ -210,9 +211,7 @@ async function copyInputLink() {
         </div>
       </div>
 
-      <Separator />
-
-      <DialogFooter class="flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <DialogFooter class="flex-col sm:flex-row sm:items-center sm:justify-between">
         <Transition name="motion-fade" mode="out-in">
           <p
             v-if="snapshotLinkError || (snapshotError && snapshotImageUrl)"
@@ -222,7 +221,11 @@ async function copyInputLink() {
           >
             {{ snapshotLinkError || snapshotError }}
           </p>
-          <span v-else key="spacer" class="hidden sm:block sm:flex-1" aria-hidden="true" />
+          <Button v-else key="link" variant="ghost" class="hidden sm:flex" @click="copyInputLink">
+            <CheckIcon v-if="snapshotLinkCopied" data-icon="inline-start" />
+            <LinkIcon v-else data-icon="inline-start" />
+            {{ snapshotLinkCopied ? 'Input link copied' : 'Copy inputs link' }}
+          </Button>
         </Transition>
 
         <ButtonGroup class="snapshot-actions w-full sm:w-auto" aria-label="Snapshot actions">
@@ -305,7 +308,7 @@ async function copyInputLink() {
                     Open full size
                   </a>
                 </DropdownMenuItem>
-                <DropdownMenuItem @select="copyInputLink">
+                <DropdownMenuItem class="sm:hidden" @select="copyInputLink">
                   <CheckIcon v-if="snapshotLinkCopied" />
                   <LinkIcon v-else />
                   {{ snapshotLinkCopied ? 'Input link copied' : 'Copy inputs link' }}
@@ -320,3 +323,20 @@ async function copyInputLink() {
     </DialogContent>
   </Dialog>
 </template>
+
+
+<style scoped>
+.snapshot-body {
+  padding: .8rem var(--inset);
+  border-block: 1px solid var(--border);
+  background: radial-gradient(var(--dot) 1.2px, transparent 1.5px) 0 0 / 16px 16px, var(--surface-inset);
+}
+.snapshot-body img { box-shadow: 0 3px 12px #2a1b321f }
+.snapshot-dialog .snapshot-actions { gap: .5rem }
+@media (width < 40rem) {
+  .snapshot-dialog .snapshot-actions > button:not([data-size=icon]) { flex: 1; min-width: 0; padding-inline: .3rem }
+}
+@media (height < 32rem) {
+  .snapshot-body img { max-height: none }
+}
+</style>

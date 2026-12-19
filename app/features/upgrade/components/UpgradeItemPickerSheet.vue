@@ -1,11 +1,13 @@
 <script setup>
 import {
   CheckIcon,
-  GemIcon,
-  LockKeyholeIcon,
   MapPinIcon,
 } from '@lucide/vue'
 import { useUpgradePlannerContext } from '@/features/upgrade/context.js'
+import { getUpgradeSearchText, matchesUpgradeSearch } from '../materials.js'
+import UpgradeMaterialStrip from './UpgradeMaterialStrip.vue'
+import UpgradeItemIcon from './UpgradeItemIcon.vue'
+import UpgradeTradeBadge from './UpgradeTradeBadge.vue'
 
 const {
   itemPickerOpen,
@@ -13,40 +15,33 @@ const {
   availableItems,
   catalogGroups,
   selectItem,
+  focusSelection,
 } = useUpgradePlannerContext()
-
-function getSearchText(item) {
-  return [
-    item.name,
-    item.summary?.type,
-    item.summary?.farm,
-    item.summary?.quarter,
-    item.summary?.max,
-  ].filter(Boolean).join(' ')
-}
 </script>
 
 <template>
   <Sheet v-model:open="itemPickerOpen">
     <SheetContent
       side="right"
-      class="upgrade-catalog-sheet upgrade-theme gap-0 p-0 data-[side=right]:!w-full sm:data-[side=right]:!max-w-[640px]"
+      @close-auto-focus="focusSelection"
+      class="tool-sheet upgrade-catalog-sheet gap-0 p-0 data-[side=right]:!w-full sm:data-[side=right]:!max-w-[640px]"
     >
       <SheetHeader class="border-b px-5 py-5 pr-14">
         <SheetTitle>Choose an upgrade item</SheetTitle>
         <SheetDescription>
-          Find one of {{ availableItems.length }} items by name, location, or release quarter.
+          Search {{ availableItems.length }} upgrades by item, material, trade status, location or quarter.
         </SheetDescription>
       </SheetHeader>
 
       <Command
         :model-value="selectedItem.value"
+        :filter="matchesUpgradeSearch"
         class="min-h-0 flex-1 rounded-none p-3"
         aria-label="Upgrade item catalog"
       >
         <CommandInput
           aria-label="Search upgrade items"
-          placeholder="Search by name, location, or quarter…"
+          placeholder="Search items, materials or dungeons…"
         />
         <CommandList class="mt-2 max-h-none flex-1">
           <CommandEmpty>No upgrade items match that search.</CommandEmpty>
@@ -60,20 +55,17 @@ function getSearchText(item) {
               v-for="item in group.items"
               :key="item.value"
               :value="item.value"
-              :text-value="getSearchText(item)"
+              :text-value="getUpgradeSearchText(item)"
               :disabled="item.disabled || !item.rows?.length"
               :data-current="selectedItem.value === item.value || undefined"
               class="mb-1 items-start py-3"
               @select="selectItem(item.value)"
             >
-              <span class="upgrade-catalog-icon">
-                <LockKeyholeIcon v-if="item.disabled || !item.rows?.length" />
-                <GemIcon v-else />
-              </span>
+              <UpgradeItemIcon :item="item" />
 
               <span class="min-w-0 flex-1">
                 <span class="flex items-start gap-2">
-                  <strong class="min-w-0 flex-1 text-sm leading-snug">
+                  <strong class="min-w-0 flex-1 text-base leading-snug">
                     {{ item.name }}
                   </strong>
                   <CheckIcon
@@ -81,18 +73,17 @@ function getSearchText(item) {
                     class="mt-0.5 text-primary"
                   />
                 </span>
-                <span class="mt-1 flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
+                <span class="mt-1 flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                   <MapPinIcon />
                   <span class="truncate">{{ item.summary.farm }}</span>
                 </span>
                 <span class="mt-2 flex flex-wrap gap-1.5">
+                  <UpgradeTradeBadge v-if="!item.sealable" />
                   <Badge variant="secondary">
-                    {{ item.summary.max === '-' ? 'Unconfirmed' : `Max ${item.summary.max}` }}
-                  </Badge>
-                  <Badge v-if="item.summary.total !== 'Unconfirmed'" variant="outline">
-                    {{ item.summary.total }} material
+                    {{ item.transition?.join(' → ') || (item.disabled ? 'Unconfirmed' : `Max ${item.summary.max}`) }}
                   </Badge>
                 </span>
+                <UpgradeMaterialStrip :item="item" />
               </span>
             </CommandItem>
           </CommandGroup>
@@ -100,7 +91,7 @@ function getSearchText(item) {
       </Command>
 
       <SheetFooter class="border-t px-5 py-3 text-xs text-muted-foreground">
-        Items without confirmed costs are unavailable.
+        Counts are for one item. Ascension and conversion entries show only the final step.
       </SheetFooter>
     </SheetContent>
   </Sheet>

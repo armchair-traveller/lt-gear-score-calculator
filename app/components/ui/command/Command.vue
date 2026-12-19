@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { provideCommandContext } from ".";
 
 const props = defineProps({
+  filter: { type: Function, required: false },
   modelValue: { type: null, required: false, default: "" },
   defaultValue: { type: null, required: false },
   multiple: { type: Boolean, required: false },
@@ -26,7 +27,7 @@ const props = defineProps({
 
 const emits = defineEmits(["update:modelValue", "entryFocus"]);
 
-const delegatedProps = reactiveOmit(props, "class");
+const delegatedProps = reactiveOmit(props, "class", "filter");
 const forwarded = useForwardPropsEmits(delegatedProps, emits);
 
 const allItems = ref(new Map());
@@ -52,7 +53,7 @@ function filterItems() {
   let itemCount = 0;
 
   for (const [id, value] of allItems.value) {
-    const score = contains(value, filterState.search);
+    const score = (props.filter ?? contains)(value, filterState.search);
     filterState.filtered.items.set(id, score ? 1 : 0);
     if (score) {
       itemCount += 1;

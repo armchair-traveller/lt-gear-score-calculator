@@ -1,258 +1,244 @@
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from '#app'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter, useState } from '#app'
+import { getMaterial } from './materials.js'
 import materials from '@/data/item-enhancement-materials.en.json'
 import {
   calculateUpgradePlan,
   clampInteger,
+  formatUpgradeChecklist,
   formatUpgradeFee,
   formatUpgradeNumber,
-  getAscensionRequirement,
+  readUpgradeStock,
   getAvailableUpgradeItems,
   getUpgradeCatalogGroups,
   normalizeUpgradeTargetLevel,
 } from '@/features/upgrade/calculation.js'
 
 const recentItemsStorageKey = 'ltUpgradeRecentItems'
+const planKeys = ['item', 'from', 'to', 'qty', 'owned', 'stock', 'finish']
 
 export function useUpgradePlanner() {
   const route = useRoute()
   const router = useRouter()
   const availableItems = getAvailableUpgradeItems(materials)
-  const queryItem = getQueryValue(route.query.item)
-  const initialItem = availableItems.find(item => item.value === queryItem) ?? availableItems[0]
-  const itemValue = ref(initialItem?.value ?? '')
-  const currentLevel = ref(String(clampInteger(getQueryValue(route.query.from), 0, Math.max(0, (initialItem?.rows?.length ?? 1) - 1))))
-  const targetLevel = ref(String(clampInteger(
-    getQueryValue(route.query.to) ?? initialItem?.rows?.length,
-    Number(currentLevel.value) + 1,
-    initialItem?.rows?.length ?? 1,
-  )))
-  const quantity = ref(String(clampInteger(getQueryValue(route.query.qty), 1, 999)))
-  const ownedMaterials = ref(String(clampInteger(
-    getQueryValue(route.query.owned),
-    0,
-    Number.MAX_SAFE_INTEGER,
-  )))
+  const findItem = value => availableItems.find(item => item.value === value)
+  const catalogGroups = getUpgradeCatalogGroups(materials)
+  const latest = catalogGroups[0].items.find(item => item.finishes && !item.sealable)
+
+  // A shared plan is a sandbox. Following its link never replaces the
+  // numbers a player has entered in the ordinary workbench in this tab.
+  const personalStock = useState('upgrade-material-stock', () => ({}))
+  const lastPlan = useState('upgrade-last-plan', () => null)
+  const stock = ref(personalStock.value)
+  const itemValue = ref(availableItems[0].value)
+  const currentLevel = ref('0')
+  const targetLevel = ref('1')
+  const quantity = ref('1')
+  const undoStock = ref(null)
+  const inspected = ref(null)
   const itemPickerOpen = ref(false)
+  const selectionElement = ref(null)
+  let changedInPicker = false
   const recentItemValues = ref([])
   const shareCopyStatus = ref('idle')
   const shareCopyTimeout = ref(null)
 
-  const selectedItem = computed(() =>
-    availableItems.find(item => item.value === itemValue.value) ?? availableItems[0],
-  )
-  const maxLevel = computed(() => selectedItem.value?.rows?.length ?? 0)
-  const currentLevelNumber = computed(() =>
-    clampInteger(currentLevel.value, 0, Math.max(0, maxLevel.value - 1)),
-  )
-  const targetLevelNumber = computed(() =>
-    normalizeUpgradeTargetLevel(
-      targetLevel.value,
-      currentLevelNumber.value,
-      maxLevel.value,
-    ),
-  )
+  const selectedItem = computed(() => findItem(itemValue.value))
+  const maxLevel = computed(() => selectedItem.value.rows.length)
+  const finishes = computed(() => (selectedItem.value.finishes ?? []).map(findItem))
+  const finish = computed(() => finishes.value.find(item => item.value === targetLevel.value))
+  const names = computed(() => (finish.value ?? selectedItem.value).materials)
+  const inventory = computed(() => names.value.map(name => stock.value[getMaterial(name).id] ?? '0'))
+  const currentLevelNumber = computed(() => Number(currentLevel.value))
   const plan = computed(() => calculateUpgradePlan({
     item: selectedItem.value,
+    finish: finish.value,
     currentLevel: currentLevel.value,
     targetLevel: targetLevel.value,
     quantity: quantity.value,
-    ownedMaterials: ownedMaterials.value,
+    inventory: inventory.value,
   }))
-  const currentLevelOptions = computed(() =>
-    Array.from({ length: maxLevel.value }, (_, level) => ({
-      value: String(level),
-      label: `+${level}`,
-    })),
-  )
-  const targetLevelOptions = computed(() =>
-    Array.from(
-      { length: Math.max(0, maxLevel.value - currentLevelNumber.value) },
-      (_, index) => {
-        const level = currentLevelNumber.value + index + 1
-        return {
-          value: String(level),
-          label: `+${level}`,
-        }
-      },
-    ),
-  )
-  const activeRangePreset = computed(() => {
-    if (currentLevelNumber.value === 0 && targetLevelNumber.value === maxLevel.value) {
-      return 'full'
-    }
-    if (targetLevelNumber.value === currentLevelNumber.value + 1) {
-      return 'next'
-    }
-    if (targetLevelNumber.value === maxLevel.value) {
-      return 'to-max'
-    }
 
-    return ''
+  function levelOption(level) {
+    const grade = selectedItem.value.levelNames?.[level]
+    return { value: String(level), label: '+' + level + (grade ? ' ' + grade : '') }
+  }
+  const currentLevelOptions = computed(() =>
+    Array.from({ length: maxLevel.value + (finishes.value.length ? 1 : 0) }, (_, i) => levelOption(i)),
+  )
+  const targetLevelOptions = computed(() => [
+    ...Array.from({ length: maxLevel.value - currentLevelNumber.value },
+      (_, i) => levelOption(currentLevelNumber.value + i + 1)),
+    ...finishes.value.map(item => ({ value: item.value, label: item.targetLabel ?? item.transition[1] })),
+  ])
+  const activeRangePreset = computed(() => {
+    if (finish.value) return 'finish'
+    if (currentLevelNumber.value === 0 && Number(targetLevel.value) === maxLevel.value) return 'full'
+    if (Number(targetLevel.value) === currentLevelNumber.value + 1) return 'next'
+    return Number(targetLevel.value) === maxLevel.value ? 'to-max' : ''
   })
   const quantityInvalid = computed(() => {
-    const value = Number(String(quantity.value ?? '').trim().replaceAll(',', ''))
+    const value = Number(quantity.value)
     return !Number.isInteger(value) || value < 1 || value > 999
   })
-  const ownedMaterialsInvalid = computed(() => {
-    const value = Number(String(ownedMaterials.value ?? '').trim().replaceAll(',', ''))
-    return !Number.isSafeInteger(value) || value < 0
-  })
-  const shareCopied = computed(() => shareCopyStatus.value === 'copied')
-  const shareCopyFailed = computed(() => shareCopyStatus.value === 'failed')
-  const catalogGroups = computed(() => getUpgradeCatalogGroups(materials))
-  const recentItems = computed(() =>
-    recentItemValues.value
-      .map(value => availableItems.find(item => item.value === value))
-      .filter(Boolean),
-  )
+  const inventoryInvalid = computed(() => inventory.value.map(amount =>
+    !Number.isSafeInteger(Number(amount)) || Number(amount) < 0,
+  ))
+  const ownedMaterialsInvalid = computed(() => inventoryInvalid.value.some(Boolean))
+  const recentItems = computed(() => recentItemValues.value.map(findItem).filter(Boolean))
   const suggestedItems = computed(() => {
     const selected = selectedItem.value
-    if (!selected) {
-      return availableItems.slice(0, 4)
+    function relevance(item) {
+      return item.materials.filter(name => names.value.includes(name)).length * 8
+        + (item.summary.farm === selected.summary.farm ? 4 : 0)
+        + (item.summary.quarter === selected.summary.quarter ? 2 : 0)
+        + (item.rows.length === selected.rows.length ? 1 : 0)
     }
-
-    return availableItems
-      .filter(item => item.value !== selected.value)
-      .map(item => ({
-        item,
-        relevance:
-          (item.summary?.farm === selected.summary?.farm ? 4 : 0)
-          + (item.summary?.quarter === selected.summary?.quarter ? 2 : 0)
-          + (item.rows.length === selected.rows.length ? 1 : 0),
-      }))
-      .sort((left, right) =>
-        right.relevance - left.relevance
-        || left.item.name.localeCompare(right.item.name),
-      )
+    return availableItems.filter(item => item !== selected)
+      .sort((a, b) => relevance(b) - relevance(a) || a.name.localeCompare(b.name))
       .slice(0, 4)
-      .map(entry => entry.item)
   })
 
-  watch(selectedItem, (item) => {
-    if (!item) {
-      return
+  function readRoute() {
+    const query = key => getQueryValue(route.query[key])
+    const shared = planKeys.some(key => key in route.query)
+    const source = shared ? route.query : lastPlan.value ?? {}
+    const item = findItem(getQueryValue(source.item)) ?? (shared ? null : latest) ?? availableItems[0]
+    itemValue.value = item.value
+    const final = finishes.value.find(entry => entry.value === getQueryValue(source.finish))
+    const from = clampInteger(getQueryValue(source.from), 0, item.rows.length - (final ? 0 : 1))
+    currentLevel.value = String(from)
+    targetLevel.value = final?.value ?? String(normalizeUpgradeTargetLevel(
+      getQueryValue(source.to) ?? item.rows.length, from, item.rows.length,
+    ))
+    quantity.value = String(clampInteger(getQueryValue(source.qty), 1, 999))
+    stock.value = personalStock.value
+    if (shared) {
+      const amounts = readUpgradeStock(final ?? item, query('owned'), query('stock'))
+      stock.value = Object.fromEntries(names.value.map((name, i) => [getMaterial(name).id, amounts[i]]))
     }
-
-    currentLevel.value = String(clampInteger(
-      currentLevel.value,
-      0,
-      Math.max(0, item.rows.length - 1),
-    ))
-    targetLevel.value = String(clampInteger(
-      targetLevel.value,
-      currentLevelNumber.value + 1,
-      item.rows.length,
-    ))
-  }, { immediate: true })
-
-  watch(currentLevelNumber, (level) => {
-    const normalizedTarget = normalizeUpgradeTargetLevel(
-      targetLevel.value,
-      level,
-      maxLevel.value,
-    )
-    if (targetLevel.value !== String(normalizedTarget)) {
-      targetLevel.value = String(normalizedTarget)
+    undoStock.value = null
+    inspected.value = null
+  }
+  readRoute()
+  watch(planKeys.map(key => () => getQueryValue(route.query[key])), () => {
+    if (route.path !== '/upgrade') return
+    readRoute()
+    rememberRecentItem(itemValue.value)
+  })
+  watch(currentLevelNumber, level => {
+    if (!finish.value && Number(targetLevel.value) <= level) {
+      targetLevel.value = targetLevelOptions.value[0].value
     }
   })
+  watch([selectedItem, finish], () => {
+    undoStock.value = null
+    inspected.value = null
+  })
+  watch(plan, () => { shareCopyStatus.value = 'idle' })
 
-  watch(
-    [
-      () => route.query.item,
-      () => route.query.from,
-      () => route.query.to,
-      () => route.query.qty,
-      () => route.query.owned,
-    ],
-    syncPlanFromRoute,
-  )
-
+  function rangeQuery() {
+    return {
+      item: itemValue.value,
+      from: plan.value.currentLevel,
+      to: plan.value.targetLevel,
+      finish: finish.value?.value,
+      qty: plan.value.quantity,
+    }
+  }
   onMounted(() => {
     recentItemValues.value = readRecentItemValues()
     rememberRecentItem(itemValue.value)
   })
-
   onBeforeUnmount(() => {
-    if (shareCopyTimeout.value) {
-      clearTimeout(shareCopyTimeout.value)
-    }
+    if (stock.value === personalStock.value) lastPlan.value = rangeQuery()
+    clearTimeout(shareCopyTimeout.value)
   })
 
   function openItemPicker() {
+    changedInPicker = false
     itemPickerOpen.value = true
   }
 
+  function focusSelection(event) {
+    if (event && !changedInPicker) return
+    event?.preventDefault()
+    selectionElement.value?.focus({ preventScroll: true })
+    if (selectionElement.value?.getBoundingClientRect().top < 0) {
+      selectionElement.value.scrollIntoView({ block: 'start' })
+    }
+  }
+
   function selectItem(value) {
-    const item = availableItems.find(entry => entry.value === value)
-    if (!item) {
-      return
+    const item = findItem(value)
+    if (!item) return
+    if (value !== itemValue.value) {
+      itemValue.value = value
+      currentLevel.value = '0'
+      targetLevel.value = String(item.rows.length)
+      changedInPicker = itemPickerOpen.value
+      if (!changedInPicker) nextTick(focusSelection)
     }
-
-    if (item.value === itemValue.value) {
-      itemPickerOpen.value = false
-      rememberRecentItem(item.value)
-      return
-    }
-
-    itemValue.value = item.value
-    currentLevel.value = '0'
-    targetLevel.value = String(item.rows.length)
-    ownedMaterials.value = '0'
     itemPickerOpen.value = false
-    rememberRecentItem(item.value)
+    rememberRecentItem(value)
   }
 
   function applyRangePreset(value) {
-    if (!value) {
-      return
-    }
-
-    if (value === 'next') {
-      targetLevel.value = String(Math.min(maxLevel.value, currentLevelNumber.value + 1))
-      return
-    }
-    if (value === 'full') {
-      currentLevel.value = '0'
-      targetLevel.value = String(maxLevel.value)
-      return
-    }
-    if (value === 'to-max') {
-      targetLevel.value = String(maxLevel.value)
-    }
+    if (!value || (value === 'next' && currentLevelNumber.value === maxLevel.value)) return
+    if (value === 'full') currentLevel.value = '0'
+    if (value === 'finish') targetLevel.value = finishes.value[0].value
+    else if (value === 'next') targetLevel.value = targetLevelOptions.value[0].value
+    else if (currentLevelNumber.value < maxLevel.value) targetLevel.value = String(maxLevel.value)
   }
 
   function normalizeQuantity() {
     quantity.value = String(clampInteger(quantity.value, 1, 999))
   }
 
-  function normalizeOwnedMaterials() {
-    ownedMaterials.value = String(clampInteger(
-      ownedMaterials.value,
-      0,
-      Number.MAX_SAFE_INTEGER,
-    ))
+  function setOwned(name, value) {
+    const id = getMaterial(name).id
+    if (stock.value[id] === String(value)) return
+    undoStock.value = null
+    stock.value[id] = String(value)
   }
 
-  async function copyPlanLink() {
+  function normalizeOwnedMaterials(index) {
+    const resource = plan.value.supplies[index]
+    setOwned(resource.name, resource.owned)
+  }
+
+  function resetStock() {
+    const previous = undoStock.value
+    const values = inventory.value
+    names.value.forEach((name, index) => setOwned(name, previous ? previous[index] : 0))
+    undoStock.value = previous ? null : values
+  }
+
+  function copyPlanLink() {
     const href = router.resolve({
       path: '/upgrade',
       query: {
-        item: selectedItem.value?.value,
-        from: plan.value.currentLevel,
-        to: plan.value.targetLevel,
-        qty: plan.value.quantity,
+        ...rangeQuery(),
         owned: plan.value.ownedMaterials || undefined,
+        stock: plan.value.supplies.slice(1).some(r => r.owned)
+          ? plan.value.supplies.map(r => r.owned).join('.')
+          : undefined,
       },
     }).href
-    const url = new URL(href, window.location.origin).toString()
+    return copyPlanText('link', new URL(href, window.location.origin).toString())
+  }
 
+  function copyChecklist() {
+    return copyPlanText('checklist', formatUpgradeChecklist(selectedItem.value, plan.value))
+  }
+
+  async function copyPlanText(kind, text) {
     try {
-      await writeClipboardText(url)
-      setShareCopyStatus('copied')
+      await writeClipboardText(text)
+      setShareCopyStatus(kind + '-copied')
     }
     catch {
-      setShareCopyStatus('failed')
+      setShareCopyStatus(kind + '-failed')
     }
   }
 
@@ -264,35 +250,6 @@ export function useUpgradePlanner() {
     shareCopyTimeout.value = setTimeout(() => {
       shareCopyStatus.value = 'idle'
     }, 1800)
-  }
-
-  function syncPlanFromRoute() {
-    const queryItemValue = getQueryValue(route.query.item)
-    const item = availableItems.find(entry => entry.value === queryItemValue) ?? availableItems[0]
-    if (!item) {
-      return
-    }
-
-    const nextCurrentLevel = clampInteger(
-      getQueryValue(route.query.from),
-      0,
-      Math.max(0, item.rows.length - 1),
-    )
-
-    itemValue.value = item.value
-    currentLevel.value = String(nextCurrentLevel)
-    targetLevel.value = String(normalizeUpgradeTargetLevel(
-      getQueryValue(route.query.to) ?? item.rows.length,
-      nextCurrentLevel,
-      item.rows.length,
-    ))
-    quantity.value = String(clampInteger(getQueryValue(route.query.qty), 1, 999))
-    ownedMaterials.value = String(clampInteger(
-      getQueryValue(route.query.owned),
-      0,
-      Number.MAX_SAFE_INTEGER,
-    ))
-    rememberRecentItem(item.value)
   }
 
   function rememberRecentItem(value) {
@@ -318,17 +275,24 @@ export function useUpgradePlanner() {
     currentLevel,
     targetLevel,
     quantity,
-    ownedMaterials,
+    inventory,
+    inventoryInvalid,
     itemPickerOpen,
-    shareCopied,
-    shareCopyFailed,
+    selectionElement,
+    focusSelection,
+    shareCopyStatus,
     quantityInvalid,
     ownedMaterialsInvalid,
     availableItems,
     selectedItem,
     maxLevel,
     currentLevelNumber,
-    targetLevelNumber,
+    finish,
+    finishes,
+    inspected,
+    setOwned,
+    undoStock,
+    resetStock,
     currentLevelOptions,
     targetLevelOptions,
     activeRangePreset,
@@ -342,9 +306,9 @@ export function useUpgradePlanner() {
     normalizeQuantity,
     normalizeOwnedMaterials,
     copyPlanLink,
+    copyChecklist,
     formatNumber: formatUpgradeNumber,
     formatFee: formatUpgradeFee,
-    getAscensionRequirement,
   }
 }
 

@@ -2,6 +2,8 @@
 import { SearchIcon } from '@lucide/vue'
 import { computed } from 'vue'
 import { useUpgradePlannerContext } from '@/features/upgrade/context.js'
+import UpgradeMaterialStrip from './UpgradeMaterialStrip.vue'
+import UpgradeItemIcon from './UpgradeItemIcon.vue'
 
 const {
   selectedItem,
@@ -50,15 +52,13 @@ const hasRecentAlternatives = computed(() =>
         :aria-label="`Plan upgrades for ${item.name}`"
         @click="selectItem(item.value)"
       >
-        <span class="min-w-0 flex-1 text-left">
-          <strong class="line-clamp-2 whitespace-normal">{{ item.name }}</strong>
-          <span class="mt-1 block truncate text-xs font-normal text-muted-foreground">
-            {{ item.summary.farm }} · {{ item.summary.quarter }}
+        <UpgradeItemIcon :item="item" />
+        <span class="flex min-w-0 flex-1 flex-col gap-1 text-left">
+          <strong class="whitespace-normal">{{ item.name }}</strong>
+          <span class="truncate text-sm text-muted-foreground">
+            {{ item.summary.farm }}
           </span>
-          <span class="mt-3 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-            <span>{{ item.summary.max }}</span>
-            <span>{{ item.summary.total }} material</span>
-          </span>
+          <UpgradeMaterialStrip :item="item" compact />
         </span>
       </Button>
     </div>

@@ -5,7 +5,7 @@ import { equipmentShortcuts, isWeaponProfile, weaponProfiles } from '@/utils/gea
 const {
   gearType, pieceType, selectedImage, pieceOptions, inputEnchantLevel, lineEnchantLevels,
   currentInputEnchantLevelOptions, gearCategories, gearSheetOpen, setGear,
-  getItemImage, supportsInputEnchantLevel, setInputEnchantLevel,
+  getItemImage, supportsInputEnchantLevel, setInputEnchantLevel, hasDraft,
 } = useGearScoreCalculatorContext()
 
 const expanded = ref(false)
@@ -46,13 +46,17 @@ function selected({ category, piece }) {
             <Button
               variant="outline"
               :aria-label="slot.label"
+              :data-draft="hasDraft(slot.category, slot.piece) || undefined"
               :aria-pressed="selected(slot)"
               @click="choose(slot)"
             >
               <img :src="getItemImage(selected(slot) ? pieceType : slot.piece, slot.category)" alt="">
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{{ slot.label }} · {{ slot.category }}</TooltipContent>
+          <TooltipContent>
+            {{ slot.label }} · {{ slot.category }}
+            <span v-if="hasDraft(slot.category, slot.piece)"> · Resume draft</span>
+          </TooltipContent>
         </Tooltip>
         <Button variant="outline" aria-label="Open gear selector" @click="gearSheetOpen = true">
           <Grid2X2Icon data-icon="inline-start" /> All gear
@@ -62,7 +66,7 @@ function selected({ category, piece }) {
       <FieldGroup class="equipment-fields">
         <Field>
           <Label for="gear-type">Gear category</Label>
-          <Select v-model="gearType">
+          <Select :model-value="gearType" @update:model-value="setGear($event, pieceType)">
             <SelectTrigger id="gear-type"><SelectValue placeholder="Category" /></SelectTrigger>
             <SelectContent>
               <SelectGroup>
@@ -75,7 +79,7 @@ function selected({ category, piece }) {
         </Field>
         <Field v-if="hasProfile">
           <Label for="piece-type">Damage profile</Label>
-          <Select v-model="pieceType">
+          <Select :model-value="pieceType" @update:model-value="setGear(gearType, $event)">
             <SelectTrigger id="piece-type"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectGroup>
@@ -86,7 +90,7 @@ function selected({ category, piece }) {
         </Field>
         <Field v-else-if="pieces.length > 1">
           <Label for="piece-type">Equipment slot</Label>
-          <Select v-model="pieceType">
+          <Select :model-value="pieceType" @update:model-value="setGear(gearType, $event)">
             <SelectTrigger id="piece-type"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectGroup>

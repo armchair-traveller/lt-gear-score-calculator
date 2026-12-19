@@ -6,6 +6,8 @@ import {
   ref,
   watch,
 } from 'vue'
+import { CrownIcon } from '@lucide/vue'
+import GearTierThresholds from './GearTierThresholds.vue'
 import { getTierGuideDetails } from '@/features/gear-score/tier-guide.js'
 
 const props = defineProps({
@@ -190,7 +192,7 @@ onBeforeUnmount(() => {
         :align="align"
         :side-offset="8"
         :collision-padding="12"
-        class="w-80 p-3"
+        class="w-80 max-w-[calc(100vw-1.5rem)] p-3"
       >
         <div class="flex flex-col gap-3">
           <div>
@@ -218,132 +220,51 @@ onBeforeUnmount(() => {
     <Dialog v-model:open="tierGuideOpen">
       <DialogContent
         :id="dialogId"
-        class="max-h-[calc(100dvh-1rem)] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:!max-w-5xl"
+        class="tool-dialog grid-rows-[auto_minmax(0,1fr)] sm:max-w-2xl"
       >
-        <DialogHeader class="px-5 py-4 pr-16 sm:px-6 sm:pr-16">
-          <DialogTitle>{{ stateLabel }} tier guide</DialogTitle>
-          <DialogDescription>
-            {{ pieceType }} {{ gearType }} · overall tier uses the five-line threshold
-          </DialogDescription>
+        <DialogHeader>
+          <DialogTitle><CrownIcon /> {{ stateLabel }} tier guide</DialogTitle>
+          <DialogDescription>{{ pieceType }} · {{ gearType }}</DialogDescription>
         </DialogHeader>
 
-        <div class="min-h-0 min-w-0 overflow-y-auto px-4 pb-5 sm:px-6 sm:pb-6">
-          <div class="grid gap-3 rounded-2xl border bg-surface-inset p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
-            <Badge variant="outline" :class="getTierClass(displayTier)">
-              Tier {{ displayTierLabel }}
-            </Badge>
-            <div class="min-w-0">
-              <div class="motion-tabular font-medium">
-                {{ displayScorePercent }} score
-                <template v-if="tierDetails.currentTierRow && !hasTierRange">
-                  · {{ formatScoreBand(tierDetails.currentTierRow.Score) }} band
-                </template>
-              </div>
-              <div class="mt-1 text-sm text-muted-foreground">{{ nextTierText }}</div>
+        <div class="tool-body">
+          <div class="tool-banner tier-progress">
+            <span class="medal">{{ displayTierLabel }}</span>
+            <div>
+              <strong>{{ displayScorePercent }} score</strong>
+              <span v-if="tierDetails.currentTierRow && !hasTierRange" class="tier-band">
+                {{ formatScoreBand(tierDetails.currentTierRow.Score) }} band
+              </span>
+              <p>{{ nextTierText }}</p>
             </div>
           </div>
 
-          <Tabs v-model="tierGuideTab" class="mt-4 min-w-0 gap-4">
-            <TabsList class="w-full sm:w-fit" aria-label="Tier guide views">
+          <Tabs v-model="tierGuideTab" class="mt-4 min-w-0 gap-3">
+            <TabsList class="tool-tabs" aria-label="Tier guide views">
               <TabsTrigger value="evaluation">Evaluation</TabsTrigger>
               <TabsTrigger value="equivalence">Equivalence</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="evaluation" class="motion-tab-panel m-0 min-w-0">
-              <div class="flex flex-col gap-3">
-                <p class="text-sm text-muted-foreground">
-                  Broad upgrade guidance. Actual value still depends on your class, build, and current stats.
-                </p>
-                <Table
-                  container-class="max-h-[52vh] min-w-0 rounded-lg border bg-surface-raised"
-                  class="min-w-[680px]"
+            <TabsContent value="evaluation" class="motion-tab-panel m-0">
+              <ul class="tier-list">
+                <li
+                  v-for="row in tierGuideRows" :key="row.tier"
+                  :aria-current="tierDetails.currentGuideRow === row || undefined"
                 >
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Tier</TableHead>
-                      <TableHead>Comment</TableHead>
-                      <TableHead>Upgrade</TableHead>
-                      <TableHead>Enchants</TableHead>
-                      <TableHead>Cost</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    <TableRow
-                      v-for="row in tierGuideRows"
-                      :key="row.tier"
-                      :data-state="tierDetails.currentGuideRow === row ? 'selected' : undefined"
-                    >
-                      <TableCell>
-                        <div class="flex items-center gap-2">
-                          <Badge variant="outline" :class="getTierClass(row.tier)">{{ row.tier }}</Badge>
-                          <span v-if="tierDetails.currentGuideRow === row" class="text-xs text-muted-foreground">
-                            {{ markerLabel }}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell>{{ row.comment }}</TableCell>
-                      <TableCell>{{ row.upgrade }}</TableCell>
-                      <TableCell>{{ row.enchants }}</TableCell>
-                      <TableCell>{{ row.cost }}</TableCell>
-                    </TableRow>
-                  </TableBody>
-                </Table>
-              </div>
+                  <Badge as="span" variant="outline" :class="getTierClass(row.tier)">{{ formatScoreBand(row.tier) }}</Badge>
+                  <div>
+                    <strong>{{ row.comment }}</strong>
+                    <p>{{ row.enchants }} · {{ row.cost }} Ely</p>
+                  </div>
+                  <span>{{ row.upgrade === 'Yes' ? 'Upgrade' : 'Hold' }}</span>
+                </li>
+              </ul>
+              <p class="mt-3 text-sm text-muted-foreground">
+                These are general guidelines. Your class, current gear and market prices can change the decision.
+              </p>
             </TabsContent>
-
-            <TabsContent value="equivalence" class="motion-tab-panel m-0 min-w-0">
-              <div class="flex flex-col gap-3">
-                <p class="text-sm text-muted-foreground">
-                  Overall score uses Penta. The other columns compare items with fewer completed enchant lines.
-                </p>
-                <Table
-                  container-class="max-h-[52vh] min-w-0 rounded-lg border bg-surface-raised"
-                  class="table-fixed min-w-[640px] [&_td]:py-2.5 [&_th]:h-10"
-                >
-                  <colgroup>
-                    <col class="w-28">
-                    <col class="w-24">
-                    <col class="w-28">
-                    <col class="w-20">
-                    <col class="w-20">
-                    <col class="w-20">
-                    <col class="w-20">
-                  </colgroup>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Score</TableHead>
-                      <TableHead>Tier</TableHead>
-                      <TableHead>Penta (used)</TableHead>
-                      <TableHead>Single</TableHead>
-                      <TableHead>Duo</TableHead>
-                      <TableHead>Trio</TableHead>
-                      <TableHead>Quad</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    <TableRow
-                      v-for="row in selectedTierRows"
-                      :key="row.tier"
-                      :data-state="row.tier === activeTier ? 'selected' : undefined"
-                    >
-                      <TableCell>{{ row.Score }}</TableCell>
-                      <TableCell>
-                        <div class="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
-                          <Badge variant="outline" :class="getTierClass(row.tier)">{{ row.tier }}</Badge>
-                          <span v-if="row.tier === activeTier" class="text-xs text-muted-foreground">
-                            {{ markerLabel }}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell>{{ row.Penta }}</TableCell>
-                      <TableCell>{{ row.Single }}</TableCell>
-                      <TableCell>{{ row.Duo }}</TableCell>
-                      <TableCell>{{ row.Trio }}</TableCell>
-                      <TableCell>{{ row.Quad }}</TableCell>
-                    </TableRow>
-                  </TableBody>
-                </Table>
-              </div>
+            <TabsContent value="equivalence" class="motion-tab-panel m-0">
+              <GearTierThresholds :rows="selectedTierRows" :active-tier="activeTier" />
             </TabsContent>
           </Tabs>
         </div>
@@ -351,3 +272,29 @@ onBeforeUnmount(() => {
     </Dialog>
   </div>
 </template>
+
+<style scoped>
+.tier-progress { background: radial-gradient(var(--dot) 1px, transparent 1.5px) 0 0 / 18px 18px, var(--tint) }
+.medal {
+  background: var(--sunny); color: var(--ink); padding: .55rem .85rem; border-radius: 1rem;
+  font: 600 1.8rem/1 var(--font-heading); border: 2px solid var(--outline); box-shadow: 0 3px var(--outline);
+  transform: rotate(-4deg);
+}
+.tier-band { display: inline-block; margin-left: .45rem; color: var(--muted-foreground) }
+.tier-list li {
+  display: grid; align-items: center; grid-template-columns: 4rem minmax(0,1fr) auto;
+  gap: .7rem; padding: .78rem; border-radius: .9rem; border: 1.5px solid transparent;
+}
+.tier-list li[aria-current] { background: var(--tint); border-color: var(--sunny) }
+.tier-list [data-slot=badge] { font-size: .85rem; padding: .27rem; width: 100% }
+.tier-list p { color: var(--muted-foreground); margin-top: .12rem }
+.tier-list strong { font-size: .95rem }
+.tier-list li > span:last-child { font-weight: 800 }
+@media (width < 32rem) {
+  .medal { font-size: 1.25rem; padding-inline: .6rem }
+  .tier-band { display: block; margin-left: 0 }
+  .tier-list li { grid-template-columns: 3.6rem 1fr; padding: .55rem .4rem; gap: .15rem .65rem }
+  .tier-list li > div:not([data-slot]) { grid-area: 1 / 2 / 3 / 3 }
+  .tier-list li > span:last-child { font-size: .76rem; text-align: center }
+}
+</style>
