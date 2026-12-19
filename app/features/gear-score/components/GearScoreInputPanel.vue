@@ -15,6 +15,7 @@ const {
   pieceType,
   inputValueMode,
   inputEnchantLevel,
+  lineEnchantLevels,
   statType,
   statInput,
   statPickerOpen,
@@ -81,7 +82,7 @@ function setStatPickerOpen(index, value) {
           <MotionValue :motion-key="`${gearType}:${pieceType}`" class="min-w-0 flex-1">
             <span class="flex min-w-0 items-center gap-3">
               <span class="parade-item-well flex size-14 shrink-0 items-center justify-center rounded-2xl">
-                <img class="size-11" :src="selectedImage" alt="">
+                <img class="gear-sprite size-11" :src="selectedImage" alt="">
               </span>
               <span class="min-w-0">
                 <span class="cn-font-heading block truncate text-base font-medium">
@@ -149,6 +150,9 @@ function setStatPickerOpen(index, value) {
         </div>
 
         <div v-if="supportsInputEnchantLevel()">
+          <p v-if="lineEnchantLevels" class="mb-2 text-sm text-muted-foreground">
+            Mixed levels · Select a level to set all lines.
+          </p>
           <div
             class="motion-segmented grid gap-1 overflow-hidden rounded-md bg-surface-inset p-1"
             :class="currentInputEnchantLevelOptions.length === 3 ? 'grid-cols-3' : 'grid-cols-4'"
@@ -156,6 +160,7 @@ function setStatPickerOpen(index, value) {
             aria-label="Input enchant level"
           >
             <MotionSegmentIndicator
+              v-if="!lineEnchantLevels"
               :count="currentInputEnchantLevelOptions.length"
               :index="inputEnchantLevelIndex"
             />
@@ -163,9 +168,9 @@ function setStatPickerOpen(index, value) {
               v-for="option in currentInputEnchantLevelOptions"
               :key="option.value"
               type="button"
-              :aria-pressed="inputEnchantLevel === option.value"
+              :aria-pressed="!lineEnchantLevels && inputEnchantLevel === option.value"
               class="touch-target h-9 rounded-sm px-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              :class="inputEnchantLevel === option.value
+              :class="!lineEnchantLevels && inputEnchantLevel === option.value
                 ? 'text-foreground'
                 : 'text-muted-foreground hover:bg-surface-raised/70 hover:text-foreground'"
               @click="setInputEnchantLevel(option.value)"

@@ -1,11 +1,18 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from '#app'
 import gears, {
+  getBaseEnchantLevel,
+  getEnchantOptionTypes,
+  getEnchantProfile,
+  resolveRollContext,
   getFinalUpgrade,
+  getGearCategories,
   getGearImageKey,
   getGearPieceNames as getPieceNames,
   getGearSpreadsheetHref,
   getProjectionEnchantLevel as getCatalogEnchantLevel,
+  normalizeInputEnchantLevel,
+  supportsInputEnchantLevel as supportsCatalogEnchantLevel,
 } from '@/utils/gear.js'
 import tiers from '@/utils/tiers.js'
 import {
@@ -13,21 +20,20 @@ import {
   defaultOddsEnchantMethod,
   getOddsEnchantMethodOptions,
   repeatableStats,
-  inputEnchantGearTypes,
-  platinumHammerElyValue,
   tierGuideRows,
   traitCatalog,
   recommendedOptionGuide,
 } from '@/features/gear-score/data.js'
 import {
   clamp,
+  formatEnchantLevel,
   formatGainRangeWithPrecision,
   formatStatValue,
   getFirstPercent,
   getRollStatusClass,
   getTierClass,
 } from '@/features/gear-score/helpers.js'
-import { buildGearImageImportInputs } from '@/features/gear-score/gear-image-import-inputs.js'
+import { buildGearImageImportInputs, getImportLineLevels, getImportRollContext } from '@/features/gear-score/gear-image-import-inputs.js'
 import {
   buildGearComparisonUrl,
   createGearComparisonPayload,
@@ -39,6 +45,7 @@ import {
   getDefaultQualityTargetPercent,
   getFinalStatValue,
   getGearQualityBenchmark,
+  getSelectedStatMaxValue,
   getStatRatingForValue,
   getInputValue as getScoreInputValue,
   getStatStep as getScoreStatStep,
@@ -53,6 +60,8 @@ import {
 import {
   encodeShareState,
   getShareParams,
+  parseSharedLineLevels,
+  parseSharedRollContext,
   parseShareState,
 } from '@/features/gear-score/share-url.js'
 import { useGearScoreSnapshot } from '@/features/gear-score/useGearScoreSnapshot.js'
@@ -75,12 +84,16 @@ export function useGearScoreCalculator() {
   const inputValueMode = ref('value')
   const resultMode = ref('score')
   const inputEnchantLevel = ref('2')
+  const lineEnchantLevels = ref(null)
+  const lineUpgradeCounts = computed(() =>
+    lineEnchantLevels.value?.map(level => level - getBaseEnchantLevel(gearType.value)),
+  )
+  const rollContext = ref(null)
 
   const statType = ref([])
   const statInput = ref(['', '', '', '', ''])
   const statPickerOpen = ref([])
   const qualityOddsOrder = ref([0, 1, 2, 3, 4])
-  const qualityPlanEnchantMethod = ref(defaultOddsEnchantMethod)
   const qualityLineEnchantMethods = ref(Array(5).fill(defaultOddsEnchantMethod))
   const qualityTargets = ref(readStoredQualityTargets())
   const validStats = ref([])
@@ -100,13 +113,7 @@ export function useGearScoreCalculator() {
 
   const results = ref(createEmptyGearScoreResult())
 
-
-
-
-
-  const gearCategories = computed(() => Object.keys(gears).filter((category) =>
-    !['[5000] Accessories', '[4000] Weapon'].includes(category),
-  ))
+  const gearCategories = computed(() => getGearCategories(gearType.value))
   const pieceOptions = computed(() => getPieceNames(gearType.value))
   const currentItem = computed(() => gears[gearType.value]?.[pieceType.value])
   const statOptions = computed(() => Object.keys(currentItem.value?.Stats ?? {}))
@@ -119,20 +126,21 @@ export function useGearScoreCalculator() {
   const highlightedTraitRows = computed(() => getTraitMatches(highlightedStats.value))
   const currentRecommendations = computed(() => recommendedOptionGuide[gearType.value]?.[pieceType.value] ?? null)
   const currentInputEnchantLevelOptions = computed(() => getInputEnchantLevelOptions())
-  const currentOddsEnchantMethodOptions = computed(() => getOddsEnchantMethodOptions(gearType.value))
+  const qualitySeries = computed(() => getEnchantOptionTypes(currentItem.value).map(optionType => ({
+    optionType, profile: getEnchantProfile(gearType.value, optionType),
+  })))
+  const qualityContext = computed(() => resolveRollContext(currentItem.value, rollContext.value))
+  const currentOddsEnchantMethodOptions = computed(() =>
+    getOddsEnchantMethodOptions(gearType.value, getEnchantProfile(gearType.value, qualityContext.value?.optionType)),
+  )
   const qualityTargetKey = computed(() => getQualityTargetKey(gearType.value, pieceType.value))
   const defaultQualityTargetPercent = computed(() => {
     const item = currentItem.value
     const tierEquivalence = item ? tiers[gearType.value]?.[item.Type] : null
     return getDefaultQualityTargetPercent({ tierEquivalence })
   })
-  const hasCustomQualityTarget = computed(() =>
-    Object.prototype.hasOwnProperty.call(qualityTargets.value, qualityTargetKey.value),
-  )
   const qualityTargetPercent = computed(() =>
-    hasCustomQualityTarget.value
-      ? qualityTargets.value[qualityTargetKey.value]
-      : defaultQualityTargetPercent.value,
+    qualityTargets.value[qualityTargetKey.value] ?? defaultQualityTargetPercent.value,
   )
   const totalProgress = computed(() => clamp(Number(results.value.percent), 0, 100))
   const potentialProgress = computed(() => clamp(getFirstPercent(results.value.potentialScore), 0, 100))
@@ -164,7 +172,7 @@ export function useGearScoreCalculator() {
   const damageComparisonPayload = computed(() => createGearComparisonPayload({
     gearType: gearType.value,
     pieceType: pieceType.value,
-    enchantLevel: supportsInputEnchantLevel() ? getInputEnchantLevelNumber() : undefined,
+    enchantLevel: supportsInputEnchantLevel() && !lineEnchantLevels.value ? getInputEnchantLevelNumber() : undefined,
     statTypes: statType.value,
     statInputs: statInput.value,
   }))
@@ -251,6 +259,12 @@ export function useGearScoreCalculator() {
       return
     }
 
+    // Manually selecting a stat outside the imported set switches the odds
+    // back to the whole gear category.
+    if (rollContext.value?.optionType && !canRepeatStat(stat) && !currentItem.value.Stats[stat]?.BaseRolls?.[rollContext.value.optionType]) {
+      rollContext.value = null
+      resetOddsEnchantMethods()
+    }
     statType.value[index] = stat
   }
 
@@ -270,7 +284,6 @@ export function useGearScoreCalculator() {
     const options = statOptions.value
     statType.value = options.slice(0, 5)
     resetQualityOddsOrder()
-    resetOddsEnchantMethods()
     clearStatInputs()
   }
 
@@ -291,69 +304,54 @@ export function useGearScoreCalculator() {
   }
 
   function getPotentialMultiplier(item = gearType.value) {
-    return getProjectionEnchantLevel(item) - 2
+    return getProjectionEnchantLevel(item) - getBaseEnchantLevel(item)
   }
 
   function supportsInputEnchantLevel(item = gearType.value) {
-    return inputEnchantGearTypes.includes(item) && hasUpgradePotential(item)
-  }
-
-  function hasUpgradePotential(item = gearType.value) {
-    const category = gears[item]
-    if (!category) {
-      return false
-    }
-
-    return getPieceNames(item).some((piece) =>
-      Object.values(category[piece]?.Stats ?? {}).some((stat) =>
-        Array.isArray(stat.Potential) && Number(stat.Potential[0]) > 0,
-      ),
-    )
-  }
-
-  function getMaxInputEnchantLevel(item = gearType.value) {
-    return supportsInputEnchantLevel(item) ? getProjectionEnchantLevel(item) : 2
+    return supportsCatalogEnchantLevel(item)
   }
 
   function getInputEnchantLevelOptions(item = gearType.value) {
-    const maxLevel = getMaxInputEnchantLevel(item)
-
-    return [2, 3, 4, 5]
-      .filter((level) => level <= maxLevel)
-      .map((level) => ({
+    const base = getBaseEnchantLevel(item)
+    const maxLevel = getProjectionEnchantLevel(item)
+    return Array.from({ length: maxLevel - base + 1 }, (_, index) => {
+      const level = base + index
+      return {
         value: String(level),
-        label: level === 2 ? 'Lv.2 Base' : `Lv.${level}${level === maxLevel ? ' Full' : ''}`,
-      }))
+        label: `Lv.${level}${level === base ? ' Base' : level === maxLevel ? ' Full' : ''}`,
+      }
+    })
   }
 
   function getInputEnchantLevelNumber(item = gearType.value) {
-    if (!supportsInputEnchantLevel(item)) {
-      return 2
-    }
+    return normalizeInputEnchantLevel(item, inputEnchantLevel.value)
+  }
 
-    const level = parseInt(inputEnchantLevel.value)
-    return Number.isFinite(level) ? clamp(level, 2, getMaxInputEnchantLevel(item)) : 2
+  function getInputEnchantLevelLabel(index) {
+    return lineEnchantLevels.value?.[index]
+      ? `Lv.${lineEnchantLevels.value[index]}`
+      : formatEnchantLevel(getInputEnchantLevelNumber(), lineEnchantLevels.value)
   }
 
   function getInputEnchantUpgradeCount(item = gearType.value) {
-    return Math.max(0, getInputEnchantLevelNumber(item) - 2)
+    return getInputEnchantLevelNumber(item) - getBaseEnchantLevel(item)
   }
 
   function getRemainingPotentialMultiplier(item = gearType.value) {
     return Math.max(0, getPotentialMultiplier(item) - getInputEnchantUpgradeCount(item))
   }
 
-  function getInputMaxValue(stat) {
+  function getInputMaxValue(stat, index) {
     const statInfo = currentItem.value?.Stats?.[stat]
     if (!statInfo) {
       return null
     }
 
-    return getFinalStatValue(statInfo, getInputEnchantUpgradeCount())
+    return getFinalStatValue(statInfo, lineUpgradeCounts.value?.[index] ?? getInputEnchantUpgradeCount())
   }
 
-  function getInputMaxValueText(stat) {
-    const value = getInputMaxValue(stat)
+  function getInputMaxValueText(stat, index) {
+    const value = getInputMaxValue(stat, index)
     return value === null ? '-' : formatStatValue(value, stat)
   }
 
@@ -362,10 +360,8 @@ export function useGearScoreCalculator() {
   }
 
   function setInputEnchantLevel(value) {
-    const level = parseInt(value)
-    if (Number.isFinite(level)) {
-      inputEnchantLevel.value = String(clamp(level, 2, getMaxInputEnchantLevel()))
-    }
+    lineEnchantLevels.value = null
+    inputEnchantLevel.value = String(normalizeInputEnchantLevel(gearType.value, value))
   }
 
   function getQualityOddsOrder() {
@@ -385,9 +381,30 @@ export function useGearScoreCalculator() {
     qualityOddsOrder.value = statType.value.map((_, index) => index)
   }
 
+  function setQualitySeries(optionType) {
+    if (optionType === qualityContext.value?.optionType) return
+    const choice = qualitySeries.value.find(choice => choice.optionType === optionType)
+    if (!choice && optionType !== null) return
+    const seededStats = (rollContext.value?.seededStats ?? [])
+      .filter(stat => currentItem.value.Stats[stat]?.BaseRolls?.[optionType]?.seeded)
+    rollContext.value = choice ? { optionType, seededStats } : null
+    const available = currentOddsEnchantMethodOptions.value.map(method => method.value)
+    qualityLineEnchantMethods.value = qualityLineEnchantMethods.value.map(method =>
+      available.includes(method) ? method : available[0],
+    )
+  }
+
+  function setQualitySeeded(stat, seeded) {
+    const context = qualityContext.value
+    if (!currentItem.value.Stats[stat]?.BaseRolls?.[context?.optionType]?.seeded) return
+    const stats = new Set(context.seededStats)
+    if (seeded) stats.add(stat)
+    else stats.delete(stat)
+    rollContext.value = { ...context, seededStats: [...stats] }
+  }
+
   function resetOddsEnchantMethods() {
-    qualityPlanEnchantMethod.value = defaultOddsEnchantMethod
-    qualityLineEnchantMethods.value = statType.value.map(() => defaultOddsEnchantMethod)
+    setAllQualityLineEnchantMethods(currentOddsEnchantMethodOptions.value[0].value)
   }
 
   function setQualityLineEnchantMethod(lineIndex, method) {
@@ -409,22 +426,7 @@ export function useGearScoreCalculator() {
       return
     }
 
-    qualityPlanEnchantMethod.value = method
     qualityLineEnchantMethods.value = statType.value.map(() => method)
-  }
-
-  function moveQualityOddsLine(position, direction) {
-    const order = getQualityOddsOrder()
-    const nextPosition = position + direction
-
-    if (nextPosition < 0 || nextPosition >= order.length) {
-      return
-    }
-
-    const nextOrder = order.slice()
-    ;[nextOrder[position], nextOrder[nextPosition]] = [nextOrder[nextPosition], nextOrder[position]]
-    qualityOddsOrder.value = nextOrder
-    updateValues()
   }
 
   function movePendingQualityOddsLine(lineIndex, direction) {
@@ -438,15 +440,11 @@ export function useGearScoreCalculator() {
     }
 
     const order = getQualityOddsOrder()
-    const currentPosition = order.indexOf(lineIndex)
-    const nextPosition = order.indexOf(nextPendingIndex)
-    if (currentPosition < 0 || nextPosition < 0) {
-      return
-    }
-
-    const nextOrder = order.slice()
-    ;[nextOrder[currentPosition], nextOrder[nextPosition]] = [nextOrder[nextPosition], nextOrder[currentPosition]]
-    qualityOddsOrder.value = nextOrder
+    const pending = new Set(pendingIndexes)
+    pendingIndexes.splice(pendingPosition, 1)
+    pendingIndexes.splice(pendingPosition + direction, 0, lineIndex)
+    let position = 0
+    qualityOddsOrder.value = order.map(index => pending.has(index) ? pendingIndexes[position++] : index)
     updateValues()
   }
 
@@ -468,6 +466,8 @@ export function useGearScoreCalculator() {
     const optimized = findBestQualityOddsOrder({
       gearType: calculationInput.gearType,
       item: calculationInput.item,
+      rollContext: calculationInput.rollContext,
+      lineUpgradeCounts: calculationInput.lineUpgradeCounts,
       statTypes: calculationInput.statTypes,
       statInputs: calculationInput.statInputs,
       lineOrder: calculationInput.qualityOddsOrder,
@@ -504,10 +504,11 @@ export function useGearScoreCalculator() {
       return false
     }
 
-    const target = Number(value)
-    if (!Number.isFinite(target) || target < 0 || target > 100) {
+    const raw = Number(value)
+    if (!Number.isFinite(raw) || raw < 0 || raw > 100) {
       return false
     }
+    const target = Number(raw.toFixed(2))
 
     if (target.toFixed(2) === defaultQualityTargetPercent.value.toFixed(2)) {
       resetQualityTarget()
@@ -540,6 +541,8 @@ export function useGearScoreCalculator() {
     return {
       gearType: gearType.value,
       item,
+      rollContext: qualityContext.value,
+      lineUpgradeCounts: lineUpgradeCounts.value,
       tierEquivalence,
       statTypes: statType.value,
       statInputs: statInput.value,
@@ -575,6 +578,9 @@ export function useGearScoreCalculator() {
   }
 
   function clearStatInputs() {
+    rollContext.value = null
+    resetOddsEnchantMethods()
+    lineEnchantLevels.value = null
     for (let i = 0; i < 5; i++) {
       statInput.value[i] = ''
     }
@@ -607,9 +613,13 @@ export function useGearScoreCalculator() {
 
     statType.value = nextStatType
     statInput.value = nextStatInput
+    inputValueMode.value = 'value'
+    rollContext.value = getImportRollContext(importResult)
     resetQualityOddsOrder()
     resetOddsEnchantMethods()
-    setInputEnchantLevel(importResult.inputEnchantLevel || 2)
+    const levels = getImportLineLevels(importResult)
+    setInputEnchantLevel(levels ? Math.max(...levels) : importResult.inputEnchantLevel)
+    lineEnchantLevels.value = levels
   }
 
   function saveCurrentGearToPlan() {
@@ -623,6 +633,7 @@ export function useGearScoreCalculator() {
       statType: statType.value,
       statInput: statInput.value,
       currentUpgradeCount: getInputEnchantUpgradeCount(),
+      lineUpgradeCounts: lineUpgradeCounts.value,
     })
     if (!entry || !gearPlanPersistence.saveEntry(entry)) {
       return
@@ -636,15 +647,15 @@ export function useGearScoreCalculator() {
   }
 
   function getMaxRating() {
-    return getGearQualityBenchmark(currentItem.value, getInputEnchantUpgradeCount())
+    return getGearQualityBenchmark(currentItem.value, getInputEnchantUpgradeCount(), [], lineUpgradeCounts.value)
   }
 
   function getSelectedRating() {
-    const penalizeLast = ['[6000] Armor', '[7000] Accessories'].includes(gearType.value)
+    const upgrades = getInputEnchantUpgradeCount()
     return statType.value.reduce((rating, stat, index) => {
       const info = currentItem.value?.Stats?.[stat]
-      const weight = penalizeLast && index === 4 ? 0.8 : 1
-      return rating + getStatRatingForValue(info, getInputMaxValue(stat)) * weight
+      const applied = lineUpgradeCounts.value?.[index] ?? upgrades
+      return rating + getStatRatingForValue(info, getSelectedStatMaxValue(info, index, applied))
     }, 0)
   }
 
@@ -658,8 +669,11 @@ export function useGearScoreCalculator() {
     const enchantLevel = getInputEnchantLevelNumber()
     const params = getShareParams({
       itemString: resString,
+      rollContext: qualityContext.value,
+      statTypes: statType.value,
       enchantLevel,
-      includeEnchantLevel: supportsInputEnchantLevel() && enchantLevel > 2,
+      lineEnchantLevels: lineEnchantLevels.value,
+      includeEnchantLevel: enchantLevel > getBaseEnchantLevel(gearType.value),
     })
 
     try {
@@ -685,6 +699,9 @@ export function useGearScoreCalculator() {
       highlightedPiece.value = [gearName, pieceName]
       statType.value = getUniqueStatTypes(statNames.slice())
       statInput.value = statValues.slice()
+      rollContext.value = parseSharedRollContext(
+        getQueryValue(route.query.op), getQueryValue(route.query.seed), currentItem.value, statType.value,
+      )
       resetQualityOddsOrder()
       resetOddsEnchantMethods()
     }
@@ -730,18 +747,19 @@ export function useGearScoreCalculator() {
   function isInputOverMax(index) {
     const stat = statType.value[index]
     const statInfo = currentItem.value?.Stats?.[stat]
-    const maxValue = getInputMaxValue(stat)
+    const maxValue = getInputMaxValue(stat, index)
     return maxValue !== null && hasRolledValue(index) && isStatValueOverMax(statInfo, getInputValue(index), maxValue)
   }
 
   function getLineMaxRatingText(index) {
     const stat = statType.value[index]
-    const maxRating = getStatRatingForValue(currentItem.value?.Stats?.[stat], getInputMaxValue(stat))
+    const maxRating = getStatRatingForValue(currentItem.value?.Stats?.[stat], getInputMaxValue(stat, index))
     return Number.isFinite(maxRating) ? `${maxRating.toFixed(2)}%` : '0.00%'
   }
 
   function getLineMaxSummaryText(index) {
-    return `Max ${getInputMaxValueText(statType.value[index])} · ${getLineMaxRatingText(index)}`
+    const level = lineEnchantLevels.value ? `${getInputEnchantLevelLabel(index)} · ` : ''
+    return `${level}Max ${getInputMaxValueText(statType.value[index], index)} · ${getLineMaxRatingText(index)}`
   }
 
   function getPotentialLineText(index) {
@@ -792,13 +810,14 @@ export function useGearScoreCalculator() {
   } = useGearScoreSnapshot({
     gearType,
     pieceType,
+    lineEnchantLevels,
     selectedImage,
     statType,
     resultMode,
     results,
     getFinalUpgrade,
-    supportsInputEnchantLevel,
     getInputEnchantLevelNumber,
+    getInputEnchantLevelLabel,
     getProjectionEnchantLevel,
     hasRolledValue,
     getInputValue,
@@ -817,6 +836,9 @@ export function useGearScoreCalculator() {
     const sharedEnchantLevel = getQueryValue(route.query.el)
     if (sharedEnchantLevel && supportsInputEnchantLevel()) {
       setInputEnchantLevel(sharedEnchantLevel)
+      lineEnchantLevels.value = parseSharedLineLevels(
+        getQueryValue(route.query.els), gearType.value, getInputEnchantLevelNumber(),
+      )
     }
     disclaimerOpen.value = false
   }
@@ -845,12 +867,9 @@ export function useGearScoreCalculator() {
     setInputEnchantLevel(inputEnchantLevel.value)
   }, { flush: 'sync' })
 
-  watch([statType, statInput, inputEnchantLevel, qualityLineEnchantMethods, qualityTargetPercent], () => {
+  watch([statType, statInput, inputEnchantLevel, lineEnchantLevels, rollContext, qualityLineEnchantMethods, qualityTargetPercent], () => {
     updateValues()
-  }, {
-    deep: true,
-    flush: 'post',
-  })
+  }, { deep: true })
 
   return {
     gears,
@@ -867,8 +886,7 @@ export function useGearScoreCalculator() {
     inputValueMode,
     resultMode,
     inputEnchantLevel,
-    qualityPlanEnchantMethod,
-    qualityLineEnchantMethods,
+    lineEnchantLevels,
     statType,
     statInput,
     statPickerOpen,
@@ -903,9 +921,11 @@ export function useGearScoreCalculator() {
     currentRecommendations,
     currentInputEnchantLevelOptions,
     currentOddsEnchantMethodOptions,
-    platinumHammerElyValue,
+    qualityContext,
+    qualitySeries,
+    setQualitySeries,
+    setQualitySeeded,
     defaultQualityTargetPercent,
-    hasCustomQualityTarget,
     qualityTargetPercent,
     totalProgress,
     potentialProgress,
@@ -924,17 +944,16 @@ export function useGearScoreCalculator() {
     getInputMaxValue,
     getInputMaxValueText,
     getInputEnchantLevelNumber,
+    getInputEnchantLevelLabel,
     getProjectionEnchantLevel,
     setInputEnchantLevel,
     setInputValueMode,
     setResultMode,
     setQualityLineEnchantMethod,
     setAllQualityLineEnchantMethods,
-    moveQualityOddsLine,
     movePendingQualityOddsLine,
     optimizeQualityOddsOrder,
     setQualityTargetPercent,
-    resetQualityTarget,
     clearStatInputs,
     applyGearImageImport,
     getFinalUpgrade,

@@ -31,7 +31,8 @@ const {
   hasSnapshotProjection,
   hasRolledValue,
   supportsInputEnchantLevel,
-  getInputEnchantLevelNumber,
+  getInputEnchantLevelLabel,
+  lineEnchantLevels,
   refreshSnapshot,
   copySnapshot,
   downloadSnapshot,
@@ -71,7 +72,7 @@ const itemName = computed(() =>
 
 const snapshotAlt = computed(() => {
   const currentLevel = supportsInputEnchantLevel(gearType.value)
-    ? ` at Lv.${getInputEnchantLevelNumber(gearType.value)}`
+    ? ` at ${getInputEnchantLevelLabel()}`
     : ''
   const currentValue = resultMode.value === 'rating'
     ? `${results.value.DI}% rating`
@@ -199,6 +200,7 @@ async function copyInputLink() {
           <div id="snapshot-details" class="sr-only">
             <ul>
               <li v-for="index in filledLineIndexes" :key="`snapshot-summary-${index}`">
+                <template v-if="lineEnchantLevels">{{ getInputEnchantLevelLabel(index) }} </template>
                 {{ statType[index] }}: roll {{ statInput[index] }}, current {{ metricName }} {{ getLineScoreText(index) }}<template v-if="hasProjection">,
                   estimated roll after upgrade {{ getProjectedLineValue(index) }},
                   estimated {{ metricName }} {{ getPotentialLineText(index) }}</template>.

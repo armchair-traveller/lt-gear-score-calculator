@@ -5,6 +5,11 @@ import {
   XIcon,
 } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
+import {
+  formatMaxRollPercent,
+  getMaxRollPercent,
+  getMaxRollPercentClass,
+} from '@/features/gear-score/helpers.js'
 
 const props = defineProps({
   statTypes: { type: Array, required: true },
@@ -14,8 +19,6 @@ const props = defineProps({
   getStatStep: { type: Function, required: true },
   getMaxValue: { type: Function, required: true },
   getLineMaxSummaryText: { type: Function, required: true },
-  getLineMaxPercentText: { type: Function, default: null },
-  getLineMaxPercentClass: { type: Function, default: null },
   isInputOverMax: { type: Function, required: true },
   isStatSelectedOnOtherLine: { type: Function, required: true },
   disabled: { type: Boolean, default: false },
@@ -33,13 +36,9 @@ const percentInputs = ref([])
 const focusedInputIndex = ref(null)
 const isPercentMode = computed(() => props.valueMode === 'percent')
 
-function getOptionalLineMaxPercentText(index) {
-  return props.getLineMaxPercentText?.(index) ?? ''
-}
-
-function getOptionalLineMaxPercentClass(index) {
-  return props.getLineMaxPercentClass?.(index) ?? ''
-}
+const rollPercents = computed(() => props.statTypes.map((stat, index) =>
+  getMaxRollPercent(props.statInputs[index], props.getMaxValue(stat, index), stat),
+))
 
 function hasInputValue(index) {
   const value = props.statInputs[index]
@@ -73,7 +72,7 @@ function formatPercent(value) {
 
 function getPercentFromValue(index) {
   const value = Number(props.statInputs[index])
-  const maxValue = Number(props.getMaxValue(props.statTypes[index]))
+  const maxValue = Number(props.getMaxValue(props.statTypes[index], index))
   if (!Number.isFinite(value) || !Number.isFinite(maxValue) || maxValue <= 0 || !hasInputValue(index)) {
     return ''
   }
@@ -87,7 +86,7 @@ function getValueFromPercent(index, value) {
   }
 
   const percent = Number(value)
-  const maxValue = Number(props.getMaxValue(props.statTypes[index]))
+  const maxValue = Number(props.getMaxValue(props.statTypes[index], index))
   if (!Number.isFinite(percent) || !Number.isFinite(maxValue) || maxValue <= 0) {
     return ''
   }
@@ -122,7 +121,7 @@ function getInputStep(index) {
 }
 
 function getInputMax(index) {
-  return isPercentMode.value ? 100 : props.getMaxValue(props.statTypes[index]) ?? undefined
+  return isPercentMode.value ? 100 : props.getMaxValue(props.statTypes[index], index) ?? undefined
 }
 
 function updateInput(index, value) {
@@ -171,7 +170,7 @@ watch(
   () => [
     ...props.statTypes,
     ...props.statInputs,
-    ...props.statTypes.map((stat) => props.getMaxValue(stat)),
+    ...props.statTypes.map((stat, index) => props.getMaxValue(stat, index)),
   ],
   () => {
     if (isPercentMode.value) {
@@ -196,7 +195,7 @@ watch(
         <div
           role="group"
           :aria-label="`Line ${index + 1}`"
-          class="group/line grid grid-cols-[minmax(0,1fr)_minmax(110px,120px)] items-center gap-3"
+          class="group/line @container/line grid grid-cols-[minmax(0,1fr)_120px] items-center gap-2 sm:gap-3"
         >
           <Popover
             :open="pickerOpen[index] || false"
@@ -210,12 +209,12 @@ watch(
                 :disabled="disabled"
                 :aria-label="`Line ${index + 1} stat`"
                 :aria-expanded="pickerOpen[index] || false"
-                class="h-12 w-full justify-between rounded-l-3xl rounded-r-none pl-0 pr-2 focus-visible:ring-inset"
+                class="h-12 w-full justify-between gap-1 rounded-l-3xl rounded-r-none pl-0 pr-1 focus-visible:ring-inset sm:gap-2 sm:pr-2"
               >
                 <span class="flex min-w-0 items-center gap-3">
                   <span
                     aria-hidden="true"
-                    class="w-4 shrink-0 text-center text-xs text-muted-foreground"
+                    class="hidden w-4 shrink-0 text-center text-xs text-muted-foreground @min-[21rem]/line:block"
                   >
                     {{ index + 1 }}
                   </span>
@@ -223,11 +222,15 @@ watch(
                     <span class="block truncate">
                       {{ statTypes[index] || 'Select stat...' }}
                     </span>
-                    <span class="motion-tabular mt-1 block truncate text-xs font-normal text-muted-foreground">
-                      {{ getLineMaxSummaryText(index) }}
-                      <template v-if="getOptionalLineMaxPercentText(index)">
-                        · <span :class="getOptionalLineMaxPercentClass(index)">{{ getOptionalLineMaxPercentText(index) }}</span>
-                      </template>
+                    <span class="motion-tabular mt-1 flex flex-wrap items-center gap-x-1 text-xs leading-tight @max-[18rem]/line:text-[11px] font-normal text-muted-foreground">
+                      <span class="truncate">{{ getLineMaxSummaryText(index) }}</span>
+                      <span
+                        v-if="rollPercents[index] !== null"
+                        class="shrink-0 font-medium"
+                        :class="getMaxRollPercentClass(rollPercents[index])"
+                      >
+                        [{{ formatMaxRollPercent(rollPercents[index]) }}]
+                      </span>
                     </span>
                   </span>
                 </span>

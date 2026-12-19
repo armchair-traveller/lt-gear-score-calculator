@@ -15,11 +15,7 @@ import {
   isStatValueOverMax,
   getStatStep,
 } from '@/features/gear-score/score-calculation.js'
-import {
-  formatMaxRollPercent,
-  formatStatValue,
-  getMaxRollPercentClass,
-} from '@/features/gear-score/helpers.js'
+import { formatStatValue } from '@/features/gear-score/helpers.js'
 
 export function useGearPlan() {
   const route = useRoute()
@@ -209,23 +205,6 @@ export function useGearPlan() {
     const weight = selectedSlot.value?.lineWeights?.[index] ?? 1
     const maxDI = maxValue / statInfo.Value * statInfo.DI * weight
     return `Max ${formatStatValue(maxValue, stat)} / ${maxDI.toFixed(2)}%`
-  }
-
-  function getEditorLineMaxPercentText(index) {
-    const line = editorResult.value.lines[index]
-    if (!line?.filled || !Number.isFinite(line.maxPercent)) {
-      return ''
-    }
-
-    return formatMaxRollPercent(line.maxPercent)
-  }
-
-  function getEditorLineMaxPercentClass(index) {
-    const line = editorResult.value.lines[index]
-    if (!line?.filled || !Number.isFinite(line.maxPercent)) {
-      return ''
-    }
-    return getMaxRollPercentClass(line.maxPercent)
   }
 
   function isEditorInputOverMax(index) {
@@ -473,8 +452,6 @@ export function useGearPlan() {
     setEditorInput,
     getEditorMaxValue,
     getEditorLineMaxSummaryText,
-    getEditorLineMaxPercentText,
-    getEditorLineMaxPercentClass,
     isEditorInputOverMax,
     saveEditor,
     deleteSelectedSlot,

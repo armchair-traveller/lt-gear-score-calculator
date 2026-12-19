@@ -344,11 +344,8 @@ function drawItemArtwork(ctx, itemImage, x, y, size = 96) {
   strokeRoundRect(ctx, x, y, size, size, 18, colors.itemLine, 1.5)
 
   if (itemImage) {
-    ctx.save()
-    ctx.imageSmoothingEnabled = false
     const inset = Math.round(size * 0.11)
     ctx.drawImage(itemImage, x + inset, y + inset, size - inset * 2, size - inset * 2)
-    ctx.restore()
     return
   }
 

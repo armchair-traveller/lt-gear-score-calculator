@@ -1,0 +1,499 @@
+{
+  "[3500] Badge 6": {
+    "baseLevel": 1,
+    "maxLevel": 1,
+    "pieces": {
+      "Badge": {
+        "Strength/Magic": {"Value":10000,"Upgrades":[],"BaseRolls":{"154":{"added":[100,10000]}}},
+        "Static Damage": {"Value":30000,"Upgrades":[],"BaseRolls":{"154":{"added":[100,30000]}}},
+        "Attack/Intensity": {"Value":100,"Upgrades":[],"BaseRolls":{"154":{"added":[1,100]}}},
+        "Maximum Damage": {"Value":50,"Upgrades":[],"BaseRolls":{"154":{"added":[1,50]}}},
+        "Boss Amplification": {"Value":4,"Upgrades":[],"BaseRolls":{"154":{"added":[0.1,4]}}}
+      }
+    },
+    "enchantProfiles": {
+      "154": {"tradeability":"untradeable","series":"Mutant Ent","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[]}
+    }
+  },
+  "[4000] Weapon": {
+    "baseLevel": 1,
+    "maxLevel": 3,
+    "pieces": {
+      "Weapon": {
+        "Maximum Damage": {"Value":220,"Upgrades":[[1,33],[1,33]],"BaseRolls":{"158":{"added":[1,220]}}},
+        "Critical Damage": {"Value":130,"Upgrades":[[1,20],[1,20]],"BaseRolls":{"158":{"added":[1,130]}}},
+        "Defense Penetration": {"Value":35,"Upgrades":[[1,6],[1,6]],"BaseRolls":{"158":{"added":[1,35]}}},
+        "Attack/Intensity %": {"Value":13,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"158":{"added":[1,13]}}},
+        "Strength/Magic %": {"Value":13,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"158":{"added":[1,13]}}}
+      }
+    },
+    "enchantProfiles": {
+      "158": {"tradeability":"tradable","series":"[4000] Weapon","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]}
+    }
+  },
+  "[5000] Accessories": {
+    "baseLevel": 1,
+    "maxLevel": 3,
+    "pieces": {
+      "Crystal": {
+        "Basic Stats": {"Value":6000,"Upgrades":[[1,900],[1,900]],"BaseRolls":{"162":{"added":[1,6000]}}},
+        "Strength/Magic": {"Value":10000,"Upgrades":[[1,1500],[1,1500]],"BaseRolls":{"162":{"added":[1,10000]}}},
+        "Attack/Intensity": {"Value":130,"Upgrades":[[1,20],[1,20]],"BaseRolls":{"162":{"added":[1,130]}}},
+        "Critical Damage": {"Value":50,"Upgrades":[[1,8],[1,8]],"BaseRolls":{"162":{"added":[1,50]}}},
+        "Minimum Damage": {"Value":50,"Upgrades":[[1,8],[1,8]],"BaseRolls":{"162":{"added":[1,50]}}}
+      },
+      "Glasses": {
+        "Basic Stats": {"Value":6000,"Upgrades":[[1,900],[1,900]],"BaseRolls":{"163":{"added":[1,6000]}}},
+        "Strength/Magic": {"Value":10000,"Upgrades":[[1,1500],[1,1500]],"BaseRolls":{"163":{"added":[1,10000]}}},
+        "Attack/Intensity": {"Value":130,"Upgrades":[[1,20],[1,20]],"BaseRolls":{"163":{"added":[1,130]}}},
+        "Maximum HP": {"Value":25000,"Upgrades":[[1,3750],[1,3750]],"BaseRolls":{"163":{"added":[1,25000]}}},
+        "Accuracy": {"Value":75,"Upgrades":[[1,12],[1,12]],"BaseRolls":{"163":{"added":[1,75]}}}
+      },
+      "Stockings": {
+        "Basic Stats": {"Value":6000,"Upgrades":[[1,900],[1,900]],"BaseRolls":{"164":{"added":[1,6000]}}},
+        "Strength/Magic": {"Value":10000,"Upgrades":[[1,1500],[1,1500]],"BaseRolls":{"164":{"added":[1,10000]}}},
+        "Attack/Intensity": {"Value":130,"Upgrades":[[1,20],[1,20]],"BaseRolls":{"164":{"added":[1,130]}}},
+        "Static Damage": {"Value":15000,"Upgrades":[[1,2250],[1,2250]],"BaseRolls":{"164":{"added":[1,15000]}}},
+        "Movement Speed": {"Value":50,"Upgrades":[[1,8],[1,8]],"BaseRolls":{"164":{"added":[1,50]}}}
+      }
+    },
+    "enchantProfiles": {
+      "162": {"tradeability":"tradable","series":"Twilight / Holy","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]},
+      "163": {"tradeability":"tradable","series":"Twilight / Holy","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]},
+      "164": {"tradeability":"tradable","series":"Twilight / Holy","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]}
+    }
+  },
+  "[6000] Armor": {
+    "baseLevel": 2,
+    "maxLevel": 4,
+    "pieces": {
+      "Gloves": {
+        "Critical Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"170":{"seeded":[1,100],"added":[1,80]}}},
+        "Attack/Intensity %": {"Value":16,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"170":{"seeded":[1,15],"added":[1,12]}}},
+        "Boss Amplification": {"Value":4.1,"Upgrades":[[0.3,0.6],[0.3,0.6]],"BaseRolls":{"170":{"seeded":[0.1,4],"added":[0.1,3.2]}}},
+        "Static Damage %": {"Value":11,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"170":{"seeded":[1,10],"added":[1,8]}}},
+        "Only Strength/Magic": {"Value":20001,"Upgrades":[[1500,3000],[1500,3000]],"BaseRolls":{"170":{"seeded":[1,20000],"added":[1,16000]}}},
+        "Strength/Magic": {"Value":20001,"Upgrades":[[1500,3000],[1500,3000]],"BaseRolls":{"170":{"seeded":[1,20000],"added":[1,16000]}}},
+        "Minimum Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"170":{"seeded":[1,100],"added":[1,80]}}},
+        "Attack/Intensity": {"Value":171,"Upgrades":[[12,25],[12,25]],"BaseRolls":{"170":{"seeded":[1,170],"added":[1,136]}}},
+        "Basic Stats": {"Value":16001,"Upgrades":[[1200,2400],[1200,2400]],"BaseRolls":{"170":{"seeded":[1,16000],"added":[1,12800]}}},
+        "Back Attack Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"170":{"seeded":[1,100],"added":[1,80]}}}
+      },
+      "Chestplate": {
+        "Attack/Intensity %": {"Value":16,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"171":{"seeded":[1,15],"added":[1,12]}}},
+        "Maximum Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"171":{"seeded":[1,100],"added":[1,80]}}},
+        "Basic Stats %": {"Value":19,"Upgrades":[[1,3],[1,3]],"BaseRolls":{"171":{"seeded":[1,18],"added":[1,15]}}},
+        "Static Damage %": {"Value":11,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"171":{"seeded":[1,10],"added":[1,8]}}},
+        "Only Strength/Magic": {"Value":20001,"Upgrades":[[1500,3000],[1500,3000]],"BaseRolls":{"171":{"seeded":[1,20000],"added":[1,16000]}}},
+        "Strength/Magic": {"Value":20001,"Upgrades":[[1500,3000],[1500,3000]],"BaseRolls":{"171":{"seeded":[1,20000],"added":[1,16000]}}},
+        "Minimum Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"171":{"seeded":[1,100],"added":[1,80]}}},
+        "Attack/Intensity": {"Value":171,"Upgrades":[[12,25],[12,25]],"BaseRolls":{"171":{"seeded":[1,170],"added":[1,136]}}},
+        "Basic Stats": {"Value":16001,"Upgrades":[[1200,2400],[1200,2400]],"BaseRolls":{"171":{"seeded":[1,16000],"added":[1,12800]}}},
+        "Back Attack Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"171":{"seeded":[1,100],"added":[1,80]}}}
+      },
+      "Fauld": {
+        "Attack/Intensity %": {"Value":16,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"172":{"seeded":[1,15],"added":[1,12]}}},
+        "Maximum Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"172":{"seeded":[1,100],"added":[1,80]}}},
+        "Basic Stats %": {"Value":19,"Upgrades":[[1,3],[1,3]],"BaseRolls":{"172":{"seeded":[1,18],"added":[1,15]}}},
+        "Static Damage %": {"Value":11,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"172":{"seeded":[1,10],"added":[1,8]}}},
+        "Only Strength/Magic": {"Value":20001,"Upgrades":[[1500,3000],[1500,3000]],"BaseRolls":{"172":{"seeded":[1,20000],"added":[1,16000]}}},
+        "Strength/Magic": {"Value":20001,"Upgrades":[[1500,3000],[1500,3000]],"BaseRolls":{"172":{"seeded":[1,20000],"added":[1,16000]}}},
+        "Minimum Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"172":{"seeded":[1,100],"added":[1,80]}}},
+        "Attack/Intensity": {"Value":171,"Upgrades":[[12,25],[12,25]],"BaseRolls":{"172":{"seeded":[1,170],"added":[1,136]}}},
+        "Basic Stats": {"Value":16001,"Upgrades":[[1200,2400],[1200,2400]],"BaseRolls":{"172":{"seeded":[1,16000],"added":[1,12800]}}},
+        "Back Attack Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"172":{"seeded":[1,100],"added":[1,80]}}}
+      },
+      "Helmet": {
+        "Accuracy": {"Value":151,"Upgrades":[[11,23],[11,23]],"BaseRolls":{"173":{"seeded":[1,150],"added":[1,120]}}},
+        "Critical Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"173":{"seeded":[1,100],"added":[1,80]}}},
+        "Normal Amplification": {"Value":4.1,"Upgrades":[[0.3,0.6],[0.3,0.6]],"BaseRolls":{"173":{"seeded":[0.1,4],"added":[0.1,3.2]}}},
+        "Static Damage %": {"Value":11,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"173":{"seeded":[1,10],"added":[1,8]}}},
+        "Only Strength/Magic": {"Value":20001,"Upgrades":[[1500,3000],[1500,3000]],"BaseRolls":{"173":{"seeded":[1,20000],"added":[1,16000]}}},
+        "Strength/Magic": {"Value":20001,"Upgrades":[[1500,3000],[1500,3000]],"BaseRolls":{"173":{"seeded":[1,20000],"added":[1,16000]}}},
+        "Minimum Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"173":{"seeded":[1,100],"added":[1,80]}}},
+        "Attack/Intensity": {"Value":171,"Upgrades":[[12,25],[12,25]],"BaseRolls":{"173":{"seeded":[1,170],"added":[1,136]}}},
+        "Basic Stats": {"Value":16001,"Upgrades":[[1200,2400],[1200,2400]],"BaseRolls":{"173":{"seeded":[1,16000],"added":[1,12800]}}},
+        "Back Attack Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"173":{"seeded":[1,100],"added":[1,80]}}}
+      },
+      "Boots": {
+        "Movement Speed": {"Value":151,"Upgrades":[[11,23],[11,23]],"BaseRolls":{"174":{"seeded":[1,150],"added":[1,120]}}},
+        "Critical Damage": {"Value":151,"Upgrades":[[11,23],[11,23]],"BaseRolls":{"174":{"seeded":[1,150],"added":[1,120]}}},
+        "Basic Stats %": {"Value":19,"Upgrades":[[1,3],[1,3]],"BaseRolls":{"174":{"seeded":[1,18],"added":[1,15]}}},
+        "Static Damage %": {"Value":11,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"174":{"seeded":[1,10],"added":[1,8]}}},
+        "Only Strength/Magic": {"Value":20001,"Upgrades":[[1500,3000],[1500,3000]],"BaseRolls":{"174":{"seeded":[1,20000],"added":[1,16000]}}},
+        "Strength/Magic": {"Value":20001,"Upgrades":[[1500,3000],[1500,3000]],"BaseRolls":{"174":{"seeded":[1,20000],"added":[1,16000]}}},
+        "Minimum Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"174":{"seeded":[1,100],"added":[1,80]}}},
+        "Attack/Intensity": {"Value":171,"Upgrades":[[12,25],[12,25]],"BaseRolls":{"174":{"seeded":[1,170],"added":[1,136]}}},
+        "Basic Stats": {"Value":16001,"Upgrades":[[1200,2400],[1200,2400]],"BaseRolls":{"174":{"seeded":[1,16000],"added":[1,12800]}}},
+        "Back Attack Damage": {"Value":101,"Upgrades":[[7,15],[7,15]],"BaseRolls":{"174":{"seeded":[1,100],"added":[1,80]}}}
+      }
+    },
+    "enchantProfiles": {
+      "170": {"tradeability":"tradable","series":"Garden","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]},
+      "171": {"tradeability":"tradable","series":"Garden","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]},
+      "172": {"tradeability":"tradable","series":"Garden","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]},
+      "173": {"tradeability":"tradable","series":"Garden","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]},
+      "174": {"tradeability":"tradable","series":"Garden","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]}
+    }
+  },
+  "[7000] Accessories": {
+    "baseLevel": 2,
+    "maxLevel": 4,
+    "pieces": {
+      "Earrings": {
+        "Critical Damage": {"Value":71,"Upgrades":[[5,10],[5,10]],"BaseRolls":{"183":{"seeded":[1,70],"added":[1,56]}}},
+        "Maximum Damage": {"Value":71,"Upgrades":[[5,10],[5,10]],"BaseRolls":{"183":{"seeded":[1,70],"added":[1,56]}}},
+        "Defense Penetration": {"Value":41,"Upgrades":[[3,6],[3,6]],"BaseRolls":{"183":{"seeded":[1,40],"added":[1,32]}}},
+        "Static Damage %": {"Value":8,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"183":{"seeded":[1,7],"added":[1,6]}}},
+        "Static Damage": {"Value":30001,"Upgrades":[[1200,1200],[1200,1200]],"BaseRolls":{"183":{"seeded":[1,30000],"added":[1,24000]}}},
+        "Normal Added %": {"Value":8,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"183":{"seeded":[1,7],"added":[1,6]}}},
+        "Strength/Magic": {"Value":14001,"Upgrades":[[1050,2100],[1050,2100]],"BaseRolls":{"183":{"seeded":[1,14000],"added":[1,11200]}}},
+        "Minimum Damage": {"Value":71,"Upgrades":[[5,10],[5,10]],"BaseRolls":{"183":{"seeded":[1,70],"added":[1,56]}}},
+        "Attack/Intensity": {"Value":121,"Upgrades":[[9,18],[9,18]],"BaseRolls":{"183":{"seeded":[1,120],"added":[1,96]}}},
+        "Basic Stats": {"Value":11001,"Upgrades":[[825,1650],[825,1650]],"BaseRolls":{"183":{"seeded":[1,11000],"added":[1,8800]}}},
+        "Back Attack Damage": {"Value":71,"Upgrades":[[5,10],[5,10]],"BaseRolls":{"183":{"seeded":[1,70],"added":[1,56]}}}
+      },
+      "Cloak": {
+        "Critical Damage": {"Value":71,"Upgrades":[[5,10],[5,10]],"BaseRolls":{"184":{"seeded":[1,70],"added":[1,56]}}},
+        "Basic Stats %": {"Value":13,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"184":{"seeded":[1,12],"added":[1,10]}}},
+        "Attack/Intensity": {"Value":161,"Upgrades":[[12,24],[12,24]],"BaseRolls":{"184":{"seeded":[1,160],"added":[1,128]}}},
+        "Static Damage %": {"Value":8,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"184":{"seeded":[1,7],"added":[1,6]}}},
+        "Static Damage": {"Value":30001,"Upgrades":[[1200,1200],[1200,1200]],"BaseRolls":{"184":{"seeded":[1,30000],"added":[1,24000]}}},
+        "Normal Added %": {"Value":8,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"184":{"seeded":[1,7],"added":[1,6]}}},
+        "Strength/Magic": {"Value":14001,"Upgrades":[[1050,2100],[1050,2100]],"BaseRolls":{"184":{"seeded":[1,14000],"added":[1,11200]}}},
+        "Minimum Damage": {"Value":71,"Upgrades":[[5,10],[5,10]],"BaseRolls":{"184":{"seeded":[1,70],"added":[1,56]}}},
+        "Boss Added %": {"Value":8,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"184":{"seeded":[1,7],"added":[1,6]}}},
+        "Basic Stats": {"Value":11001,"Upgrades":[[825,1650],[825,1650]],"BaseRolls":{"184":{"seeded":[1,11000],"added":[1,8800]}}},
+        "Back Attack Damage": {"Value":71,"Upgrades":[[5,10],[5,10]],"BaseRolls":{"184":{"seeded":[1,70],"added":[1,56]}}}
+      },
+      "Ring": {
+        "Maximum Damage": {"Value":71,"Upgrades":[[5,10],[5,10]],"BaseRolls":{"185":{"seeded":[1,70],"added":[1,56]}}},
+        "Attack/Intensity %": {"Value":11,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"185":{"seeded":[1,10],"added":[1,8]}}},
+        "Cooldown Reduction": {"Value":5.1,"Upgrades":[[0.3,0.7],[0.3,0.7]],"BaseRolls":{"185":{"seeded":[0.1,5],"added":[0.1,4]}}},
+        "Static Damage %": {"Value":8,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"185":{"seeded":[1,7],"added":[1,6]}}},
+        "Static Damage": {"Value":30001,"Upgrades":[[1200,1200],[1200,1200]],"BaseRolls":{"185":{"seeded":[1,30000],"added":[1,24000]}}},
+        "Boss Added %": {"Value":8,"Upgrades":[[1,2],[1,2]],"BaseRolls":{"185":{"seeded":[1,7],"added":[1,6]}}},
+        "Strength/Magic": {"Value":14001,"Upgrades":[[1050,2100],[1050,2100]],"BaseRolls":{"185":{"seeded":[1,14000],"added":[1,11200]}}},
+        "Minimum Damage": {"Value":71,"Upgrades":[[5,10],[5,10]],"BaseRolls":{"185":{"seeded":[1,70],"added":[1,56]}}},
+        "Attack/Intensity": {"Value":121,"Upgrades":[[9,18],[9,18]],"BaseRolls":{"185":{"seeded":[1,120],"added":[1,96]}}},
+        "Basic Stats": {"Value":11001,"Upgrades":[[825,1650],[825,1650]],"BaseRolls":{"185":{"seeded":[1,11000],"added":[1,8800]}}},
+        "Back Attack Damage": {"Value":71,"Upgrades":[[5,10],[5,10]],"BaseRolls":{"185":{"seeded":[1,70],"added":[1,56]}}}
+      }
+    },
+    "enchantProfiles": {
+      "183": {"tradeability":"tradable","series":"Tears","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]},
+      "184": {"tradeability":"tradable","series":"Tears","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]},
+      "185": {"tradeability":"tradable","series":"Tears","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]}
+    }
+  },
+  "[8000] Weapons": {
+    "baseLevel": 2,
+    "maxLevel": 4,
+    "pieces": {
+      "Weapon": {
+        "Maximum Damage": {"Value":221,"Upgrades":[[26,26],[26,26]],"BaseRolls":{"187":{"seeded":[1,220],"added":[1,220]}}},
+        "Critical Damage": {"Value":151,"Upgrades":[[18,18],[18,18]],"BaseRolls":{"187":{"seeded":[1,150],"added":[1,150]}}},
+        "Attack/Intensity %": {"Value":15,"Upgrades":[[1,1],[2,2]],"BaseRolls":{"187":{"seeded":[1,14],"added":[1,14]}}},
+        "Basic Stats %": {"Value":15,"Upgrades":[[1,1],[2,2]],"BaseRolls":{"187":{"seeded":[1,14],"added":[1,14]}}},
+        "Minimum Damage": {"Value":251,"Upgrades":[[30,30],[30,30]],"BaseRolls":{"187":{"seeded":[1,250],"added":[1,250]}}},
+        "Defense Penetration": {"Value":51,"Upgrades":[[6,6],[6,6]],"BaseRolls":{"187":{"seeded":[1,50],"added":[1,50]}}},
+        "Attack/Intensity": {"Value":251,"Upgrades":[[30,30],[30,30]],"BaseRolls":{"187":{"seeded":[1,250],"added":[1,250]}}},
+        "Strength/Magic": {"Value":22001,"Upgrades":[[2600,2600],[2600,2600]],"BaseRolls":{"187":{"seeded":[1,22000],"added":[1,22000]}}},
+        "Basic Stats": {"Value":18001,"Upgrades":[[2200,2200],[2200,2200]],"BaseRolls":{"187":{"seeded":[1,18000],"added":[1,18000]}}},
+        "Normal Added %": {"Value":11,"Upgrades":[[1,1],[2,2]],"BaseRolls":{"187":{"seeded":[1,10],"added":[1,10]}}},
+        "Boss Added %": {"Value":11,"Upgrades":[[1,1],[2,2]],"BaseRolls":{"187":{"seeded":[1,10],"added":[1,10]}}},
+        "Static Damage %": {"Value":11,"Upgrades":[[1,1],[2,2]],"BaseRolls":{"187":{"seeded":[1,10],"added":[1,10]}}},
+        "Static Damage": {"Value":25001,"Upgrades":[[3000,3000],[3000,3000]],"BaseRolls":{"187":{"seeded":[1,25000],"added":[1,25000]}}},
+        "Back Attack Damage": {"Value":251,"Upgrades":[[30,30],[30,30]],"BaseRolls":{"187":{"seeded":[1,250],"added":[1,250]}}}
+      },
+      "Stone": {
+        "Maximum Damage": {"Value":121,"Upgrades":[[14,14],[14,14]],"BaseRolls":{"188":{"seeded":[1,120],"added":[1,120]}}},
+        "Minimum Damage": {"Value":151,"Upgrades":[[18,18],[18,18]],"BaseRolls":{"188":{"seeded":[1,150],"added":[1,150]}}},
+        "Attack/Intensity": {"Value":151,"Upgrades":[[18,18],[18,18]],"BaseRolls":{"188":{"seeded":[1,150],"added":[1,150]}}},
+        "Strength/Magic %": {"Value":10,"Upgrades":[[1,1],[1,1]],"BaseRolls":{"188":{"seeded":[1,9],"added":[1,9]}}},
+        "Accuracy": {"Value":51,"Upgrades":[[6,6],[6,6]],"BaseRolls":{"188":{"seeded":[1,50],"added":[1,50]}}},
+        "Strength/Magic": {"Value":14001,"Upgrades":[[1700,1700],[1700,1700]],"BaseRolls":{"188":{"seeded":[1,14000],"added":[1,14000]}}},
+        "Basic Stats": {"Value":11001,"Upgrades":[[1300,1300],[1300,1300]],"BaseRolls":{"188":{"seeded":[1,11000],"added":[1,11000]}}},
+        "Normal Added": {"Value":23001,"Upgrades":[[2800,2800],[2800,2800]],"BaseRolls":{"188":{"seeded":[1,23000],"added":[1,23000]}}},
+        "Boss Added": {"Value":23001,"Upgrades":[[2800,2800],[2800,2800]],"BaseRolls":{"188":{"seeded":[1,23000],"added":[1,23000]}}},
+        "Static Damage %": {"Value":10,"Upgrades":[[1,1],[1,1]],"BaseRolls":{"188":{"seeded":[1,9],"added":[1,9]}}},
+        "Static Damage": {"Value":20001,"Upgrades":[[2400,2400],[2400,2400]],"BaseRolls":{"188":{"seeded":[1,20000],"added":[1,20000]}}},
+        "Back Attack Damage": {"Value":151,"Upgrades":[[18,18],[18,18]],"BaseRolls":{"188":{"seeded":[1,150],"added":[1,150]}}}
+      }
+    },
+    "enchantProfiles": {
+      "187": {"tradeability":"tradable","series":"Pleroma","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]},
+      "188": {"tradeability":"tradable","series":"Pleroma","methods":{"normal":{"successRate":1,"hammers":1,"ely":0}},"upgrades":[{"ely":0,"hammers":1},{"ely":0,"hammers":1}]}
+    }
+  },
+  "[9000] Accessories": {
+    "baseLevel": 2,
+    "maxLevel": 4,
+    "pieces": {
+      "Glasses": {
+        "Accuracy": {"Value":86,"Upgrades":[[12,12],[12,12]],"BaseRolls":{"190":{"seeded":[1,85],"added":[1,85]}}},
+        "Maximum Damage": {"Value":81,"Upgrades":[[12,12],[12,12]],"BaseRolls":{"190":{"seeded":[1,80],"added":[1,80]}}},
+        "Attack/Intensity %": {"Value":11,"Upgrades":[[1,1],[2,2]],"BaseRolls":{"190":{"seeded":[1,10],"added":[1,10]}}},
+        "Static Damage %": {"Value":11,"Upgrades":[[1,1],[2,2]],"BaseRolls":{"190":{"seeded":[1,10],"added":[1,10]}}},
+        "Static Damage": {"Value":25001,"Upgrades":[[3750,3750],[3750,3750]],"BaseRolls":{"190":{"seeded":[1,25000],"added":[1,25000]}}},
+        "Normal Added %": {"Value":11,"Upgrades":[[1,1],[2,2]],"BaseRolls":{"190":{"seeded":[1,10],"added":[1,10]}}},
+        "Strength/Magic": {"Value":16001,"Upgrades":[[2400,2400],[2400,2400]],"BaseRolls":{"190":{"seeded":[1,16000],"added":[1,16000]}}},
+        "Minimum Damage": {"Value":101,"Upgrades":[[15,15],[15,15]],"BaseRolls":{"190":{"seeded":[1,100],"added":[1,100]}}},
+        "Attack/Intensity": {"Value":151,"Upgrades":[[22,22],[22,22]],"BaseRolls":{"190":{"seeded":[1,150],"added":[1,150]}}},
+        "Basic Stats": {"Value":12001,"Upgrades":[[1800,1800],[1800,1800]],"BaseRolls":{"190":{"seeded":[1,12000],"added":[1,12000]}}},
+        "Back Attack Damage": {"Value":81,"Upgrades":[[12,12],[12,12]],"BaseRolls":{"190":{"seeded":[1,80],"added":[1,80]}}}
+      },
+      "Crystal": {
+        "Critical Damage": {"Value":81,"Upgrades":[[12,12],[12,12]],"BaseRolls":{"189":{"seeded":[1,80],"added":[1,80]}}},
+        "Basic Stats %": {"Value":13,"Upgrades":[[1,1],[2,2]],"BaseRolls":{"189":{"seeded":[1,12],"added":[1,12]}}},
+        "Boss Amplification": {"Value":3.3,"Upgrades":[[0.4,0.4],[0.4,0.4]],"BaseRolls":{"189":{"seeded":[0.1,3.2],"added":[0.1,3.2]}}},
+        "Static Damage %": {"Value":11,"Upgrades":[[1,1],[2,2]],"BaseRolls":{"189":{"seeded":[1,10],"added":[1,10]}}},
+        "Static Damage": {"Value":25001,"Upgrades":[[3750,3750],[3750,3750]],"BaseRolls":{"189":{"seeded":[1,25000],"added":[1,25000]}}},
+        "Normal Added %": {"Value":11,"Upgrades":[[1,1],[2,2]],"BaseRolls":{"189":{"seeded":[1,10],"added":[1,10]}}},
+        "Strength/Magic": {"Value":16001,"Upgrades":[[2400,2400],[2400,2400]],"BaseRolls":{"189":{"seeded":[1,16000],"added":[1,16000]}}},
+        "Minimum Damage": {"Value":101,"Upgrades":[[15,15],[15,15]],"BaseRolls":{"189":{"seeded":[1,100],"added":[1,100]}}},
+        "Attack/Intensity": {"Value":151,"Upgrades":[[22,22],[22,22]],"BaseRolls":{"189":{"seeded":[1,150],"added":[1,150]}}},
+        "Basic Stats": {"Value":12001,"Upgrades":[[1800,1800],[1800,1800]],"BaseRolls":{"189":{"seeded":[1,12000],"added":[1,12000]}}},
+        "Back Attack Damage": {"Value":81,"Upgrades":[[12,12],[12,12]],"BaseRolls":{"189":{"seeded":[1,80],"added":[1,80]}}}
+      },
+      "Stockings": {
+        "Dual Damage": {"Value":71,"Upgrades":[[10,10],[10,10]],"BaseRolls":{"191":{"seeded":[1,70],"added":[1,70]}}},
+        "Movement Speed": {"Value":71,"Upgrades":[[10,10],[10,10]],"BaseRolls":{"191":{"seeded":[1,70],"added":[1,70]}}},
+        "Normal Amplification": {"Value":3.3,"Upgrades":[[0.4,0.4],[0.4,0.4]],"BaseRolls":{"191":{"seeded":[0.1,3.2],"added":[0.1,3.2]}}},
+        "Static Damage %": {"Value":11,"Upgrades":[[1,1],[2,2]],"BaseRolls":{"191":{"seeded":[1,10],"added":[1,10]}}},
+        "Static Damage": {"Value":25001,"Upgrades":[[3750,3750],[3750,3750]],"BaseRolls":{"191":{"seeded":[1,25000],"added":[1,25000]}}},
+        "Normal Added %": {"Value":11,"Upgrades":[[1,1],[2,2]],"BaseRolls":{"191":{"seeded":[1,10],"added":[1,10]}}},
+        "Strength/Magic": {"Value":16001,"Upgrades":[[2400,2400],[2400,2400]],"BaseRolls":{"191":{"seeded":[1,16000],"added":[1,16000]}}},
+        "Minimum Damage": {"Value":101,"Upgrades":[[15,15],[15,15]],"BaseRolls":{"191":{"seeded":[1,100],"added":[1,100]}}},
+        "Attack/Intensity": {"Value":151,"Upgrades":[[22,22],[22,22]],"BaseRolls":{"191":{"seeded":[1,150],"added":[1,150]}}},
+        "Basic Stats": {"Value":12001,"Upgrades":[[1800,1800],[1800,1800]],"BaseRolls":{"191":{"seeded":[1,12000],"added":[1,12000]}}},
+        "Back Attack Damage": {"Value":81,"Upgrades":[[12,12],[12,12]],"BaseRolls":{"191":{"seeded":[1,80],"added":[1,80]}}}
+      }
+    },
+    "enchantProfiles": {
+      "189": {"tradeability":"tradable","series":"Emeraldia","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":50000000},"standard":{"successRate":0.6,"hammers":2,"ely":100000000}},"upgrades":[{"ely":1500000000,"hammers":1,"overrides":{"Static Damage":{"ely":0,"hammers":1}}},{"ely":1500000000,"hammers":1,"overrides":{"Static Damage":{"ely":0,"hammers":1}}}]},
+      "190": {"tradeability":"tradable","series":"Emeraldia","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":50000000},"standard":{"successRate":0.6,"hammers":2,"ely":100000000}},"upgrades":[{"ely":1500000000,"hammers":1,"overrides":{"Static Damage":{"ely":0,"hammers":1}}},{"ely":1500000000,"hammers":1,"overrides":{"Static Damage":{"ely":0,"hammers":1}}}]},
+      "191": {"tradeability":"tradable","series":"Emeraldia","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":50000000},"standard":{"successRate":0.6,"hammers":2,"ely":100000000}},"upgrades":[{"ely":1500000000,"hammers":1,"overrides":{"Static Damage":{"ely":0,"hammers":1}}},{"ely":1500000000,"hammers":1,"overrides":{"Static Damage":{"ely":0,"hammers":1}}}]}
+    }
+  },
+  "[9999] Badge 6": {
+    "baseLevel": 1,
+    "maxLevel": 1,
+    "pieces": {
+      "Badge": {
+        "Strength/Magic": {"Value":25000,"Upgrades":[],"BaseRolls":{"192":{"added":[100,25000]}}},
+        "Minimum Damage": {"Value":100,"Upgrades":[],"BaseRolls":{"192":{"added":[1,100]}}},
+        "Attack/Intensity": {"Value":180,"Upgrades":[],"BaseRolls":{"192":{"added":[1,180]}}},
+        "Maximum Damage": {"Value":80,"Upgrades":[],"BaseRolls":{"192":{"added":[1,80]}}},
+        "Boss Amplification": {"Value":4,"Upgrades":[],"BaseRolls":{"192":{"added":[0.1,4]}}}
+      }
+    },
+    "enchantProfiles": {
+      "192": {"tradeability":"untradeable","series":"Mutant Clawrence","methods":{"normal":{"successRate":0.4,"hammers":1,"ely":50000000},"standard":{"successRate":0.5,"hammers":2,"ely":100000000}},"upgrades":[]}
+    }
+  },
+  "[9999] Armor": {
+    "baseLevel": 2,
+    "maxLevel": 5,
+    "pieces": {
+      "Gloves": {
+        "Critical Damage": {"Value":121,"Upgrades":[[15,15],[15,15],[15,15]],"BaseRolls":{"193":{"seeded":[1,120],"added":[1,120]},"198":{"seeded":[1,120],"added":[1,120]},"217":{"added":[97,121]}}},
+        "Attack/Intensity %": {"Value":20,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"193":{"seeded":[1,19],"added":[1,19]},"198":{"seeded":[1,19],"added":[1,19]},"217":{"added":[16,20]}}},
+        "Boss Amplification": {"Value":5.1,"Upgrades":[[0.3,0.3],[0.3,0.3],[0.3,0.3]],"BaseRolls":{"193":{"seeded":[0.1,5],"added":[0.1,5]},"198":{"seeded":[0.1,5],"added":[0.1,5]},"217":{"added":[4.1,5.1]}}},
+        "Static Damage %": {"Value":20,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"193":{"seeded":[1,19],"added":[1,19]},"198":{"seeded":[1,19],"added":[1,19]},"217":{"added":[16,20]}}},
+        "Maximum HP %": {"Value":13,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"193":{"seeded":[1,12],"added":[1,12]},"198":{"seeded":[1,12],"added":[1,12]},"217":{"added":[11,13]}}},
+        "Normal Added Damage": {"Value":48001,"Upgrades":[[6000,6000],[6000,6000],[6000,6000]],"BaseRolls":{"193":{"seeded":[1,48000],"added":[1,48000]}}},
+        "Boss Added Damage": {"Value":48001,"Upgrades":[[6000,6000],[6000,6000],[6000,6000]],"BaseRolls":{"193":{"seeded":[1,48000],"added":[1,48000]}}},
+        "Stamina": {"Value":24001,"Upgrades":[[3000,3000],[3000,3000],[3000,3000]],"BaseRolls":{"193":{"seeded":[1,24000],"added":[1,24000]},"198":{"seeded":[1,24000],"added":[1,24000]},"217":{"added":[19201,24001]}}},
+        "Strength/Magic": {"Value":24001,"Upgrades":[[3000,3000],[3000,3000],[3000,3000]],"BaseRolls":{"193":{"seeded":[1,24000],"added":[1,24000]},"198":{"seeded":[1,24000],"added":[1,24000]},"217":{"added":[19201,24001]}}},
+        "Minimum Damage": {"Value":151,"Upgrades":[[18,18],[18,18],[18,18]],"BaseRolls":{"193":{"seeded":[1,150],"added":[1,150]},"198":{"seeded":[1,150],"added":[1,150]},"217":{"added":[121,151]}}},
+        "Attack/Intensity": {"Value":241,"Upgrades":[[30,30],[30,30],[30,30]],"BaseRolls":{"193":{"seeded":[1,240],"added":[1,240]},"198":{"seeded":[1,240],"added":[1,240]},"217":{"added":[193,241]}}},
+        "Basic Stats": {"Value":19001,"Upgrades":[[2300,2300],[2300,2300],[2300,2300]],"BaseRolls":{"193":{"seeded":[1,19000],"added":[1,19000]},"198":{"seeded":[1,19000],"added":[1,19000]},"217":{"added":[15201,19001]}}},
+        "Back Attack Damage": {"Value":121,"Upgrades":[[15,15],[15,15],[15,15]],"BaseRolls":{"193":{"seeded":[1,120],"added":[1,120]},"198":{"seeded":[1,120],"added":[1,120]},"217":{"added":[97,121]}}}
+      },
+      "Chestplate": {
+        "Attack/Intensity %": {"Value":20,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"194":{"seeded":[1,19],"added":[1,19]},"199":{"seeded":[1,19],"added":[1,19]},"218":{"added":[16,20]}}},
+        "Maximum Damage": {"Value":121,"Upgrades":[[15,15],[15,15],[15,15]],"BaseRolls":{"194":{"seeded":[1,120],"added":[1,120]},"199":{"seeded":[1,120],"added":[1,120]},"218":{"added":[97,121]}}},
+        "Basic Stats %": {"Value":25,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"194":{"seeded":[1,24],"added":[1,24]},"199":{"seeded":[1,24],"added":[1,24]},"218":{"added":[20,25]}}},
+        "Static Damage %": {"Value":20,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"194":{"seeded":[1,19],"added":[1,19]},"199":{"seeded":[1,19],"added":[1,19]},"218":{"added":[16,20]}}},
+        "Maximum HP %": {"Value":13,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"194":{"seeded":[1,12],"added":[1,12]},"199":{"seeded":[1,12],"added":[1,12]},"218":{"added":[11,13]}}},
+        "Normal Added Damage": {"Value":48001,"Upgrades":[[6000,6000],[6000,6000],[6000,6000]],"BaseRolls":{"194":{"seeded":[1,48000],"added":[1,48000]}}},
+        "Boss Added Damage": {"Value":48001,"Upgrades":[[6000,6000],[6000,6000],[6000,6000]],"BaseRolls":{"194":{"seeded":[1,48000],"added":[1,48000]}}},
+        "Stamina": {"Value":24001,"Upgrades":[[3000,3000],[3000,3000],[3000,3000]],"BaseRolls":{"194":{"seeded":[1,24000],"added":[1,24000]},"199":{"seeded":[1,24000],"added":[1,24000]},"218":{"added":[19201,24001]}}},
+        "Strength/Magic": {"Value":24001,"Upgrades":[[3000,3000],[3000,3000],[3000,3000]],"BaseRolls":{"194":{"seeded":[1,24000],"added":[1,24000]},"199":{"seeded":[1,24000],"added":[1,24000]},"218":{"added":[19201,24001]}}},
+        "Minimum Damage": {"Value":151,"Upgrades":[[18,18],[18,18],[18,18]],"BaseRolls":{"194":{"seeded":[1,150],"added":[1,150]},"199":{"seeded":[1,150],"added":[1,150]},"218":{"added":[121,151]}}},
+        "Attack/Intensity": {"Value":241,"Upgrades":[[30,30],[30,30],[30,30]],"BaseRolls":{"194":{"seeded":[1,240],"added":[1,240]},"199":{"seeded":[1,240],"added":[1,240]},"218":{"added":[193,241]}}},
+        "Basic Stats": {"Value":19001,"Upgrades":[[2300,2300],[2300,2300],[2300,2300]],"BaseRolls":{"194":{"seeded":[1,19000],"added":[1,19000]},"199":{"seeded":[1,19000],"added":[1,19000]},"218":{"added":[15201,19001]}}},
+        "Back Attack Damage": {"Value":121,"Upgrades":[[15,15],[15,15],[15,15]],"BaseRolls":{"194":{"seeded":[1,120],"added":[1,120]},"199":{"seeded":[1,120],"added":[1,120]},"218":{"added":[97,121]}}}
+      },
+      "Fauld": {
+        "Attack/Intensity %": {"Value":20,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"195":{"seeded":[1,19],"added":[1,19]},"200":{"seeded":[1,19],"added":[1,19]},"219":{"added":[16,20]}}},
+        "Maximum Damage": {"Value":121,"Upgrades":[[15,15],[15,15],[15,15]],"BaseRolls":{"195":{"seeded":[1,120],"added":[1,120]},"200":{"seeded":[1,120],"added":[1,120]},"219":{"added":[97,121]}}},
+        "Basic Stats %": {"Value":25,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"195":{"seeded":[1,24],"added":[1,24]},"200":{"seeded":[1,24],"added":[1,24]},"219":{"added":[20,25]}}},
+        "Static Damage %": {"Value":20,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"195":{"seeded":[1,19],"added":[1,19]},"200":{"seeded":[1,19],"added":[1,19]},"219":{"added":[16,20]}}},
+        "Maximum HP %": {"Value":13,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"195":{"seeded":[1,12],"added":[1,12]},"200":{"seeded":[1,12],"added":[1,12]},"219":{"added":[11,13]}}},
+        "Normal Added Damage": {"Value":48001,"Upgrades":[[6000,6000],[6000,6000],[6000,6000]],"BaseRolls":{"195":{"seeded":[1,48000],"added":[1,48000]}}},
+        "Boss Added Damage": {"Value":48001,"Upgrades":[[6000,6000],[6000,6000],[6000,6000]],"BaseRolls":{"195":{"seeded":[1,48000],"added":[1,48000]}}},
+        "Stamina": {"Value":24001,"Upgrades":[[3000,3000],[3000,3000],[3000,3000]],"BaseRolls":{"195":{"seeded":[1,24000],"added":[1,24000]},"200":{"seeded":[1,24000],"added":[1,24000]},"219":{"added":[19201,24001]}}},
+        "Strength/Magic": {"Value":24001,"Upgrades":[[3000,3000],[3000,3000],[3000,3000]],"BaseRolls":{"195":{"seeded":[1,24000],"added":[1,24000]},"200":{"seeded":[1,24000],"added":[1,24000]},"219":{"added":[19201,24001]}}},
+        "Minimum Damage": {"Value":151,"Upgrades":[[18,18],[18,18],[18,18]],"BaseRolls":{"195":{"seeded":[1,150],"added":[1,150]},"200":{"seeded":[1,150],"added":[1,150]},"219":{"added":[121,151]}}},
+        "Attack/Intensity": {"Value":241,"Upgrades":[[30,30],[30,30],[30,30]],"BaseRolls":{"195":{"seeded":[1,240],"added":[1,240]},"200":{"seeded":[1,240],"added":[1,240]},"219":{"added":[193,241]}}},
+        "Basic Stats": {"Value":19001,"Upgrades":[[2300,2300],[2300,2300],[2300,2300]],"BaseRolls":{"195":{"seeded":[1,19000],"added":[1,19000]},"200":{"seeded":[1,19000],"added":[1,19000]},"219":{"added":[15201,19001]}}},
+        "Back Attack Damage": {"Value":121,"Upgrades":[[15,15],[15,15],[15,15]],"BaseRolls":{"195":{"seeded":[1,120],"added":[1,120]},"200":{"seeded":[1,120],"added":[1,120]},"219":{"added":[97,121]}}}
+      },
+      "Helmet": {
+        "Accuracy": {"Value":171,"Upgrades":[[20,20],[20,20],[20,20]],"BaseRolls":{"196":{"seeded":[1,170],"added":[1,170]},"201":{"seeded":[1,170],"added":[1,170]},"220":{"added":[137,171]}}},
+        "Critical Damage": {"Value":121,"Upgrades":[[15,15],[15,15],[15,15]],"BaseRolls":{"196":{"seeded":[1,120],"added":[1,120]},"201":{"seeded":[1,120],"added":[1,120]},"220":{"added":[97,121]}}},
+        "Normal Amplification": {"Value":5.1,"Upgrades":[[0.3,0.3],[0.3,0.3],[0.3,0.3]],"BaseRolls":{"196":{"seeded":[0.1,5],"added":[0.1,5]},"201":{"seeded":[0.1,5],"added":[0.1,5]},"220":{"added":[4.1,5.1]}}},
+        "Static Damage %": {"Value":20,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"196":{"seeded":[1,19],"added":[1,19]},"201":{"seeded":[1,19],"added":[1,19]},"220":{"added":[16,20]}}},
+        "Maximum HP %": {"Value":13,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"196":{"seeded":[1,12],"added":[1,12]},"201":{"seeded":[1,12],"added":[1,12]},"220":{"added":[11,13]}}},
+        "Normal Added Damage": {"Value":48001,"Upgrades":[[6000,6000],[6000,6000],[6000,6000]],"BaseRolls":{"196":{"seeded":[1,48000],"added":[1,48000]}}},
+        "Boss Added Damage": {"Value":48001,"Upgrades":[[6000,6000],[6000,6000],[6000,6000]],"BaseRolls":{"196":{"seeded":[1,48000],"added":[1,48000]}}},
+        "Stamina": {"Value":24001,"Upgrades":[[3000,3000],[3000,3000],[3000,3000]],"BaseRolls":{"196":{"seeded":[1,24000],"added":[1,24000]},"201":{"seeded":[1,24000],"added":[1,24000]},"220":{"added":[19201,24001]}}},
+        "Strength/Magic": {"Value":24001,"Upgrades":[[3000,3000],[3000,3000],[3000,3000]],"BaseRolls":{"196":{"seeded":[1,24000],"added":[1,24000]},"201":{"seeded":[1,24000],"added":[1,24000]},"220":{"added":[19201,24001]}}},
+        "Minimum Damage": {"Value":151,"Upgrades":[[18,18],[18,18],[18,18]],"BaseRolls":{"196":{"seeded":[1,150],"added":[1,150]},"201":{"seeded":[1,150],"added":[1,150]},"220":{"added":[121,151]}}},
+        "Attack/Intensity": {"Value":241,"Upgrades":[[30,30],[30,30],[30,30]],"BaseRolls":{"196":{"seeded":[1,240],"added":[1,240]},"201":{"seeded":[1,240],"added":[1,240]},"220":{"added":[193,241]}}},
+        "Basic Stats": {"Value":19001,"Upgrades":[[2300,2300],[2300,2300],[2300,2300]],"BaseRolls":{"196":{"seeded":[1,19000],"added":[1,19000]},"201":{"seeded":[1,19000],"added":[1,19000]},"220":{"added":[15201,19001]}}},
+        "Back Attack Damage": {"Value":121,"Upgrades":[[15,15],[15,15],[15,15]],"BaseRolls":{"196":{"seeded":[1,120],"added":[1,120]},"201":{"seeded":[1,120],"added":[1,120]},"220":{"added":[97,121]}}}
+      },
+      "Boots": {
+        "Movement Speed": {"Value":171,"Upgrades":[[20,20],[20,20],[20,20]],"BaseRolls":{"197":{"seeded":[1,170],"added":[1,170]},"202":{"seeded":[1,170],"added":[1,170]},"221":{"added":[137,171]}}},
+        "Critical Damage": {"Value":151,"Upgrades":[[18,18],[18,18],[18,18]],"BaseRolls":{"197":{"seeded":[1,150],"added":[1,150]},"202":{"seeded":[1,150],"added":[1,150]},"221":{"added":[121,151]}}},
+        "Basic Stats %": {"Value":25,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"197":{"seeded":[1,24],"added":[1,24]},"202":{"seeded":[1,24],"added":[1,24]},"221":{"added":[20,25]}}},
+        "Static Damage %": {"Value":20,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"197":{"seeded":[1,19],"added":[1,19]},"202":{"seeded":[1,19],"added":[1,19]},"221":{"added":[16,20]}}},
+        "Maximum HP %": {"Value":13,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"197":{"seeded":[1,12],"added":[1,12]},"202":{"seeded":[1,12],"added":[1,12]},"221":{"added":[11,13]}}},
+        "Normal Added Damage": {"Value":48001,"Upgrades":[[6000,6000],[6000,6000],[6000,6000]],"BaseRolls":{"197":{"seeded":[1,48000],"added":[1,48000]}}},
+        "Boss Added Damage": {"Value":48001,"Upgrades":[[6000,6000],[6000,6000],[6000,6000]],"BaseRolls":{"197":{"seeded":[1,48000],"added":[1,48000]}}},
+        "Stamina": {"Value":24001,"Upgrades":[[3000,3000],[3000,3000],[3000,3000]],"BaseRolls":{"197":{"seeded":[1,24000],"added":[1,24000]},"202":{"seeded":[1,24000],"added":[1,24000]},"221":{"added":[19201,24001]}}},
+        "Strength/Magic": {"Value":24001,"Upgrades":[[3000,3000],[3000,3000],[3000,3000]],"BaseRolls":{"197":{"seeded":[1,24000],"added":[1,24000]},"202":{"seeded":[1,24000],"added":[1,24000]},"221":{"added":[19201,24001]}}},
+        "Minimum Damage": {"Value":151,"Upgrades":[[18,18],[18,18],[18,18]],"BaseRolls":{"197":{"seeded":[1,150],"added":[1,150]},"202":{"seeded":[1,150],"added":[1,150]},"221":{"added":[121,151]}}},
+        "Attack/Intensity": {"Value":241,"Upgrades":[[30,30],[30,30],[30,30]],"BaseRolls":{"197":{"seeded":[1,240],"added":[1,240]},"202":{"seeded":[1,240],"added":[1,240]},"221":{"added":[193,241]}}},
+        "Basic Stats": {"Value":19001,"Upgrades":[[2300,2300],[2300,2300],[2300,2300]],"BaseRolls":{"197":{"seeded":[1,19000],"added":[1,19000]},"202":{"seeded":[1,19000],"added":[1,19000]},"221":{"added":[15201,19001]}}},
+        "Back Attack Damage": {"Value":121,"Upgrades":[[15,15],[15,15],[15,15]],"BaseRolls":{"197":{"seeded":[1,120],"added":[1,120]},"202":{"seeded":[1,120],"added":[1,120]},"221":{"added":[97,121]}}}
+      }
+    },
+    "enchantProfiles": {
+      "193": {"tradeability":"untradeable","series":"Icarus","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":0},"standard":{"successRate":0.6,"hammers":2,"ely":0}},"upgrades":[{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1}]},
+      "194": {"tradeability":"untradeable","series":"Icarus","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":0},"standard":{"successRate":0.6,"hammers":2,"ely":0}},"upgrades":[{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1}]},
+      "195": {"tradeability":"untradeable","series":"Icarus","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":0},"standard":{"successRate":0.6,"hammers":2,"ely":0}},"upgrades":[{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1}]},
+      "196": {"tradeability":"untradeable","series":"Icarus","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":0},"standard":{"successRate":0.6,"hammers":2,"ely":0}},"upgrades":[{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1}]},
+      "197": {"tradeability":"untradeable","series":"Icarus","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":0},"standard":{"successRate":0.6,"hammers":2,"ely":0}},"upgrades":[{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1}]},
+      "198": {"tradeability":"tradable","series":"Grendel","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":50000000},"standard":{"successRate":0.6,"hammers":2,"ely":100000000}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "199": {"tradeability":"tradable","series":"Grendel","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":50000000},"standard":{"successRate":0.6,"hammers":2,"ely":100000000}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "200": {"tradeability":"tradable","series":"Grendel","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":50000000},"standard":{"successRate":0.6,"hammers":2,"ely":100000000}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "201": {"tradeability":"tradable","series":"Grendel","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":50000000},"standard":{"successRate":0.6,"hammers":2,"ely":100000000}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "202": {"tradeability":"tradable","series":"Grendel","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":50000000},"standard":{"successRate":0.6,"hammers":2,"ely":100000000}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "217": {"tradeability":"tradable","series":"Legendary Grendel","methods":{"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "218": {"tradeability":"tradable","series":"Legendary Grendel","methods":{"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "219": {"tradeability":"tradable","series":"Legendary Grendel","methods":{"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "220": {"tradeability":"tradable","series":"Legendary Grendel","methods":{"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "221": {"tradeability":"tradable","series":"Legendary Grendel","methods":{"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]}
+    }
+  },
+  "[sLv5] Accessories": {
+    "baseLevel": 2,
+    "maxLevel": 5,
+    "pieces": {
+      "Earrings": {
+        "Critical Damage": {"Value":101,"Upgrades":[[12,12],[12,12],[12,12]],"BaseRolls":{"205":{"seeded":[1,100],"added":[1,100]},"208":{"seeded":[20,100],"added":[20,100]},"214":{"added":[81,101],"seeded":[81,101]}}},
+        "Maximum Damage": {"Value":101,"Upgrades":[[12,12],[12,12],[12,12]],"BaseRolls":{"205":{"seeded":[1,100],"added":[1,100]},"208":{"seeded":[20,100],"added":[20,100]},"214":{"added":[81,101],"seeded":[81,101]}}},
+        "Defense Penetration": {"Value":51,"Upgrades":[[6,6],[6,6],[6,6]],"BaseRolls":{"205":{"seeded":[1,50],"added":[1,50]},"208":{"seeded":[10,50],"added":[10,50]},"214":{"added":[41,51],"seeded":[41,51]}}},
+        "Static Damage %": {"Value":16,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"205":{"seeded":[1,15],"added":[1,15]},"208":{"seeded":[3,15],"added":[3,15]},"214":{"added":[13,16],"seeded":[13,16]}}},
+        "Maximum HP %": {"Value":11,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"205":{"seeded":[1,10],"added":[1,10]},"208":{"seeded":[2,10],"added":[2,10]},"214":{"added":[9,11],"seeded":[9,11]}}},
+        "Static Damage": {"Value":40001,"Upgrades":[[4500,4500],[4500,4500],[4500,4500]],"BaseRolls":{"205":{"seeded":[1,40000],"added":[1,40000]}}},
+        "Normal Added %": {"Value":16,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"205":{"seeded":[1,15],"added":[1,15]}}},
+        "Stamina": {"Value":20001,"Upgrades":[[2500,2500],[2500,2500],[2500,2500]],"BaseRolls":{"205":{"seeded":[1,20000],"added":[1,20000]},"208":{"seeded":[4000,20000],"added":[4000,20000]},"214":{"added":[16001,20001],"seeded":[16001,20001]}}},
+        "Strength/Magic": {"Value":20001,"Upgrades":[[2500,2500],[2500,2500],[2500,2500]],"BaseRolls":{"205":{"seeded":[1,20000],"added":[1,20000]},"208":{"seeded":[4000,20000],"added":[4000,20000]},"214":{"added":[16001,20001],"seeded":[16001,20001]}}},
+        "Minimum Damage": {"Value":101,"Upgrades":[[8,8],[8,8],[8,8]],"BaseRolls":{"205":{"seeded":[1,100],"added":[1,100]},"208":{"seeded":[20,100],"added":[20,100]},"214":{"added":[81,101],"seeded":[81,101]}}},
+        "Attack/Intensity": {"Value":161,"Upgrades":[[20,20],[20,20],[20,20]],"BaseRolls":{"205":{"seeded":[1,160],"added":[1,160]},"208":{"seeded":[32,160],"added":[32,160]},"214":{"added":[129,161],"seeded":[129,161]}}},
+        "Basic Stats": {"Value":15001,"Upgrades":[[1800,1800],[1800,1800],[1800,1800]],"BaseRolls":{"205":{"seeded":[1,15000],"added":[1,15000]},"208":{"seeded":[3000,15000],"added":[3000,15000]},"214":{"added":[12001,15001],"seeded":[12001,15001]}}},
+        "Back Attack Damage": {"Value":101,"Upgrades":[[8,8],[8,8],[8,8]],"BaseRolls":{"205":{"seeded":[1,100],"added":[1,100]},"208":{"seeded":[20,100],"added":[20,100]},"214":{"added":[81,101],"seeded":[81,101]}}}
+      },
+      "Cloak": {
+        "Critical Damage": {"Value":101,"Upgrades":[[12,12],[12,12],[12,12]],"BaseRolls":{"206":{"seeded":[1,100],"added":[1,100]},"209":{"seeded":[20,100],"added":[20,100]},"215":{"added":[81,101],"seeded":[81,101]}}},
+        "Basic Stats %": {"Value":16,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"206":{"seeded":[1,15],"added":[1,15]},"209":{"seeded":[3,15],"added":[3,15]},"215":{"added":[13,16],"seeded":[13,16]}}},
+        "Attack/Intensity": {"Value":241,"Upgrades":[[30,30],[30,30],[30,30]],"BaseRolls":{"206":{"seeded":[1,240],"added":[1,240]},"209":{"seeded":[48,240],"added":[48,240]},"215":{"added":[193,241],"seeded":[193,241]}}},
+        "Static Damage %": {"Value":16,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"206":{"seeded":[1,15],"added":[1,15]},"209":{"seeded":[3,15],"added":[3,15]},"215":{"added":[13,16],"seeded":[13,16]}}},
+        "Maximum HP %": {"Value":11,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"206":{"seeded":[1,10],"added":[1,10]},"209":{"seeded":[2,10],"added":[2,10]},"215":{"added":[9,11],"seeded":[9,11]}}},
+        "Static Damage": {"Value":40001,"Upgrades":[[4500,4500],[4500,4500],[4500,4500]],"BaseRolls":{"206":{"seeded":[1,40000],"added":[1,40000]},"209":{"seeded":[8000,40000],"added":[8000,40000]},"215":{"added":[32001,40001],"seeded":[32001,40001]}}},
+        "Normal Added %": {"Value":16,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"206":{"seeded":[1,15],"added":[1,15]}}},
+        "Stamina": {"Value":20001,"Upgrades":[[2500,2500],[2500,2500],[2500,2500]],"BaseRolls":{"206":{"seeded":[1,20000],"added":[1,20000]},"209":{"seeded":[4000,20000],"added":[4000,20000]},"215":{"added":[16001,20001],"seeded":[16001,20001]}}},
+        "Strength/Magic": {"Value":20001,"Upgrades":[[2500,2500],[2500,2500],[2500,2500]],"BaseRolls":{"206":{"seeded":[1,20000],"added":[1,20000]},"209":{"seeded":[4000,20000],"added":[4000,20000]},"215":{"added":[16001,20001],"seeded":[16001,20001]}}},
+        "Minimum Damage": {"Value":101,"Upgrades":[[8,8],[8,8],[8,8]],"BaseRolls":{"206":{"seeded":[1,100],"added":[1,100]},"209":{"seeded":[20,100],"added":[20,100]},"215":{"added":[81,101],"seeded":[81,101]}}},
+        "Boss Added %": {"Value":16,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"206":{"seeded":[1,15],"added":[1,15]}}},
+        "Basic Stats": {"Value":15001,"Upgrades":[[1800,1800],[1800,1800],[1800,1800]],"BaseRolls":{"206":{"seeded":[1,15000],"added":[1,15000]},"209":{"seeded":[3000,15000],"added":[3000,15000]},"215":{"added":[12001,15001],"seeded":[12001,15001]}}},
+        "Back Attack Damage": {"Value":101,"Upgrades":[[8,8],[8,8],[8,8]],"BaseRolls":{"206":{"seeded":[1,100],"added":[1,100]},"209":{"seeded":[20,100],"added":[20,100]},"215":{"added":[81,101],"seeded":[81,101]}}}
+      },
+      "Ring": {
+        "Maximum Damage": {"Value":101,"Upgrades":[[12,12],[12,12],[12,12]],"BaseRolls":{"207":{"seeded":[1,100],"added":[1,100]},"210":{"seeded":[20,100],"added":[20,100]},"216":{"added":[81,101],"seeded":[81,101]}}},
+        "Attack/Intensity %": {"Value":14,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"207":{"seeded":[1,13],"added":[1,13]},"210":{"seeded":[2,13],"added":[2,13]},"216":{"added":[12,14],"seeded":[12,14]}}},
+        "Cooldown Reduction": {"Value":5.6,"Upgrades":[[0.6,0.6],[0.6,0.6],[0.6,0.6]],"BaseRolls":{"207":{"seeded":[0.1,5.5],"added":[0.1,5.5]},"210":{"seeded":[1.1,5.5],"added":[1.1,5.5]},"216":{"added":[4.5,5.6],"seeded":[4.5,5.6]}}},
+        "Static Damage %": {"Value":16,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"207":{"seeded":[1,15],"added":[1,15]},"210":{"seeded":[3,15],"added":[3,15]},"216":{"added":[13,16],"seeded":[13,16]}}},
+        "Maximum HP %": {"Value":11,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"207":{"seeded":[1,10],"added":[1,10]},"210":{"seeded":[2,10],"added":[2,10]},"216":{"added":[9,11],"seeded":[9,11]}}},
+        "Static Damage": {"Value":40001,"Upgrades":[[4500,4500],[4500,4500],[4500,4500]],"BaseRolls":{"207":{"seeded":[1,40000],"added":[1,40000]}}},
+        "Boss Added %": {"Value":16,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"207":{"seeded":[1,15],"added":[1,15]}}},
+        "Stamina": {"Value":20001,"Upgrades":[[2500,2500],[2500,2500],[2500,2500]],"BaseRolls":{"207":{"seeded":[1,20000],"added":[1,20000]},"210":{"seeded":[4000,20000],"added":[4000,20000]},"216":{"added":[16001,20001],"seeded":[16001,20001]}}},
+        "Strength/Magic": {"Value":20001,"Upgrades":[[2500,2500],[2500,2500],[2500,2500]],"BaseRolls":{"207":{"seeded":[1,20000],"added":[1,20000]},"210":{"seeded":[4000,20000],"added":[4000,20000]},"216":{"added":[16001,20001],"seeded":[16001,20001]}}},
+        "Minimum Damage": {"Value":101,"Upgrades":[[8,8],[8,8],[8,8]],"BaseRolls":{"207":{"seeded":[1,100],"added":[1,100]},"210":{"seeded":[20,100],"added":[20,100]},"216":{"added":[81,101],"seeded":[81,101]}}},
+        "Attack/Intensity": {"Value":161,"Upgrades":[[20,20],[20,20],[20,20]],"BaseRolls":{"207":{"seeded":[1,160],"added":[1,160]},"210":{"seeded":[32,160],"added":[32,160]},"216":{"added":[129,161],"seeded":[129,161]}}},
+        "Basic Stats": {"Value":15001,"Upgrades":[[1800,1800],[1800,1800],[1800,1800]],"BaseRolls":{"207":{"seeded":[1,15000],"added":[1,15000]},"210":{"seeded":[3000,15000],"added":[3000,15000]},"216":{"added":[12001,15001],"seeded":[12001,15001]}}},
+        "Back Attack Damage": {"Value":101,"Upgrades":[[8,8],[8,8],[8,8]],"BaseRolls":{"207":{"seeded":[1,100],"added":[1,100]},"210":{"seeded":[20,100],"added":[20,100]},"216":{"added":[81,101],"seeded":[81,101]}}}
+      }
+    },
+    "enchantProfiles": {
+      "205": {"tradeability":"untradeable","series":"Mirror","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":0},"standard":{"successRate":0.6,"hammers":2,"ely":0},"special":{"successRate":1,"hammers":10,"ely":0}},"upgrades":[{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1}]},
+      "206": {"tradeability":"untradeable","series":"Mirror","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":0},"standard":{"successRate":0.6,"hammers":2,"ely":0},"special":{"successRate":1,"hammers":10,"ely":0}},"upgrades":[{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1}]},
+      "207": {"tradeability":"untradeable","series":"Mirror","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":0},"standard":{"successRate":0.6,"hammers":2,"ely":0},"special":{"successRate":1,"hammers":10,"ely":0}},"upgrades":[{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1}]},
+      "208": {"tradeability":"tradable","series":"Belial","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":50000000},"standard":{"successRate":0.6,"hammers":2,"ely":100000000},"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "209": {"tradeability":"tradable","series":"Belial","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":50000000},"standard":{"successRate":0.6,"hammers":2,"ely":100000000},"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "210": {"tradeability":"tradable","series":"Belial","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":50000000},"standard":{"successRate":0.6,"hammers":2,"ely":100000000},"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "214": {"tradeability":"tradable","series":"Legendary Belial","methods":{"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "215": {"tradeability":"tradable","series":"Legendary Belial","methods":{"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "216": {"tradeability":"tradable","series":"Legendary Belial","methods":{"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]}
+    }
+  },
+  "[sLv10] Weapons": {
+    "baseLevel": 2,
+    "maxLevel": 5,
+    "pieces": {
+      "Hybrid": {
+        "Maximum Damage": {"Value":261,"Upgrades":[[26,26],[26,26],[26,26]],"BaseRolls":{"225":{"seeded":[1,260],"added":[1,260]},"226":{"seeded":[52,260],"added":[52,260]},"227":{"added":[209,261],"seeded":[209,261]}}},
+        "Critical Damage": {"Value":201,"Upgrades":[[20,20],[20,20],[20,20]],"BaseRolls":{"225":{"seeded":[1,200],"added":[1,200]},"226":{"seeded":[40,200],"added":[40,200]},"227":{"added":[161,201],"seeded":[161,201]}}},
+        "Attack/Intensity %": {"Value":21,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"225":{"seeded":[1,20],"added":[1,20]},"226":{"seeded":[4,20],"added":[4,20]},"227":{"added":[17,21],"seeded":[17,21]}}},
+        "Basic Stats %": {"Value":21,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"225":{"seeded":[1,20],"added":[1,20]},"226":{"seeded":[4,20],"added":[4,20]},"227":{"added":[17,21],"seeded":[17,21]}}},
+        "Minimum Damage": {"Value":261,"Upgrades":[[26,26],[26,26],[26,26]],"BaseRolls":{"225":{"seeded":[1,260],"added":[1,260]},"226":{"seeded":[52,260],"added":[52,260]},"227":{"added":[209,261],"seeded":[209,261]}}},
+        "Defense Penetration": {"Value":51,"Upgrades":[[6,6],[6,6],[6,6]],"BaseRolls":{"225":{"seeded":[1,50],"added":[1,50]},"226":{"seeded":[10,50],"added":[10,50]},"227":{"added":[41,51],"seeded":[41,51]}}},
+        "Attack/Intensity": {"Value":351,"Upgrades":[[35,35],[35,35],[35,35]],"BaseRolls":{"225":{"seeded":[1,350],"added":[1,350]},"226":{"seeded":[70,350],"added":[70,350]},"227":{"added":[281,351],"seeded":[281,351]}}},
+        "Strength/Magic": {"Value":30001,"Upgrades":[[3000,3000],[3000,3000],[3000,3000]],"BaseRolls":{"225":{"seeded":[1,30000],"added":[1,30000]},"226":{"seeded":[6000,30000],"added":[6000,30000]},"227":{"added":[24001,30001],"seeded":[24001,30001]}}},
+        "Basic Stats": {"Value":24001,"Upgrades":[[2400,2400],[2400,2400],[2400,2400]],"BaseRolls":{"225":{"seeded":[1,24000],"added":[1,24000]},"226":{"seeded":[4800,24000],"added":[4800,24000]},"227":{"added":[19201,24001],"seeded":[19201,24001]}}},
+        "Normal Added %": {"Value":21,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"225":{"seeded":[1,20],"added":[1,20]}}},
+        "Boss Added %": {"Value":21,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"225":{"seeded":[1,20],"added":[1,20]}}},
+        "Static Damage %": {"Value":21,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"225":{"seeded":[1,20],"added":[1,20]},"226":{"seeded":[4,20],"added":[4,20]},"227":{"added":[17,21],"seeded":[17,21]}}},
+        "Back Attack Damage": {"Value":301,"Upgrades":[[30,30],[30,30],[30,30]],"BaseRolls":{"225":{"seeded":[1,300],"added":[1,300]},"226":{"seeded":[60,300],"added":[60,300]},"227":{"added":[241,301],"seeded":[241,301]}}}
+      },
+      "Stone": {
+        "Maximum Damage": {"Value":161,"Upgrades":[[16,16],[16,16],[16,16]],"BaseRolls":{"228":{"seeded":[1,160],"added":[1,160]},"229":{"seeded":[32,160],"added":[32,160]},"230":{"added":[129,161],"seeded":[129,161]}}},
+        "Minimum Damage": {"Value":161,"Upgrades":[[16,16],[16,16],[16,16]],"BaseRolls":{"228":{"seeded":[1,160],"added":[1,160]},"229":{"seeded":[32,160],"added":[32,160]},"230":{"added":[129,161],"seeded":[129,161]}}},
+        "Attack/Intensity": {"Value":201,"Upgrades":[[20,20],[20,20],[20,20]],"BaseRolls":{"228":{"seeded":[1,200],"added":[1,200]},"229":{"seeded":[40,200],"added":[40,200]},"230":{"added":[161,201],"seeded":[161,201]}}},
+        "Strength/Magic %": {"Value":14,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"228":{"seeded":[1,13],"added":[1,13]},"229":{"seeded":[3,13],"added":[3,13]},"230":{"added":[12,14],"seeded":[12,14]}}},
+        "Accuracy": {"Value":71,"Upgrades":[[7,7],[7,7],[7,7]],"BaseRolls":{"228":{"seeded":[1,70],"added":[1,70]},"229":{"seeded":[14,70],"added":[14,70]},"230":{"added":[57,71],"seeded":[57,71]}}},
+        "Maximum HP %": {"Value":14,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"228":{"seeded":[1,13],"added":[1,13]},"229":{"seeded":[3,13],"added":[3,13]},"230":{"added":[12,14],"seeded":[12,14]}}},
+        "Stamina": {"Value":18001,"Upgrades":[[1800,1800],[1800,1800],[1800,1800]],"BaseRolls":{"228":{"seeded":[1,18000],"added":[1,18000]},"229":{"seeded":[3600,18000],"added":[3600,18000]},"230":{"added":[14401,18001],"seeded":[14401,18001]}}},
+        "Strength/Magic": {"Value":18001,"Upgrades":[[1800,1800],[1800,1800],[1800,1800]],"BaseRolls":{"228":{"seeded":[1,18000],"added":[1,18000]},"229":{"seeded":[3600,18000],"added":[3600,18000]},"230":{"added":[14401,18001],"seeded":[14401,18001]}}},
+        "Basic Stats": {"Value":14001,"Upgrades":[[1400,1400],[1400,1400],[1400,1400]],"BaseRolls":{"228":{"seeded":[1,14000],"added":[1,14000]},"229":{"seeded":[2800,14000],"added":[2800,14000]},"230":{"added":[11201,14001],"seeded":[11201,14001]}}},
+        "Normal Added": {"Value":48001,"Upgrades":[[4800,4800],[4800,4800],[4800,4800]],"BaseRolls":{"228":{"seeded":[1,48000],"added":[1,48000]}}},
+        "Boss Added": {"Value":48001,"Upgrades":[[4800,4800],[4800,4800],[4800,4800]],"BaseRolls":{"228":{"seeded":[1,48000],"added":[1,48000]}}},
+        "Static Damage %": {"Value":14,"Upgrades":[[1,1],[1,1],[1,1]],"BaseRolls":{"228":{"seeded":[1,13],"added":[1,13]},"229":{"seeded":[3,13],"added":[3,13]},"230":{"added":[12,14],"seeded":[12,14]}}},
+        "Back Attack Damage": {"Value":201,"Upgrades":[[20,20],[20,20],[20,20]],"BaseRolls":{"228":{"seeded":[1,200],"added":[1,200]},"229":{"seeded":[40,200],"added":[40,200]},"230":{"added":[161,201],"seeded":[161,201]}}}
+      }
+    },
+    "enchantProfiles": {
+      "225": {"tradeability":"untradeable","series":"Severance","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":0},"standard":{"successRate":0.6,"hammers":2,"ely":0},"special":{"successRate":1,"hammers":10,"ely":0}},"upgrades":[{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1}]},
+      "226": {"tradeability":"tradable","series":"Kaulini","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":50000000},"standard":{"successRate":0.6,"hammers":2,"ely":100000000},"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "227": {"tradeability":"tradable","series":"Legendary Severance","methods":{"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "228": {"tradeability":"untradeable","series":"Severance","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":0},"standard":{"successRate":0.6,"hammers":2,"ely":0},"special":{"successRate":1,"hammers":10,"ely":0}},"upgrades":[{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1},{"ely":500000000,"hammers":1}]},
+      "229": {"tradeability":"tradable","series":"Kaulini","methods":{"normal":{"successRate":0.5,"hammers":1,"ely":50000000},"standard":{"successRate":0.6,"hammers":2,"ely":100000000},"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]},
+      "230": {"tradeability":"tradable","series":"Legendary Severance","methods":{"special":{"successRate":1,"hammers":30,"ely":0}},"upgrades":[{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1},{"ely":1500000000,"hammers":1}]}
+    }
+  }
+}

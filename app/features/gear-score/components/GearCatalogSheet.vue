@@ -1,4 +1,7 @@
 <script setup>
+import { formatRange } from '@/features/gear-score/helpers.js'
+import { getBaseEnchantLevel } from '@/utils/gear.js'
+
 const {
   gearType,
   pieceType,
@@ -16,6 +19,13 @@ const {
   getFinalUpgrade,
   getTierClass,
 } = useGearScoreCalculatorContext()
+
+function formatPotential(stat) {
+  const ranges = highlightedItem.value.Stats[stat].Upgrades.map(([min, max]) => formatRange(min, max, stat))
+  if (new Set(ranges).size === 1) return ranges[0]
+  const base = getBaseEnchantLevel(highlightedPiece.value[0])
+  return ranges.map((value, index) => `Lv.${base + index + 1} +${value}`).join(' · ')
+}
 </script>
 
 <template>
@@ -51,7 +61,7 @@ const {
                       @focus="highlightedPiece = [category, piece]"
                       @mouseenter="highlightedPiece = [category, piece]"
                     >
-                      <img class="size-8" :src="getItemImage(piece, category)" :alt="piece">
+                      <img class="gear-sprite size-8" :src="getItemImage(piece, category)" :alt="piece">
                     </Button>
                   </div>
                 </div>
@@ -62,7 +72,7 @@ const {
           <section class="grid min-h-0 min-w-0 content-start gap-4">
             <div class="flex items-center gap-3 rounded-lg border bg-surface-raised p-3">
               <span class="parade-item-well flex size-12 shrink-0 items-center justify-center rounded-lg">
-                <img class="size-10" :src="getItemImage(highlightedPiece[1], highlightedPiece[0])" alt="">
+                <img class="gear-sprite size-10" :src="getItemImage(highlightedPiece[1], highlightedPiece[0])" alt="">
               </span>
               <div class="min-w-0">
                 <div class="truncate font-semibold">{{ highlightedPiece[1] }} {{ highlightedPiece[0] }}</div>
@@ -98,10 +108,7 @@ const {
                       <TableCell>{{ highlightedItem.Stats[stat].Value }}</TableCell>
                       <TableCell>{{ highlightedItem.Stats[stat].DI }}%</TableCell>
                       <TableCell v-if="getFinalUpgrade(highlightedPiece[0]) !== ''">
-                        {{ highlightedItem.Stats[stat].Potential[0] }}
-                        <span v-if="highlightedItem.Stats[stat].Potential[0] !== highlightedItem.Stats[stat].Potential[1]">
-                          ~ {{ highlightedItem.Stats[stat].Potential[1] }}
-                        </span>
+                        {{ formatPotential(stat) }}
                       </TableCell>
                     </TableRow>
                   </TableBody>

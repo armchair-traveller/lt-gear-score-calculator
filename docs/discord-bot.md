@@ -18,6 +18,8 @@ The 16 endgame choices cover `[sLv10] Weapons`, `[sLv5] Accessories`, `[9999] Ar
 
 Replaced `[8000] Weapons`, `[6000] Armor`, `[7000] Accessories`, and `[3500] Badge 6` remain in the image-recognition and scoring catalog but are hidden from the menu. Their classification lives in `legacyGearCategories` in `app/utils/gear.js`; menu visibility does not change what screenshots can be evaluated. Previously registered commands can still submit these supported legacy hints while a command update propagates.
 
+The older `[4000] Weapon` and `[5000] Accessories` categories require a readable title. They remain unavailable as equipment hints.
+
 If equipment identity or any active enchant line cannot be verified, the command gives retry guidance instead of returning a partial or guessed score.
 
 ## Discord application setup
@@ -50,32 +52,10 @@ Discord's global command update can take time to propagate. Re-running the regis
 Deploy these values:
 
 ```dotenv
-OPENAI_API_KEY=
 DISCORD_APPLICATION_ID=
 DISCORD_PUBLIC_KEY=
 NUXT_PUBLIC_SITE_URL=https://latale.example
 ```
-
-The image import stages can be overridden independently with server-side environment values:
-
-```dotenv
-OPENAI_IMAGE_IMPORT_MODEL=gpt-5.6-luna
-OPENAI_IMAGE_IMPORT_REASONING_EFFORT=low
-OPENAI_IMAGE_IMPORT_PRIMARY_UPSCALE_ENABLED=true
-OPENAI_IMAGE_IMPORT_PRIMARY_TARGET_SHORT_SIDE=512
-OPENAI_IMAGE_IMPORT_PRIMARY_MAX_SCALE=3
-OPENAI_IMAGE_IMPORT_VERIFICATION_MODEL=gpt-5.6-luna
-OPENAI_IMAGE_IMPORT_VERIFICATION_REASONING_EFFORT=max
-OPENAI_IMAGE_IMPORT_SEMANTIC_VERIFICATION_ENABLED=true
-OPENAI_IMAGE_IMPORT_SEMANTIC_VERIFICATION_MODEL=gpt-6.1-sol
-OPENAI_IMAGE_IMPORT_SEMANTIC_VERIFICATION_REASONING_EFFORT=low
-OPENAI_IMAGE_IMPORT_FALLBACK_MODEL=gpt-6.1-sol
-OPENAI_IMAGE_IMPORT_FALLBACK_REASONING_EFFORT=low
-```
-
-The fallback settings apply only to Discord recovery after a parser or gear-evaluation rejection. The web importer continues to use the shared primary, semantic-verification, and value-verification stages without a full fallback.
-
-GPT-6.1 Sol requires at least `low` reasoning effort; it does not support `none`. When upgrading an environment with explicit model or reasoning overrides, update both Sol model values and their reasoning efforts together. See the [OpenAI model documentation](https://developers.openai.com/api/docs/models/gpt-6.1-sol).
 
 Use `DISCORD_BOT_TOKEN` only while running the registration script. It is not used by the webhook and should not be stored in Vercel.
 
@@ -92,7 +72,7 @@ The endpoint:
 5. Reuses the screenshot importer, strict evaluation rules, and snapshot renderer.
 6. Edits the original deferred response with a PNG and calculator link.
 
-Screenshot reading starts with GPT-5.6 Luna at low reasoning. Small screenshots are enlarged as a full image with an integer nearest-neighbor scale before reading so pixel-font glyphs keep their shape; scaling stops at a 2048-pixel long side and respects EXIF orientation. An unmatched stat or an active `Other` row with a visible roll receives one unprimed GPT-6.1 Sol whole-row re-read at low reasoning of the original-resolution screenshot; when no semantic re-read is needed, an isolated roll/value mismatch can instead receive one Luna-max value re-read. These verification paths are mutually exclusive. If the parser or strict evaluator still rejects the result, Discord makes at most one independent GPT-6.1 Sol pass at low reasoning using the same full screenshot and hint; that pass cannot recurse or run either focused verifier. A request therefore makes at most three image-model calls. On the fallback pass, a selected equipment hint takes precedence over a conflicting screenshot classification while the enchant lines must still validate against that equipment.
+The bot decodes the attachment in memory and runs the same English tooltip reader as the website. Each stat, unit, enchant level, and optional bracketed percentage is checked against the equipment tables. A hint can identify a title-less crop or select one matching item in a comparison. A conflicting hint or ambiguous selection gets retry guidance.
 
 Processing has a 210-second internal deadline under the deployment's 240-second function duration. The interaction token remains valid long enough for that edit. There is no durable retry: if a deployment is interrupted while processing, the user should run the command again.
 
@@ -102,12 +82,12 @@ Gear artwork and the Geist font weights used by the server renderer are bundled 
 
 ## Security and privacy
 
-- Never expose `OPENAI_API_KEY` or the bot token in client code. Keep Discord webhook configuration server-side.
+- Never expose the bot token in client code. Keep Discord webhook configuration server-side.
 - The bot token is registration-only. Rotate it immediately if it is exposed.
 - Interaction requests are rejected before parsing unless their Discord signature is valid and recent. Warm instances also reject duplicate interaction IDs before starting image analysis.
 - Attachment downloads allow only `cdn.discordapp.com` and `media.discordapp.net`, reject redirects, and enforce type, size, and dimension limits.
-- Logs contain outcome codes, model stage/model/effort, aggregate token usage, and timings only. They do not include screenshots, interaction tokens, OCR text or values, equipment hints, or raw Discord user IDs.
-- OpenAI image requests use the existing non-persistent importer behavior (`store: false`).
+- Logs contain outcome codes and timings only. They do not include screenshots, interaction tokens, OCR text or values, equipment hints, or raw Discord user IDs.
+- Screenshot processing stays on the server handling the command. No external recognition service receives the image.
 - Discord responses disable mentions so imported or generated text cannot ping users or roles.
 
 ## Smoke test
@@ -119,7 +99,7 @@ After registration has propagated:
 3. Confirm the deferred message is edited in place with one PNG, score, tier, and calculator link.
 4. Repeat with `private: true` and confirm only the invoking user sees the response.
 5. Try a screenshot with the title cropped, select `equipment`, and confirm the hint is used.
-6. Try a screenshot whose visible title conflicts with the selected equipment and confirm the fallback scores it using the selected hint.
+6. Try a screenshot whose visible title conflicts with the selected equipment and confirm the command asks for a corrected hint.
 7. Test the Lv.5 Chestplate example from `tests/gear-evaluation.test.js` and confirm `73%`, tier `S`, and rating `6.93%`.
 8. Try an ambiguous enchant row and confirm the command gives retry guidance instead of a score.
 9. Verify the same user-installed command is available in a DM/GDM and a server channel where Discord permits user apps.

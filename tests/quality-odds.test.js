@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import gears from '../app/utils/gear.js'
 import {
   getOddsEnchantMethodOptions,
   getQualityTargetPresetValues,
@@ -8,6 +9,11 @@ import {
 import {
   calculateQualityOdds,
   findBestQualityOddsOrder,
+  getChanceForCopies,
+  getGearQualityBenchmark,
+  getIncompatibleOddsStats,
+  getQualityMethodComparisons,
+  getStartsForConfidence,
 } from '../app/features/gear-score/score-calculation.js'
 
 const item = {
@@ -16,12 +22,12 @@ const item = {
     Power: {
       Value: 10,
       DI: 1,
-      Potential: [0, 0],
+      Upgrades: [],
     },
     Speed: {
       Value: 10,
       DI: 1,
-      Potential: [0, 0],
+      Upgrades: [],
     },
   },
 }
@@ -50,7 +56,7 @@ test('entered lines project only remaining upgrades into final values and percen
     ...item,
     Stats: {
       ...item.Stats,
-      Power: { ...item.Stats.Power, Potential: [2, 2] },
+      Power: { ...item.Stats.Power, Upgrades: [[2, 2], [2, 2], [2, 2]] },
     },
   }
   const partial = getOdds({
@@ -80,7 +86,7 @@ test('final roll details omit blanks but retain entered non-damaging lines', () 
       ...item,
       Stats: {
         ...item.Stats,
-        Other: { Value: 10, DI: 0, Potential: [2, 2] },
+        Other: { Value: 10, DI: 0, Upgrades: [[2, 2], [2, 2], [2, 2]] },
       },
     },
     statTypes: ['Power', 'Other'],
@@ -270,3 +276,150 @@ function permutations(values) {
       .map((permutation) => [value, ...permutation]),
   )
 }
+
+test('one remaining line compares exact DI before rounding and identifies the required base step', () => {
+  const thirds = {
+    item: { Optimal: ['Power'], Stats: { Power: { Value: 3, DI: 1, Upgrades: [] } } },
+    qualityTargetPercent: 33.33,
+  }
+  const first = getOdds(thirds)
+  assert.equal(first.targetState, 'active')
+  assert.equal(first.totalChance, 0.6)
+  assert.equal(first.lines[0].requiredValue, 1)
+  assert.equal(first.lines[0].requiredRollPercent, 33)
+  assert.equal(getOdds({ ...thirds, statInputs: [1] }).targetState, 'secured')
+  assert.equal(getOdds({ ...thirds, statInputs: [2], qualityTargetPercent: 66.67 }).targetState, 'no-rolls')
+
+  const decimal = getOdds({
+    item: { Optimal: ['Cooldown Reduction'], Stats: { 'Cooldown Reduction': { Value: 0.3, DI: 1, Upgrades: [[0.1, 0.1]] } } },
+    statTypes: ['Cooldown Reduction'],
+    qualityTargetPercent: 75,
+    remainingPotentialMultiplier: 1,
+    futurePotentialMultiplier: 1,
+  })
+  assert.equal(decimal.lines[0].requiredValue, 0.2)
+  assert.equal(decimal.lines[0].requiredRollPercent, 66)
+  assertClose(decimal.totalChance, 0.6 * 2 / 3)
+  assert.equal(decimal.approximate, false)
+})
+
+test('a perfect seeded option can secure a threshold above the same added line’s cap', () => {
+  const gearType = '[sLv10] Weapons'
+  const item = gears[gearType].Hybrid
+  const stat = 'Maximum Damage'
+  const input = {
+    gearType, item,
+    statTypes: [stat],
+    rollContext: { optionType: 226, seededStats: [stat] },
+    qualityTargetPercent: 339 / 261 * item.Stats[stat].DI / getGearQualityBenchmark(item, 3) * 100,
+    remainingPotentialMultiplier: 3,
+    futurePotentialMultiplier: 3,
+  }
+  const seeded = getOdds(input)
+  assert.equal(seeded.lines[0].requiredValue, 261)
+  assert.equal(seeded.lines[0].requiredRollPercent, 100)
+  assertClose(seeded.totalChance, 0.6 / 209)
+  const added = getOdds({ ...input, rollContext: { optionType: 226, seededStats: [] } })
+  assert.equal(added.targetState, 'impossible')
+  assert.equal(added.lines[0].requiredValue, null)
+  assert.equal(added.materials.perStart.tradable.hammers, 0)
+})
+
+test('incompatible series cannot borrow a missing option and price it as another item', () => {
+  const gearType = '[sLv10] Weapons'
+  const item = gears[gearType].Hybrid
+  const statTypes = ['Boss Added %', 'Other (Non-damaging)']
+  assert.deepEqual(getIncompatibleOddsStats(item, statTypes, 225), [])
+  assert.deepEqual(getIncompatibleOddsStats(item, statTypes, 226), ['Boss Added %'])
+  const input = { gearType, item, statTypes, rollContext: { optionType: 226, seededStats: [] } }
+  const odds = getOdds(input)
+  assert.equal(odds.targetState, 'incompatible')
+  assert.deepEqual(odds.incompatibleStats, ['Boss Added %'])
+  assert.deepEqual(getQualityMethodComparisons(odds), [])
+  assert.deepEqual(findBestQualityOddsOrder(input), { pendingOrder: [], totalChance: 0 })
+})
+
+test('an ignored line alone cannot contribute locked quality or incur costs', () => {
+  const odds = getOdds({
+    item: { ...item, Stats: { ...item.Stats, Other: { Value: 1, DI: 0, Upgrades: [] } } },
+    statTypes: ['Other'], statInputs: [1],
+  })
+  assert.equal(odds.qualityText, '—')
+  assert.equal(odds.targetState, 'no-rolls')
+  assert.equal(odds.futureRolls, 0)
+  assert.equal(odds.destroyedChance, 0)
+  assert.equal(odds.materials.perStart.tradable.ely, 0)
+  assert.deepEqual(getQualityMethodComparisons(odds), [])
+})
+
+test('same-order method comparisons match full calculations without changing the active plan', () => {
+  const input = {
+    gearType: '[sLv5] Accessories',
+    statTypes: ['Power', 'Speed'], statInputs: ['', ''],
+    lineOrder: [1, 0], lineEnchantMethods: ['normal', 'special'],
+    qualityTargetPercent: 75,
+  }
+  const odds = getOdds(input)
+  const original = structuredClone(odds)
+  const comparisons = getQualityMethodComparisons(odds)
+  assert.deepEqual(comparisons.map(row => row.method), ['standard', 'normal', 'special'])
+  for (const row of comparisons) {
+    const replay = getOdds({ ...input, lineEnchantMethods: [row.method, row.method] })
+    assert.equal(row.totalChance, replay.totalChance)
+    assert.equal(row.destroyedChance, replay.destroyedChance)
+    assert.equal(row.expectedStarts, replay.expectedStarts)
+    assert.deepEqual(row.materials, replay.materials)
+  }
+  assert.deepEqual(odds, original)
+})
+
+test('Pleroma without a title uses the single Normal recipe and perfect seeded rolls stay reachable', () => {
+  const gearType = '[8000] Weapons'
+  const item = gears[gearType].Weapon
+  const input = {
+    gearType, item,
+    statTypes: item.Optimal,
+    statInputs: Array(5).fill(''),
+    lineOrder: [0, 1, 2, 3, 4],
+    qualityTargetPercent: 100,
+    remainingPotentialMultiplier: 2,
+    futurePotentialMultiplier: 2,
+  }
+  const added = getOdds(input)
+  assert.equal(added.optionType, 187)
+  assert.equal(added.targetState, 'impossible')
+  assert.deepEqual(added.methods.map(method => method.label), ['Normal'])
+  assert.equal(added.lines[0].successRate, 1)
+  assert.equal(added.lines[0].baseRange, '1 ~ 220')
+  input.rollContext = { seededStats: item.Optimal }
+  const odds = getOdds(input)
+  const perfect = item.Optimal.map(stat => item.Stats[stat].Value)
+  const expected = perfect.reduce((chance, count) => chance / (count - 1), 1)
+  assert.equal(odds.targetState, 'active')
+  assert.equal(odds.totalChanceText, '<0.0001%')
+  assertClose(odds.totalChance / expected, 1)
+  assert.equal(odds.approximate, false)
+  assert.equal(getOdds({ ...input, statInputs: perfect }).targetState, 'secured')
+
+  const large = { ...input, qualityTargetPercent: 60 }
+  const best = findBestQualityOddsOrder(large)
+  const replay = getOdds({ ...large, lineOrder: best.pendingOrder })
+  assert.equal(replay.approximate, true)
+  assertClose(best.totalChance, replay.totalChance)
+  assertClose(replay.totalChance + replay.destroyedChance + replay.survivedMissChance, 1)
+})
+
+test('confidence and copy counts handle exact boundaries and rare attainable outcomes', () => {
+  assert.equal(getStartsForConfidence(0.3, 0.51), 2)
+  assert.equal(getChanceForCopies(0.3, 2), 0.51)
+  assert.equal(getStartsForConfidence(0, 0.9), null)
+  assert.equal(getStartsForConfidence(1, 1), 1)
+  assert.equal(getStartsForConfidence(0.9, 1), null)
+  assert.equal(getChanceForCopies(1, 0), 0)
+  assert.equal(getChanceForCopies(1, 1), 1)
+  assert.equal(getChanceForCopies(0, 100), 0)
+  const rare = 1e-18
+  const count = getStartsForConfidence(rare, 0.9)
+  assert.ok(Number.isFinite(count) && count > 0)
+  assertClose(getChanceForCopies(rare, count), 0.9)
+})

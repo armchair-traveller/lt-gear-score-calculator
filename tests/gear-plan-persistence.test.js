@@ -886,3 +886,46 @@ test('weapon profiles replace one another without double-counting a weapon or dr
   assert.throws(() => parseGearPlanStrict(createPlan(hybrid, direct)))
   assert.throws(() => parseGearPlanStrict(createPlan(stone, newStone)))
 })
+
+test('older Static Damage projections stay editable and sync only after correction', async (t) => {
+  const legacy = createEntry()
+  legacy.statType[0] = 'Static Damage'
+  legacy.statInput[0] = 54_401
+  const original = createPlan(legacy)
+  const storage = createStorage()
+  const uploads = []
+  const persistence = createGearPlanPersistence({
+    auth: createAuth('owner'),
+    storage,
+    request: async (_, { method, body }) => {
+      if (method === 'PUT') uploads.push(body.plan)
+      return {
+        revision: 1 + uploads.length,
+        updatedAt: '2026-08-02T12:00:00.000Z',
+        plan: body?.plan ?? original,
+      }
+    },
+  })
+  t.after(persistence.dispose)
+  await settle()
+
+  assert.deepEqual(persistence.plan.value, original)
+  assert.deepEqual(readStoredGearPlan(storage), original)
+  assert.deepEqual(parseGearPlanShare(encodeGearPlanShare(original)).plan, original)
+  assert.throws(() => parseGearPlanStrict(original))
+  assert.equal(persistence.saveEntry(legacy), false)
+
+  const earrings = createEntry('Earrings')
+  assert.equal(persistence.saveEntry(earrings), true)
+  await settle()
+  assert.equal(persistence.pauseReason.value, 'rolls')
+  assert.deepEqual(readStoredGearPlan(storage), createPlan(legacy, earrings))
+  assert.equal(uploads.length, 0)
+
+  const corrected = { ...legacy, statInput: [53_501, 1, 1, 0, 0] }
+  assert.equal(persistence.saveEntry(corrected), true)
+  await settle()
+  assert.equal(persistence.syncStatus.value, 'saved')
+  assert.deepEqual(uploads, [createPlan(corrected, earrings)])
+  assert.equal(legacy.statInput[0], 54_401)
+})

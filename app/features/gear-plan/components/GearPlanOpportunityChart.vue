@@ -90,7 +90,7 @@ function getScale(value) {
                   <span class="motion-tabular w-5 shrink-0 text-center text-xs font-semibold text-muted-foreground">
                     {{ index + 1 }}
                   </span>
-                  <img class="size-9 shrink-0 rounded-md bg-surface-inset p-1" :src="slot.image" alt="">
+                  <img class="gear-sprite size-9 rounded-md bg-surface-inset p-0.5" :src="slot.image" alt="">
                   <div class="min-w-0">
                     <div class="truncate text-sm font-medium">{{ slot.pieceType }}</div>
                     <div class="truncate text-xs text-muted-foreground">

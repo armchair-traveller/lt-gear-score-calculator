@@ -25,9 +25,9 @@ const {
   canSaveToGearPlan,
   gearPlanSaveSucceeded,
   hasRolledValue,
-  supportsInputEnchantLevel,
   getInputMaxValueText,
-  getInputEnchantLevelNumber,
+  getInputEnchantLevelLabel,
+  lineEnchantLevels,
   getProjectionEnchantLevel,
   hasSnapshotProjection,
   setResultMode,
@@ -81,10 +81,7 @@ const currentLevelLabel = computed(() => {
     return 'Current'
   }
 
-  const level = supportsInputEnchantLevel()
-    ? getInputEnchantLevelNumber()
-    : 2
-  return `Lv.${level}`
+  return getInputEnchantLevelLabel()
 })
 const currentEndpointLabel = computed(() =>
   currentLevelLabel.value === 'Current'
@@ -231,8 +228,8 @@ function getInvalidRowText(index) {
   const stat = statType.value[index]
   const level = currentLevelLabel.value === 'Current'
     ? 'item'
-    : currentLevelLabel.value
-  return `Exceeds the ${level} maximum of ${formatNumber(getInputMaxValueText(stat), stat)}.`
+    : getInputEnchantLevelLabel(index)
+  return `Exceeds the ${level} maximum of ${formatNumber(getInputMaxValueText(stat, index), stat)}.`
 }
 </script>
 
@@ -529,6 +526,7 @@ function getInvalidRowText(index) {
                     >
                       <div class="flex min-w-0 items-center gap-1 font-medium leading-tight">
                         <span class="min-w-0">
+                          <template v-if="lineEnchantLevels">{{ getInputEnchantLevelLabel(index) }} </template>
                           {{ statType[index] || `Stat line ${index + 1}` }}
                         </span>
                         <GearStatNoteDisclosure

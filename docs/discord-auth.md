@@ -76,7 +76,7 @@ Copy `.env.example` to `.env.local` for local development. The repository ignore
 | `TURSO_AUTH_TOKEN` | Database-scoped read/write token for `ltgear-auth`. Server-only secret. |
 | `NUXT_PUBLIC_SITE_URL` | Canonical public site URL used by generated calculator links. This is intentionally public. |
 
-The image importer and Discord interaction webhook retain their existing variables from `.env.example`. `DISCORD_BOT_TOKEN` is registration-only and must not be added to Vercel.
+The screenshot reader needs no credentials. The Discord interaction webhook uses the variables in [discord-bot.md](discord-bot.md). `DISCORD_BOT_TOKEN` is registration-only and must not be added to Vercel.
 
 Generate `BETTER_AUTH_SECRET` locally with a cryptographically secure generator, for example:
 
@@ -211,7 +211,7 @@ Use the Nuxt server build:
 Build Command: npm run build
 ```
 
-Do **not** use `npm run generate`. Better Auth requires the Nitro `/api/auth/**` server routes, and the repository already requires server routes for screenshot import and Discord interactions.
+Do **not** use `npm run generate`. Better Auth requires the Nitro `/api/auth/**` server routes. Discord interactions and the multipart screenshot endpoint also run on the server.
 
 Before directing traffic to a build:
 

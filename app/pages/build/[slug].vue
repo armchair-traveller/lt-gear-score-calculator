@@ -6,7 +6,7 @@ import {
   Rows3Icon,
 } from '@lucide/vue'
 import { cn } from '@/lib/utils.js'
-import { createEmptyGearPlan, parseGearPlanStrict } from '@/features/gear-plan/plan-validation.js'
+import { createEmptyGearPlan, parseGearPlanSnapshot } from '@/features/gear-plan/plan-validation.js'
 import { useGearPlanReadModel } from '@/features/gear-plan/useGearPlanReadModel.js'
 import { getGearPlanOpportunityStatusClass } from '@/features/gear-plan/status-styles.js'
 
@@ -101,7 +101,7 @@ function normalizePublicBuild(value) {
         displayName,
         image: /^https:\/\//i.test(image) ? image : '',
       },
-      plan: parseGearPlanStrict(value.plan),
+      plan: parseGearPlanSnapshot(value.plan),
       updatedAt: timestamp.toISOString(),
     }
   }
@@ -271,7 +271,7 @@ function formatUpdatedAt(value) {
               <div class="mt-2 flex min-w-0 items-center gap-2">
                 <img
                   v-if="topPriority"
-                  class="size-9 shrink-0 rounded-md bg-surface-raised p-1"
+                  class="gear-sprite size-9 rounded-md bg-surface-raised p-0.5"
                   :src="topPriority.image"
                   alt=""
                 >
@@ -341,7 +341,7 @@ function formatUpdatedAt(value) {
                       <span class="motion-tabular w-5 shrink-0 text-center text-xs font-semibold text-muted-foreground">
                         {{ index + 1 }}
                       </span>
-                      <img class="size-9 shrink-0 rounded-md bg-surface-inset p-1" :src="slot.image" alt="">
+                      <img class="gear-sprite size-9 rounded-md bg-surface-inset p-0.5" :src="slot.image" alt="">
                       <div class="min-w-0">
                         <div class="truncate text-sm font-medium">{{ slot.pieceType }}</div>
                         <div class="truncate text-xs text-muted-foreground">
@@ -402,7 +402,7 @@ function formatUpdatedAt(value) {
                       @click="openSlot(slot)"
                     >
                       <div class="flex items-start justify-between gap-2">
-                        <img class="size-9 rounded-md bg-surface-raised p-1" :src="slot.image" alt="">
+                        <img class="gear-sprite size-9 rounded-md bg-surface-raised p-0.5" :src="slot.image" alt="">
                         <Badge
                           variant="outline"
                           :class="getGearPlanOpportunityStatusClass(slot.result.opportunityDI)"
@@ -423,15 +423,17 @@ function formatUpdatedAt(value) {
                     <div
                       v-else
                       class="grid min-h-24 min-w-0 gap-2 rounded-lg border border-dashed bg-muted p-3 text-left text-muted-foreground"
-                      :aria-label="`${slot.pieceType} slot is empty`"
+                      :aria-label="`${slot.pieceType} ${slot.entry ? 'needs review' : 'slot is empty'}`"
                     >
                       <div class="flex items-start justify-between gap-2">
-                        <img class="size-9 rounded-md bg-surface-raised p-1 grayscale opacity-60" :src="slot.image" alt="">
-                        <Badge variant="secondary">Empty</Badge>
+                        <img class="gear-sprite size-9 rounded-md bg-surface-raised p-0.5 grayscale opacity-60" :src="slot.image" alt="">
+                        <Badge variant="secondary">{{ slot.entry ? 'Unranked' : 'Empty' }}</Badge>
                       </div>
                       <div class="min-w-0">
                         <div class="truncate text-sm font-medium">{{ slot.pieceType }}</div>
-                        <div class="truncate text-xs text-muted-foreground">No saved gear</div>
+                        <div class="text-xs text-muted-foreground">
+                          {{ slot.entry ? 'Above current max' : 'No saved gear' }}
+                        </div>
                       </div>
                     </div>
                   </template>

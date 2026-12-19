@@ -11,12 +11,14 @@ import {
 import { gearPlanPositions, getGearPlanSlot } from '../features/gear-plan/data.js'
 import {
   createEmptyGearPlan,
-  parseGearPlanStrict,
+  parseGearPlanSnapshot,
+  validateGearPlan,
 } from '../features/gear-plan/plan-validation.js'
 import {
   normalizeGearPlanUpdatedAt,
   readStoredGearPlan,
   readStoredGearPlanDeviceMeta,
+  sanitizeGearPlanEntry,
   writeStoredGearPlan,
   writeStoredGearPlanDeviceMeta,
 } from '../features/gear-plan/plan-state.js'
@@ -71,7 +73,7 @@ function parseCloudPayload(value) {
   }
 
   return {
-    plan: parseGearPlanStrict(value.plan),
+    plan: parseGearPlanSnapshot(value.plan),
     revision: value.revision,
     updatedAt,
   }
@@ -155,7 +157,7 @@ export function createGearPlanPersistence({
     ownerId = deviceOwnerId,
     onPersist = () => {},
   ) {
-    const canonicalPlan = parseGearPlanStrict(nextPlan)
+    const canonicalPlan = parseGearPlanSnapshot(nextPlan)
     const canonicalUpdatedAt = normalizeGearPlanUpdatedAt(updatedAt)
     const canonicalOwnerId = ownerId || null
     const pendingWrite = {
@@ -286,13 +288,20 @@ export function createGearPlanPersistence({
       return
     }
 
+    const { plan: snapshot } = validateGearPlan(planState.value)
+    if (!snapshot) {
+      // A previous projection can exceed the corrected cap. Leave both
+      // copies intact until the owner reviews the affected equipment.
+      setSyncStatus('paused', 'rolls')
+      return
+    }
+
     putInFlight = true
     setSyncStatus('saving')
 
     const epoch = cloudEpoch
     const userId = activeUserId
     const serial = mutationSerial
-    const snapshot = parseGearPlanStrict(planState.value)
     const snapshotSignature = getPlanSignature(snapshot)
     const expectedRevision = cloudRevision
 
@@ -580,7 +589,7 @@ export function createGearPlanPersistence({
   function commitLocalPlan(nextPlan) {
     let canonicalPlan
     try {
-      canonicalPlan = parseGearPlanStrict(nextPlan)
+      canonicalPlan = parseGearPlanSnapshot(nextPlan)
     }
     catch {
       return false
@@ -596,7 +605,7 @@ export function createGearPlanPersistence({
   }
 
   function saveEntry(entry) {
-    if (!entry || typeof entry !== 'object') {
+    if (!sanitizeGearPlanEntry(entry)) {
       return false
     }
 

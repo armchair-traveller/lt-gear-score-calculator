@@ -238,6 +238,12 @@ export function getDiscordShareUrl(publicSiteUrl, sharePath, shareQuery) {
 
 export function getDiscordFailureContent(error) {
   const code = String(error?.code || '')
+  if (code === 'multiple_items') {
+    return 'I found more than one item. Choose the **equipment** hint or crop the screenshot to one tooltip.'
+  }
+  if (code === 'equipment_hint_conflict') {
+    return 'The item title does not match your **equipment** hint. Check the selection or leave it blank.'
+  }
   if ([
     'equipment_unresolved',
     'equipment_unsupported',

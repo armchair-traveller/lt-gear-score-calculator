@@ -103,7 +103,10 @@ const statusDetails = computed(() => {
             <span class="block font-medium text-foreground">
               {{ props.pauseReason === 'device' ? 'Not saved on this device' : 'Saved on this device' }}
             </span>
-            <span class="mt-0.5 block font-normal leading-relaxed">
+            <span v-if="props.pauseReason === 'rolls'" class="mt-0.5 block font-normal leading-relaxed">
+              Review the marked gear and correct values above the current maximum to resume cloud saves.
+            </span>
+            <span v-else class="mt-0.5 block font-normal leading-relaxed">
               {{ props.pauseReason === 'device'
                 ? 'Browser storage is unavailable or full. Cloud save was not attempted.'
                 : 'The cloud copy could not be checked or updated. Your local planner is still available.' }}

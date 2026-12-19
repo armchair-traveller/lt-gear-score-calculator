@@ -327,7 +327,7 @@ function confirmDelete() {
                         :aria-label="`Edit top priority: ${planner.topPriority.pieceType}`"
                         @click="planner.openEditor(planner.topPriority.id)"
                       >
-                        <img class="size-14 shrink-0 rounded-lg bg-surface-inset p-1.5" :src="planner.topPriority.image" alt="">
+                        <img class="gear-sprite size-14 rounded-lg bg-surface-inset p-1.5" :src="planner.topPriority.image" alt="">
                         <div class="min-w-0">
                           <div class="truncate text-2xl font-semibold">{{ planner.topPriority.pieceType }}</div>
                           <div class="truncate text-sm text-muted-foreground">{{ planner.topPriority.gearType }}</div>
@@ -508,7 +508,7 @@ function confirmDelete() {
                           @click="planner.openEditor(slot.id)"
                         >
                           <div class="flex items-start justify-between gap-2">
-                            <img class="size-9 rounded-md bg-surface-raised p-1" :src="slot.image" alt="">
+                            <img class="gear-sprite size-9 rounded-md bg-surface-raised p-0.5" :src="slot.image" alt="">
                             <Badge
                               variant="outline"
                               :class="getGearPlanOpportunityStatusClass(slot.result.opportunityDI)"
@@ -545,11 +545,13 @@ function confirmDelete() {
                         @click="planner.openEditor(slot.id)"
                       >
                         <div class="flex items-start justify-between gap-2">
-                          <img class="size-9 rounded-md bg-surface-raised p-1" :src="slot.image" alt="">
-                          <PlusIcon class="size-4 text-muted-foreground" />
+                          <img class="gear-sprite size-9 rounded-md bg-surface-raised p-0.5" :src="slot.image" alt="">
+                          <Badge v-if="slot.entry" variant="outline">Review</Badge>
+                          <PlusIcon v-else class="size-4 text-muted-foreground" />
                         </div>
                         <div class="min-w-0">
                           <div class="truncate text-sm font-medium">{{ slot.pieceType }}</div>
+                          <div v-if="slot.entry" class="text-xs text-warning-foreground">Above current max</div>
                         </div>
                       </button>
                     </template>

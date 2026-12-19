@@ -36,7 +36,7 @@ function rejectInvalidPlan() {
   throw new GearPlanValidationError()
 }
 
-function parseGearPlanEntry(entry) {
+function parseGearPlanEntry(entry, stored) {
   if (!isRecord(entry)) {
     rejectInvalidPlan()
   }
@@ -64,6 +64,11 @@ function parseGearPlanEntry(entry) {
     const value = entry.statInput[index]
     const statInfo = typeof stat === 'string' ? item.Stats[stat] : undefined
     const canRepeat = stat === 'Other (Non-damaging)'
+    // Older snapshots projected +4800 per upgrade for this line. Keep the
+    // original value editable, but never accept it for a new save or score.
+    const legacyCap = stored && entry.gearType === '[sLv5] Accessories' && stat === 'Static Damage'
+      ? 54_401
+      : 0
 
     if (
       !statInfo
@@ -74,7 +79,7 @@ function parseGearPlanEntry(entry) {
       || isStatValueOverMax(
         statInfo,
         value,
-        getFinalStatValue(statInfo, slot.upgradeCount),
+        Math.max(legacyCap, getFinalStatValue(statInfo, slot.upgradeCount)),
       )
     ) {
       rejectInvalidPlan()
@@ -105,6 +110,14 @@ function parseGearPlanEntry(entry) {
 }
 
 export function parseGearPlanStrict(value) {
+  return parseGearPlan(value, false)
+}
+
+export function parseGearPlanSnapshot(value) {
+  return parseGearPlan(value, true)
+}
+
+function parseGearPlan(value, stored) {
   if (
     !isRecord(value)
     || value.version !== gearPlanVersion
@@ -121,7 +134,7 @@ export function parseGearPlanStrict(value) {
   const plan = createEmptyGearPlan()
   const occupied = new Set()
   for (const [slotId, rawEntry] of entries) {
-    const entry = parseGearPlanEntry(rawEntry)
+    const entry = parseGearPlanEntry(rawEntry, stored)
     const slot = getGearPlanSlot(entry.gearType, entry.pieceType)
     if (slotId !== slot.id || occupied.has(slot.position)) {
       rejectInvalidPlan()

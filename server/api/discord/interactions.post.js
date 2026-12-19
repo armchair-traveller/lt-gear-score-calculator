@@ -29,18 +29,6 @@ import {
 
 const backgroundDeadlineMs = 210_000
 const discordEditDeadlineMs = 15_000
-const discordImageFallbackCodes = new Set([
-  'parser_empty',
-  'parser_invalid',
-  'equipment_hint_conflict',
-  'equipment_unresolved',
-  'lines_missing',
-  'lines_too_many',
-  'lines_need_review',
-  'stats_duplicated',
-  'values_out_of_range',
-])
-
 export default defineEventHandler(async (event) => {
   const applicationId = process.env.DISCORD_APPLICATION_ID
   const publicKey = process.env.DISCORD_PUBLIC_KEY
@@ -126,7 +114,6 @@ export default defineEventHandler(async (event) => {
       interactionToken: interaction.token,
       attachment: command.attachment,
       gearHint: command.gearHint,
-      safetyIdentifier,
       publicSiteUrl,
     })
   })
@@ -156,7 +143,6 @@ export async function processGearScoreInteraction({
   interactionToken,
   attachment,
   gearHint,
-  safetyIdentifier,
   publicSiteUrl,
   importGearImageImpl,
   evaluateImportedGearImpl,
@@ -165,11 +151,6 @@ export async function processGearScoreInteraction({
   editOriginalDiscordResponseImpl = editOriginalDiscordResponse,
   loadSnapshotItemImageImpl = loadSnapshotItemImage,
   loadSnapshotFontImpl = loadSnapshotFont,
-  fallbackImportModel =
-    process.env.OPENAI_IMAGE_IMPORT_FALLBACK_MODEL || 'gpt-6.1-sol',
-  fallbackImportReasoningEffort =
-    process.env.OPENAI_IMAGE_IMPORT_FALLBACK_REASONING_EFFORT || 'low',
-  onModelAttemptImpl = logDiscordModelAttempt,
 }) {
   const startedAt = Date.now()
   const signal = AbortSignal.timeout(backgroundDeadlineMs)
@@ -181,51 +162,8 @@ export async function processGearScoreInteraction({
     const evaluateGear = evaluateImportedGearImpl
       || (await import('../../../app/features/gear-score/gear-evaluation.js'))
         .evaluateImportedGear
-    const importInput = {
-      buffer,
-      mimeType,
-      gearHint,
-      safetyIdentifier,
-      signal,
-    }
-    let imported
-    let evaluation
-    let fallbackReason = null
-
-    try {
-      imported = await importImage({
-        ...importInput,
-        throwOnVerificationError: true,
-        onModelAttempt: onModelAttemptImpl,
-      })
-      if (hasGearHintConflict(imported, gearHint)) {
-        throw createGearHintConflictError()
-      }
-      evaluation = evaluateGear(imported)
-    }
-    catch (error) {
-      if (!shouldRunImageFallback(error, signal)) {
-        throw error
-      }
-      fallbackReason = error
-    }
-
-    if (fallbackReason) {
-      imported = await importImage({
-        ...importInput,
-        importModel: fallbackImportModel,
-        importReasoningEffort: fallbackImportReasoningEffort,
-        enableValueVerification: false,
-        enableSemanticVerification: false,
-        trustPrimarySemanticReads: true,
-        preferGearHint: true,
-        onModelAttempt: attempt => onModelAttemptImpl({
-          ...attempt,
-          stage: 'fallback',
-        }),
-      })
-      evaluation = evaluateGear(imported)
-    }
+    const imported = await importImage({ buffer, mimeType, gearHint, signal })
+    const evaluation = evaluateGear(imported)
 
     const [itemImageBuffer, geistFontBuffers] = await Promise.all([
       loadSnapshotItemImageImpl(evaluation.snapshotPayload),
@@ -315,53 +253,4 @@ function logDiscordJob(outcome, startedAt, error) {
   const elapsedMs = Math.max(0, Date.now() - startedAt)
   const code = String(error?.code || error?.name || (outcome === 'success' ? 'OK' : 'UNKNOWN'))
   console.info('[discord-gear-score]', { outcome, code, elapsedMs })
-}
-
-function shouldRunImageFallback(error, signal) {
-  return !signal?.aborted && discordImageFallbackCodes.has(String(error?.code || ''))
-}
-
-function hasGearHintConflict(imported, gearHint) {
-  return Boolean(
-    gearHint?.gearType
-    && gearHint?.pieceType
-    && imported?.equipment?.source === 'image'
-    && (
-      imported?.gearType !== gearHint.gearType
-      || imported?.pieceType !== gearHint.pieceType
-    ),
-  )
-}
-
-function createGearHintConflictError() {
-  const error = new Error('The screenshot equipment does not match the selected hint.')
-  error.name = 'GearImageImportError'
-  error.code = 'equipment_hint_conflict'
-  error.statusCode = 422
-  return error
-}
-
-function logDiscordModelAttempt(attempt) {
-  const usage = attempt?.usage && typeof attempt.usage === 'object'
-    ? {
-        inputTokens: toTelemetryNumber(attempt.usage.inputTokens),
-        cachedInputTokens: toTelemetryNumber(attempt.usage.cachedInputTokens),
-        outputTokens: toTelemetryNumber(attempt.usage.outputTokens),
-        reasoningTokens: toTelemetryNumber(attempt.usage.reasoningTokens),
-        totalTokens: toTelemetryNumber(attempt.usage.totalTokens),
-      }
-    : null
-
-  console.info('[discord-gear-score-model]', {
-    stage: String(attempt?.stage || ''),
-    model: String(attempt?.model || ''),
-    reasoningEffort: String(attempt?.reasoningEffort || ''),
-    elapsedMs: toTelemetryNumber(attempt?.elapsedMs),
-    usage,
-  })
-}
-
-function toTelemetryNumber(value) {
-  const number = Number(value)
-  return Number.isFinite(number) && number >= 0 ? Math.trunc(number) : 0
 }

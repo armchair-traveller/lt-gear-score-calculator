@@ -4,13 +4,14 @@ import { renderGearSnapshot } from '@/utils/snapshot.js'
 export function useGearScoreSnapshot({
   gearType,
   pieceType,
+  lineEnchantLevels,
   selectedImage,
   statType,
   resultMode,
   results,
   getFinalUpgrade,
-  supportsInputEnchantLevel,
   getInputEnchantLevelNumber,
+  getInputEnchantLevelLabel,
   getProjectionEnchantLevel,
   hasRolledValue,
   getInputValue,
@@ -43,8 +44,7 @@ export function useGearScoreSnapshot({
       return 'Current'
     }
 
-    const level = supportsInputEnchantLevel(item) ? getInputEnchantLevelNumber(item) : 2
-    return `Lv.${level}`
+    return getInputEnchantLevelLabel()
   }
 
   function getSnapshotProjectedLevelLabel(item = gearType.value) {
@@ -57,8 +57,7 @@ export function useGearScoreSnapshot({
       return false
     }
 
-    return !supportsInputEnchantLevel(item)
-      || getInputEnchantLevelNumber(item) < getProjectionEnchantLevel(item)
+    return Boolean(lineEnchantLevels.value) || getInputEnchantLevelNumber(item) < getProjectionEnchantLevel(item)
   }
 
   function getSnapshotItemName() {
@@ -81,7 +80,7 @@ export function useGearScoreSnapshot({
       const row = results.value.individual[index]
 
       const line = {
-        stat,
+        stat: lineEnchantLevels.value ? `${getInputEnchantLevelLabel(index)} ${stat}` : stat,
         value: formatStatValue(getInputValue(index), stat),
         currentMetric: metricMode === 'rating' ? `${row.DI}%` : `${row.percent}%`,
       }
@@ -228,9 +227,7 @@ export function useGearScoreSnapshot({
   function getSnapshotFilename() {
     const finalUpgrade = hasSnapshotProjection() ? getFinalUpgrade(gearType.value) : ''
     const metricMode = resultMode.value === 'rating' ? 'rating' : 'score'
-    const levelContext = supportsInputEnchantLevel(gearType.value)
-      ? `lv-${getInputEnchantLevelNumber(gearType.value)}`
-      : 'current'
+    const levelContext = getSnapshotCurrentLevelLabel()
     const now = new Date()
     const date = [
       now.getFullYear(),

@@ -1,17 +1,21 @@
 import gears, {
+  getBaseEnchantLevel,
   getFinalUpgrade,
+  getGearCategories,
   getGearImageKey,
   getGearPieceNames,
   getProjectionEnchantLevel,
+  normalizeInputEnchantLevel,
+  supportsInputEnchantLevel,
+  titleOnlyGearCategories,
 } from '../../utils/gear.js'
 import tiers from '../../utils/tiers.js'
 import {
   defaultOddsEnchantMethod,
-  inputEnchantGearTypes,
   repeatableStats,
 } from './data.js'
-import { formatStatValue } from './helpers.js'
-import { buildGearImageImportInputs } from './gear-image-import-inputs.js'
+import { formatEnchantLevel, formatStatValue } from './helpers.js'
+import { buildGearImageImportInputs, getImportLineLevels, getImportRollContext } from './gear-image-import-inputs.js'
 import {
   calculateGearScore,
   getDefaultQualityTargetPercent,
@@ -20,7 +24,6 @@ import {
 } from './score-calculation.js'
 import { encodeShareState, getShareParams } from './share-url.js'
 
-const excludedGearCategories = new Set(['[5000] Accessories', '[4000] Weapon'])
 const maximumGearLines = 5
 
 export class GearEvaluationError extends Error {
@@ -39,7 +42,8 @@ export function evaluateImportedGear(importResult, { calculatorPath = '/' } = {}
   const pieceType = importResult.pieceType
   const item = gears[gearType]?.[pieceType]
   const tierEquivalence = item ? tiers[gearType]?.[item.Type] : null
-  if (!item || !tierEquivalence || excludedGearCategories.has(gearType)) {
+  const missingTitle = titleOnlyGearCategories.includes(gearType) && (equipment.source !== 'image' || !importResult.itemName)
+  if (!item || !tierEquivalence || missingTitle) {
     throw new GearEvaluationError(
       'equipment_unsupported',
       'That equipment is not supported by the gear-score calculator.',
@@ -54,26 +58,29 @@ export function evaluateImportedGear(importResult, { calculatorPath = '/' } = {}
 
   const activeLines = getActiveImportLines(importResult.lines)
   validateImportLines(activeLines, item)
-  const inputEnchantLevel = getInputEnchantLevelNumber(
-    gearType,
-    item,
-    importResult.inputEnchantLevel,
-  )
-  validateImportValues(activeLines, gearType, item, inputEnchantLevel)
+  const lineEnchantLevels = getImportLineLevels(importResult)
+  const inputEnchantLevel = lineEnchantLevels
+    ? Math.max(...lineEnchantLevels)
+    : normalizeInputEnchantLevel(gearType, importResult.inputEnchantLevel)
+  const baseLevel = getBaseEnchantLevel(gearType)
+  const inputUpgradeCount = inputEnchantLevel - baseLevel
+  const lineUpgradeCounts = lineEnchantLevels?.map(level => level - baseLevel)
+  validateImportValues(activeLines, item, line => (
+    lineUpgradeCounts && line.level >= baseLevel
+      ? normalizeInputEnchantLevel(gearType, line.level) - baseLevel
+      : inputUpgradeCount
+  ))
 
   const { statTypes, statInputs } = buildGearImageImportInputs(importResult.lines, item)
-  const futurePotentialMultiplier = getProjectionEnchantLevel(gearType) - 2
-  const inputUpgradeCount = supportsInputEnchantLevel(gearType, item)
-    ? inputEnchantLevel - 2
-    : 0
-  const remainingPotentialMultiplier = Math.max(
-    0,
-    futurePotentialMultiplier - inputUpgradeCount,
-  )
+  const rollContext = getImportRollContext(importResult)
+  const futurePotentialMultiplier = getProjectionEnchantLevel(gearType) - baseLevel
+  const remainingPotentialMultiplier = futurePotentialMultiplier - inputUpgradeCount
   const qualityTargetPercent = getDefaultQualityTargetPercent({ tierEquivalence })
   const { result, validStats } = calculateGearScore({
     gearType,
     item,
+    rollContext,
+    lineUpgradeCounts,
     tierEquivalence,
     statTypes,
     statInputs,
@@ -85,14 +92,15 @@ export function evaluateImportedGear(importResult, { calculatorPath = '/' } = {}
   })
   const projection = getProjectionSummary({
     gearType,
-    item,
     inputEnchantLevel,
+    lineEnchantLevels,
     result,
   })
   const snapshotPayload = buildEvaluationSnapshotPayload({
     gearType,
     pieceType,
     inputEnchantLevel,
+    lineEnchantLevels,
     statTypes,
     statInputs,
     result,
@@ -106,9 +114,11 @@ export function evaluateImportedGear(importResult, { calculatorPath = '/' } = {}
   })
   const shareParams = getShareParams({
     itemString,
+    statTypes,
+    rollContext,
     enchantLevel: inputEnchantLevel,
-    includeEnchantLevel:
-      supportsInputEnchantLevel(gearType, item) && inputEnchantLevel > 2,
+    lineEnchantLevels,
+    includeEnchantLevel: inputUpgradeCount > 0,
   })
   const shareQuery = shareParams.toString()
   const normalizedCalculatorPath = normalizeCalculatorPath(calculatorPath)
@@ -119,6 +129,7 @@ export function evaluateImportedGear(importResult, { calculatorPath = '/' } = {}
     equipment,
     itemType: item.Type,
     inputEnchantLevel,
+    lineEnchantLevels,
     statTypes,
     statInputs,
     lines: activeLines,
@@ -139,11 +150,7 @@ export function evaluateImportedGear(importResult, { calculatorPath = '/' } = {}
 }
 
 export function getSupportedEquipmentOptions() {
-  return Object.entries(gears).flatMap(([gearType]) => {
-    if (excludedGearCategories.has(gearType)) {
-      return []
-    }
-
+  return getGearCategories().flatMap(gearType => {
     return getGearPieceNames(gearType)
       .map((pieceType) => ({
         gearType,
@@ -156,20 +163,12 @@ export function getSupportedEquipmentOptions() {
 
 export function parseEquipmentOption(value) {
   const [gearType = '', pieceType = ''] = String(value || '').split('::')
-  return getGearPieceNames(gearType).includes(pieceType) && !excludedGearCategories.has(gearType)
+  return getGearPieceNames(gearType).includes(pieceType) && !titleOnlyGearCategories.includes(gearType)
     ? { gearType, pieceType }
     : null
 }
 
-export { getFinalUpgrade, getProjectionEnchantLevel }
-
-export function supportsInputEnchantLevel(gearType, item = null) {
-  const selectedItem = item || getFirstItem(gearType)
-  return inputEnchantGearTypes.includes(gearType)
-    && Object.values(selectedItem?.Stats || {}).some(
-      (stat) => Array.isArray(stat.Potential) && Number(stat.Potential[0]) > 0,
-    )
-}
+export { getFinalUpgrade, getProjectionEnchantLevel, supportsInputEnchantLevel }
 
 function requireResolvedEquipment(importResult) {
   const equipment = importResult?.equipment
@@ -264,15 +263,12 @@ function validateImportLines(lines, item) {
   }
 }
 
-function validateImportValues(lines, gearType, item, inputEnchantLevel) {
-  const upgradeCount = supportsInputEnchantLevel(gearType, item)
-    ? inputEnchantLevel - 2
-    : 0
+function validateImportValues(lines, item, getUpgradeCount) {
   const invalidLines = lines
     .map((line, index) => {
       const statInfo = item.Stats[line.stat]
       const value = Number(line.value)
-      const maxValue = getFinalStatValue(statInfo, upgradeCount)
+      const maxValue = getFinalStatValue(statInfo, getUpgradeCount(line))
       return isStatValueOverMax(statInfo, value, maxValue)
         ? {
             index,
@@ -297,27 +293,10 @@ function validateImportValues(lines, gearType, item, inputEnchantLevel) {
   }
 }
 
-function getInputEnchantLevelNumber(gearType, item, value) {
-  if (!supportsInputEnchantLevel(gearType, item)) {
-    return 2
-  }
-
-  const parsed = parseInt(value)
-  const maxLevel = getProjectionEnchantLevel(gearType)
-  return Number.isFinite(parsed)
-    ? Math.min(Math.max(parsed, 2), maxLevel)
-    : 2
-}
-
-function getProjectionSummary({ gearType, item, inputEnchantLevel, result }) {
+function getProjectionSummary({ gearType, inputEnchantLevel, lineEnchantLevels, result }) {
   const finalUpgrade = getFinalUpgrade(gearType)
   const finalEnchantLevel = getProjectionEnchantLevel(gearType)
-  const available =
-    Boolean(finalUpgrade)
-    && (
-      !supportsInputEnchantLevel(gearType, item)
-      || inputEnchantLevel < finalEnchantLevel
-    )
+  const available = Boolean(lineEnchantLevels) || inputEnchantLevel < finalEnchantLevel
 
   return {
     available,
@@ -334,13 +313,14 @@ function buildEvaluationSnapshotPayload({
   gearType,
   pieceType,
   inputEnchantLevel,
+  lineEnchantLevels,
   statTypes,
   statInputs,
   result,
   projection,
 }) {
   const currentLevelLabel = getFinalUpgrade(gearType)
-    ? `Lv.${inputEnchantLevel}`
+    ? formatEnchantLevel(inputEnchantLevel, lineEnchantLevels)
     : 'Current'
   const lines = statTypes.flatMap((stat, index) => {
     const inputValue = Number(statInputs[index])
@@ -350,7 +330,7 @@ function buildEvaluationSnapshotPayload({
 
     const row = result.individual[index]
     const line = {
-      stat,
+      stat: lineEnchantLevels ? `Lv.${lineEnchantLevels[index]} ${stat}` : stat,
       value: formatStatValue(inputValue, stat),
       currentMetric: `${row.percent}%`,
     }
@@ -404,14 +384,4 @@ function formatPotentialLineMetric(row) {
 function normalizeCalculatorPath(path) {
   const normalized = String(path || '/').replace(/\/+$/, '')
   return normalized || '/'
-}
-
-function getFirstItem(gearType) {
-  const category = gears[gearType]
-  if (!category) {
-    return null
-  }
-
-  const [pieceType] = getGearPieceNames(gearType)
-  return category[pieceType]
 }

@@ -96,8 +96,8 @@ test('Node snapshot renderer creates a PNG and resolves a known local item asset
   for (const piece of ['Direct', 'Hybrid', 'Summon', 'Stone']) {
     const url = getGearSnapshotItemAssetUrl(`${piece}_sLv10.png`)
     const image = await loadImage(url.pathname)
-    assert.equal(image.width, 32)
-    assert.equal(image.height, 32)
+    assert.equal(image.width, 128)
+    assert.equal(image.height, 128)
   }
   assert.equal(getGearSnapshotItemAssetUrl('../background.png'), null)
 

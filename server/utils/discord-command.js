@@ -1,4 +1,4 @@
-import gears, { getGearPieceNames, legacyGearCategories } from '../../app/utils/gear.js'
+import gears, { getGearPieceNames, legacyGearCategories, titleOnlyGearCategories } from '../../app/utils/gear.js'
 
 export const discordInteractionType = Object.freeze({
   ping: 1,
@@ -23,9 +23,8 @@ export const discordMessageFlags = Object.freeze({
 
 export const gearScoreCommandName = 'gear-score'
 
-const excludedGearCategories = new Set(['[5000] Accessories', '[4000] Weapon'])
 const hiddenEquipmentChoiceCategories = new Set([
-  ...excludedGearCategories,
+  ...titleOnlyGearCategories,
   ...legacyGearCategories,
 ])
 const choiceSeparator = '::'
@@ -52,7 +51,7 @@ export function decodeDiscordEquipmentChoice(value, gearCatalog = gears) {
   const [gearType, pieceType, ...remainder] = String(value || '').split(choiceSeparator)
   if (
     remainder.length
-    || excludedGearCategories.has(gearType)
+    || titleOnlyGearCategories.includes(gearType)
     || !getGearPieceNames(gearType, gearCatalog).includes(pieceType)
   ) {
     return null

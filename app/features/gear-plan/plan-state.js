@@ -12,10 +12,12 @@ import {
   parseShareState,
 } from '../gear-score/share-url.js'
 import {
+  getStatUpgradeRange,
   normalizeStatValue,
 } from '../gear-score/score-calculation.js'
 import {
   createEmptyGearPlan,
+  parseGearPlanSnapshot,
   parseGearPlanStrict,
 } from './plan-validation.js'
 
@@ -37,7 +39,7 @@ export function readStoredGearPlan(storage = globalThis.localStorage) {
 }
 
 export function writeStoredGearPlan(plan, storage = globalThis.localStorage) {
-  const canonicalPlan = parseGearPlanStrict(plan)
+  const canonicalPlan = parseGearPlanSnapshot(plan)
   storage.setItem(gearPlanStorageKey, JSON.stringify(canonicalPlan))
   return canonicalPlan
 }
@@ -96,6 +98,7 @@ export function projectGearPlanEntry({
   statType,
   statInput,
   currentUpgradeCount,
+  lineUpgradeCounts,
 }) {
   const slot = getGearPlanSlot(gearType, pieceType)
   const item = gears[gearType]?.[pieceType]
@@ -103,7 +106,6 @@ export function projectGearPlanEntry({
     return null
   }
 
-  const remainingUpgrades = Math.max(0, slot.upgradeCount - currentUpgradeCount)
   return sanitizeGearPlanEntry({
     gearType,
     pieceType,
@@ -111,8 +113,10 @@ export function projectGearPlanEntry({
     statInput: statType.map((stat, index) => {
       const statInfo = item.Stats[stat]
       const value = Number(statInput[index])
+      const applied = lineUpgradeCounts?.[index] ?? currentUpgradeCount
+      const [, remainingGain] = getStatUpgradeRange(statInfo, applied, slot.upgradeCount)
       return Number.isFinite(value) && value > 0
-        ? normalizeStatValue(statInfo, value + (statInfo?.Potential?.[1] ?? 0) * remainingUpgrades)
+        ? normalizeStatValue(statInfo, value + remainingGain)
         : 0
     }),
   })
@@ -134,7 +138,7 @@ export function sanitizeGearPlan(value) {
 
   const occupied = new Set()
   for (const entry of Object.values(value.slots)) {
-    const canonicalEntry = sanitizeGearPlanEntry(entry)
+    const canonicalEntry = sanitizeGearPlanEntry(entry, parseGearPlanSnapshot)
     if (!canonicalEntry) {
       continue
     }
@@ -149,10 +153,10 @@ export function sanitizeGearPlan(value) {
   return plan
 }
 
-export function sanitizeGearPlanEntry(entry) {
+export function sanitizeGearPlanEntry(entry, parse = parseGearPlanStrict) {
   try {
     const slotId = getGearPlanSlotId(entry?.gearType, entry?.pieceType)
-    const plan = parseGearPlanStrict({
+    const plan = parse({
       version: 1,
       slots: { [slotId]: entry },
     })
@@ -195,7 +199,7 @@ export function parseGearPlanShare(value) {
         pieceType: parsed.pieceName,
         statType: parsed.statNames,
         statInput: parsed.statValues,
-      })
+      }, parseGearPlanSnapshot)
       if (!entry) {
         throw new Error('Invalid plan entry')
       }
@@ -205,7 +209,7 @@ export function parseGearPlanShare(value) {
     }
 
     return {
-      plan: parseGearPlanStrict(plan),
+      plan: parseGearPlanSnapshot(plan),
       error: '',
     }
   }

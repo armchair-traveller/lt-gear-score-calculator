@@ -35,8 +35,6 @@ const {
   setEditorInput,
   getEditorMaxValue,
   getEditorLineMaxSummaryText,
-  getEditorLineMaxPercentText,
-  getEditorLineMaxPercentClass,
   isEditorInputOverMax,
   saveEditor,
   copySelectedGearLink,
@@ -64,7 +62,7 @@ function getBreakdownScale(value) {
           <SheetHeader class="border-b bg-surface-raised px-5 py-4 pr-14">
           <div class="flex min-w-0 items-center gap-3">
             <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-warning-border bg-warning-surface">
-              <img class="size-10" :src="selectedSlot.image" alt="">
+              <img class="gear-sprite size-10" :src="selectedSlot.image" alt="">
             </span>
             <div class="min-w-0">
               <SheetTitle class="truncate">{{ selectedSlot.pieceType }} {{ selectedSlot.gearType }}</SheetTitle>
@@ -172,8 +170,6 @@ function getBreakdownScale(value) {
                 :get-stat-step="getStatStep"
                 :get-max-value="getEditorMaxValue"
                 :get-line-max-summary-text="getEditorLineMaxSummaryText"
-                :get-line-max-percent-text="getEditorLineMaxPercentText"
-                :get-line-max-percent-class="getEditorLineMaxPercentClass"
                 :is-input-over-max="isEditorInputOverMax"
                 :is-stat-selected-on-other-line="isEditorStatSelectedOnOtherLine"
                 @select-stat="selectEditorStat"

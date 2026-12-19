@@ -1,6 +1,33 @@
+import { getBaseEnchantLevel, normalizeInputEnchantLevel } from '../../utils/gear.js'
 import { decimalStats, repeatableStats } from './data.js'
 
 const maximumGearLines = 5
+
+// Use the same physical slots as the value importer. A skipped row disappears,
+// while an untouched Lv.1 option reserves its slot without making a mix.
+export function getImportLineLevels({ gearType, lines }) {
+  const base = getBaseEnchantLevel(gearType)
+  const levels = getImportSlotLines(lines).map(line => (
+    !line?.ignored && line?.level >= base
+      ? normalizeInputEnchantLevel(gearType, line.level)
+      : null
+  ))
+  const active = levels.filter(Boolean)
+  if (new Set(active).size < 2) return null
+  const highest = Math.max(...active)
+  return Array.from({ length: maximumGearLines }, (_, i) => levels[i] ?? highest)
+}
+
+export function getImportRollContext(importResult) {
+  if (!importResult) return null
+  const seededStats = getImportSlotLines(importResult.lines).filter(isUnenchantedPlaceholder).map(line => line.stat)
+  if (!importResult.optionType && !seededStats.length) return null
+  return {
+    optionType: importResult.optionType,
+    itemName: importResult.itemName,
+    seededStats,
+  }
+}
 
 export function buildGearImageImportInputs(lines, item) {
   const options = Object.keys(item?.Stats ?? {})

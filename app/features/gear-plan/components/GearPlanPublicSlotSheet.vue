@@ -73,7 +73,7 @@ onBeforeUnmount(() => clearTimeout(copyTimeout))
         <SheetHeader class="border-b bg-surface-raised px-5 py-4 pr-14">
           <div class="flex min-w-0 items-center gap-3">
             <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-warning-border bg-warning-surface">
-              <img class="size-10" :src="slot.image" alt="">
+              <img class="gear-sprite size-10" :src="slot.image" alt="">
             </span>
             <div class="min-w-0">
               <SheetTitle class="truncate">{{ slot.pieceType }}</SheetTitle>

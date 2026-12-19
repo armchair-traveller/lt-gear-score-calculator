@@ -11,6 +11,7 @@ import {
   GearPlanValidationError,
   gearPlanValidationCode,
   gearPlanValidationMessage,
+  parseGearPlanSnapshot,
   parseGearPlanStrict,
 } from '../../app/features/gear-plan/plan-validation.js'
 import { gearPlan } from '../db/gear-plan-schema.js'
@@ -395,7 +396,7 @@ export function formatGearPlanSnapshot(row) {
     }
   }
 
-  const plan = parseGearPlanStrict(row.plan)
+  const plan = parseGearPlanSnapshot(row.plan)
   if (row.schemaVersion !== plan.version) {
     throw new TypeError('Stored planner schema version does not match its payload.')
   }

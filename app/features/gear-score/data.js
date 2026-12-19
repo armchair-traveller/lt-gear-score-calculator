@@ -4,10 +4,8 @@ export const repeatableStats = ['Other (Non-damaging)']
 
 export const qualityOddsGearTypes = ['[sLv10] Weapons', '[sLv5] Accessories', '[9999] Armor', '[9000] Accessories', '[8000] Weapons']
 
-export const inputEnchantGearTypes = qualityOddsGearTypes
-
 export const defaultOddsEnchantMethod = 'standard'
-export const platinumHammerElyValue = 150_000_000
+export const tradeabilityLabels = { untradeable: 'Untradeable', tradable: 'Tradable' }
 
 const qualityTargetPresetValues = {
   '[sLv5] Accessories': [75, 80, 85],
@@ -70,7 +68,20 @@ export function supportsSpecialOddsEnchant(gearType) {
   return /^\[sLv\d+\]/i.test(gearType)
 }
 
-export function getOddsEnchantMethodOptions(gearType) {
+export function getOddsEnchantMethodOptions(gearType, profile) {
+  if (profile) {
+    // Keep Super first when available. The item profile determines which
+    // buttons exist, including Special-only legendary equipment.
+    return ['standard', 'normal', 'special'].flatMap(value => {
+      const recipe = profile.methods[value]
+      if (!recipe) return []
+      const { successRate, ely, hammers } = recipe
+      return [{
+        value, label: oddsEnchantMethods[value].label, successRate,
+        costsByTradeability: { [profile.tradeability]: { ely, hammers } },
+      }]
+    })
+  }
   const mainMethods = [
     oddsEnchantMethods.standard,
     oddsEnchantMethods.normal,
@@ -81,17 +92,10 @@ export function getOddsEnchantMethodOptions(gearType) {
     : mainMethods
 }
 
-export function getOddsEnchantMethod(gearType, method) {
-  const selected = oddsEnchantMethods[method]
-
-  if (!selected || (selected.value === 'special' && !supportsSpecialOddsEnchant(gearType))) {
-    return oddsEnchantMethods[defaultOddsEnchantMethod]
-  }
-
-  return selected
+export function getOddsEnchantMethod(gearType, method, profile) {
+  const options = getOddsEnchantMethodOptions(gearType, profile)
+  return options.find(option => option.value === method) ?? options[0]
 }
-
-export const ratingScale = 1000
 
 export const tierGuideRows = [
   {

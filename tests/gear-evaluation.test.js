@@ -7,13 +7,11 @@ import {
   getSupportedEquipmentOptions,
   parseEquipmentOption,
 } from '../app/features/gear-score/gear-evaluation.js'
-import { normalizeExtraction } from '../server/utils/gear-image-import.js'
+import { resolveTooltip } from '../app/features/gear-score/screenshot/resolve.js'
 
 const chestplateExtraction = {
   gearType: '[9999] Armor',
   pieceType: 'Chestplate',
-  equipmentVisible: true,
-  confidence: 0.99,
   lines: [
     createLine('Lv. 5 Dual Maximum Damage +117 [70%]', 'Dual Maximum Damage', 117, 70),
     createLine('Lv. 5 Basic Stats +9% [32%]', 'Basic Stats', 9, 32),
@@ -34,12 +32,8 @@ const chestplateExtraction = {
 }
 
 test('scores a fully upgraded chestplate against its Lv.5 rating cap', () => {
-  const imported = normalizeExtraction(
-    chestplateExtraction,
-    '[9999] Armor',
-    'Chestplate',
-    gears,
-    { hintProvided: false },
+  const imported = resolveTooltip(
+    { item: chestplateExtraction, lines: chestplateExtraction.lines },
   )
   const evaluation = evaluateImportedGear(imported)
 
@@ -69,12 +63,9 @@ test('scores a fully upgraded chestplate against its Lv.5 rating cap', () => {
 })
 
 test('preserves an unenchanted screenshot row as a zero-value quality-odds slot', () => {
-  const imported = normalizeExtraction(
+  const imported = resolveTooltip(
     {
-      gearType: '[9999] Armor',
-      pieceType: 'Helmet',
-      equipmentVisible: true,
-      confidence: 0.99,
+      item: { gearType: '[9999] Armor', pieceType: 'Helmet' },
       lines: [
         createLine('Lv. 5 Attack / Elemental Intensity +245 [74%]', 'Attack / Elemental Intensity', 245, 74),
         createLine('Lv. 5 Dual Accuracy +211 [91%]', 'Dual Accuracy', 211, 91),
@@ -83,10 +74,6 @@ test('preserves an unenchanted screenshot row as a zero-value quality-odds slot'
         createLine('Lv. 5 Dual Critical Damage +129 [77%]', 'Dual Critical Damage', 129, 77),
       ],
     },
-    '[9999] Armor',
-    'Helmet',
-    gears,
-    { hintProvided: false },
   )
   const evaluation = evaluateImportedGear(imported)
 
@@ -111,12 +98,9 @@ test('preserves an unenchanted screenshot row as a zero-value quality-odds slot'
 })
 
 test('applies the supplied Glasses rows in source order and keeps Luck as non-damaging', () => {
-  const imported = normalizeExtraction(
+  const imported = resolveTooltip(
     {
-      gearType: '[9000] Accessories',
-      pieceType: 'Glasses',
-      equipmentVisible: true,
-      confidence: 0.99,
+      item: { gearType: '[9000] Accessories', pieceType: 'Glasses' },
       lines: [
         createLine(
           'Lv. 2 Attack / Elemental Intensity +84 [55%]',
@@ -125,11 +109,7 @@ test('applies the supplied Glasses rows in source order and keeps Luck as non-da
           55,
           2,
         ),
-        {
-          ...createLine('Lv. 1 Luck +1', 'Luck', 1, 0, 1),
-          ignored: true,
-          ignoreReason: 'Unenchanted placeholder',
-        },
+        createLine('Lv. 1 Luck +1', 'Luck', 1, 0, 1),
         createLine(
           'Lv. 2 Attack / Elemental Intensity +9% [81%]',
           'Attack / Elemental Intensity',
@@ -141,10 +121,6 @@ test('applies the supplied Glasses rows in source order and keeps Luck as non-da
         createLine('Lv. 2 Dual Accuracy +39 [45%]', 'Dual Accuracy', 39, 45, 2),
       ],
     },
-    '[9000] Accessories',
-    'Glasses',
-    gears,
-    { hintProvided: false },
   )
   const evaluation = evaluateImportedGear(imported)
 
@@ -169,15 +145,8 @@ test('applies the supplied Glasses rows in source order and keeps Luck as non-da
 })
 
 test('rejects provisional equipment identity rather than silently scoring it', () => {
-  const imported = normalizeExtraction(
-    {
-      ...chestplateExtraction,
-      equipmentVisible: false,
-    },
-    '[9999] Armor',
-    'Chestplate',
-    gears,
-    { hintProvided: false },
+  const imported = resolveTooltip(
+    { lines: chestplateExtraction.lines },
   )
 
   assert.throws(
@@ -189,17 +158,13 @@ test('rejects provisional equipment identity rather than silently scoring it', (
 })
 
 test('rejects active lines that still need OCR review', () => {
-  const imported = normalizeExtraction(
+  const imported = resolveTooltip(
     {
-      ...chestplateExtraction,
+      item: chestplateExtraction,
       lines: [
         createLine('Lv. 5 Basic Stats +2401 [92%]', 'Basic Stats', 2401, 92),
       ],
     },
-    '[9999] Armor',
-    'Chestplate',
-    gears,
-    { hintProvided: false },
   )
 
   assert.throws(
@@ -249,18 +214,14 @@ test('rejects duplicate offensive stats but allows repeatable non-damaging lines
 })
 
 test('preserves and rejects more than five active screenshot lines', () => {
-  const imported = normalizeExtraction(
+  const imported = resolveTooltip(
     {
-      ...chestplateExtraction,
+      item: chestplateExtraction,
       lines: [
         ...chestplateExtraction.lines,
         createLine('Lv. 5 Other +1', 'Other', 1, 0),
       ],
     },
-    '[9999] Armor',
-    'Chestplate',
-    gears,
-    { hintProvided: false },
   )
 
   assert.equal(imported.lines.length, 6)
@@ -326,13 +287,12 @@ test('exposes all 27 supported equipment hints with reversible values', () => {
 
 function createLine(rawText, statText, value, rollPercent, level = 5) {
   return {
-    rawText,
     level,
-    statText,
+    label: statText,
     value,
-    rollPercent,
-    ignored: false,
-    ignoreReason: '',
+    percent: /\+[\d.]+%/.test(rawText),
+    decimal: /\+\d+\.\d/.test(rawText),
+    rollPercent: rollPercent || null,
   }
 }
 
@@ -381,13 +341,10 @@ test('sLv10 Hybrid projections match the same item at intermediate and final lev
 test('recognizes Lv.5 rolls on sLv10 weapons and stones using their distinct caps', () => {
   for (const [pieceType, cap] of [['Direct', 339], ['Hybrid', 339], ['Summon', 339], ['Stone', 209]]) {
     const gearType = '[sLv10] Weapons'
-    const imported = normalizeExtraction({
-      gearType,
-      pieceType,
-      equipmentVisible: true,
-      confidence: 0.99,
-      lines: [createLine(`Lv. 5 Maximum Damage +${cap} [100%]`, 'Maximum Damage', cap, 100)],
-    }, gearType, pieceType, gears)
+    const imported = resolveTooltip({
+      item: { gearType, pieceType },
+      lines: [createLine(`Lv. 5 Dual Maximum Damage +${cap} [100%]`, 'Dual Maximum Damage', cap, 100)],
+    })
     const evaluation = evaluateImportedGear(imported)
 
     assert.equal(evaluation.inputEnchantLevel, 5)

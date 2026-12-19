@@ -392,6 +392,10 @@
     background: var(--parade-projection-bg);
   }
 
+  .gear-sprite {
+    @apply shrink-0 object-contain;
+  }
+
   .parade-item-well {
     @apply border-2 border-warning-border;
     background: var(--parade-item-well-bg);

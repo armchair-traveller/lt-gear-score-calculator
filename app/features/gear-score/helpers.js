@@ -1,7 +1,4 @@
-import {
-  decimalStats,
-  ratingScale,
-} from './data.js'
+import { decimalStats } from './data.js'
 
 export function createEmptyIndividualResult() {
   return {
@@ -49,12 +46,18 @@ export function formatRange(minValue, maxValue, stat) {
   return minText === maxText ? minText : `${minText} ~ ${maxText}`
 }
 
+export function formatEnchantLevel(level, lineLevels) {
+  return lineLevels ? `Lv.${Math.min(...lineLevels)}–${Math.max(...lineLevels)}` : `Lv.${level}`
+}
+
 export function formatProbability(probability) {
   if (probability <= 0) {
     return '0%'
   }
 
   const percent = probability * 100
+  if (percent < 0.0001) return '<0.0001%'
+  if (percent > 99.9 && probability < 1) return '>99.9%'
   if (percent >= 10) {
     return percent.toFixed(1) + '%'
   }
@@ -87,23 +90,6 @@ export function formatBaseRollSummary(methods, alreadyComplete = false) {
   )
 
   return `Up to ${groups.join(' · ')}`
-}
-
-export function getRollDistribution(minRoll, maxRoll, step, maxValue, maxDI) {
-  const buckets = new Map()
-  const rollCount = Math.max(1, Math.round((maxRoll - minRoll) / step) + 1)
-
-  for (let i = 0; i < rollCount; i++) {
-    const rollValue = Math.min(maxRoll, minRoll + (i * step))
-    const rating = rollValue / maxValue * maxDI
-    const score = Math.round(rating * ratingScale)
-    buckets.set(score, (buckets.get(score) || 0) + 1)
-  }
-
-  return Array.from(buckets, ([score, count]) => ({
-    score,
-    probability: count / rollCount,
-  }))
 }
 
 export function clamp(value, min, max) {
@@ -162,6 +148,22 @@ export function getRollStatusClass(status) {
   return classes[status] ?? ''
 }
 
+// The client rounds *both* arithmetic operations to float32 before casting
+// to an integer. Keep the operands in matching units (raw or both in tenths).
+export function getMaxRollPercent(value, maxValue, stat) {
+  // This slot stores a marker, not the actual stat's roll or denominator.
+  if (stat === 'Other (Non-damaging)') return null
+
+  const roll = Number(value)
+  const max = Number(maxValue)
+  if (!Number.isFinite(roll) || !Number.isFinite(max) || roll <= 0 || max <= 0) {
+    return null
+  }
+
+  const ratio = Math.fround(roll / max)
+  return Math.trunc(clamp(Math.fround(ratio * 100), 1, 100))
+}
+
 export function formatMaxRollPercent(percent) {
   return Number.isFinite(percent) ? `${Math.floor(percent)}%` : ''
 }
@@ -169,9 +171,6 @@ export function formatMaxRollPercent(percent) {
 export function getMaxRollPercentClass(percent) {
   if (!Number.isFinite(percent)) {
     return ''
-  }
-  if (percent > 100) {
-    return 'text-destructive'
   }
   if (percent < 70) {
     return 'text-muted-foreground'
