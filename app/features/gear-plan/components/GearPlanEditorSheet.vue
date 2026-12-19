@@ -42,6 +42,22 @@ const {
   getStatStep,
 } = useGearPlanContext()
 
+// A saved variant can replace the ranking row that opened this sheet.
+let opener
+watch(editorOpen, (open) => {
+  if (open) opener = document.activeElement
+})
+
+function restoreSlotFocus(event) {
+  const target = opener?.isConnected && opener !== document.body
+    ? opener
+    : document.getElementById(`planner-slot-${selectedSlot.value?.position}`)
+  if (target) {
+    event.preventDefault()
+    target.focus()
+  }
+}
+
 function getBreakdownScale(value) {
   if (!editorResult.value.opportunityDI) {
     return 0
@@ -55,6 +71,7 @@ function getBreakdownScale(value) {
   <Sheet v-model:open="editorOpen">
     <SheetContent
       side="right"
+      @close-auto-focus="restoreSlotFocus"
       class="gap-0 p-0 data-[side=right]:!w-full sm:data-[side=right]:!max-w-none md:data-[side=right]:!w-[640px]"
     >
       <template v-if="selectedSlot">
@@ -67,7 +84,7 @@ function getBreakdownScale(value) {
             <div class="min-w-0">
               <SheetTitle class="truncate">{{ selectedSlot.pieceType }} {{ selectedSlot.gearType }}</SheetTitle>
               <SheetDescription>
-                Final values / optimal max-penta
+                Enter the values of your fully upgraded piece.
               </SheetDescription>
             </div>
           </div>
@@ -86,6 +103,8 @@ function getBreakdownScale(value) {
               v-if="!isSharedPreview && editorVariants.length > 1"
               type="single"
               variant="outline"
+              :spacing="1"
+              class="flex-wrap"
               :aria-label="`${selectedSlot.position} type`"
               :model-value="selectedSlot.id"
               @update:model-value="selectEditorVariant"
@@ -99,42 +118,42 @@ function getBreakdownScale(value) {
               </ToggleGroupItem>
             </ToggleGroup>
 
-            <div class="grid grid-cols-3 gap-2">
-              <div class="parade-metric p-3">
+            <div class="grid min-w-0 grid-cols-3 gap-2">
+              <div class="parade-metric p-2 sm:p-3">
                 <div class="flex items-center gap-2 text-xs text-muted-foreground">
-                  <GaugeIcon class="size-3.5" />
+                  <GaugeIcon class="hidden size-3.5 sm:inline" />
                   Current DI
                 </div>
                 <MotionValue
                   :motion-key="editorResult.currentDI.toFixed(2)"
                   as="div"
-                  class="motion-tabular mt-1 text-xl font-semibold"
+                  class="motion-tabular mt-1 text-base font-bold sm:text-xl"
                 >
                   {{ editorResult.currentDI.toFixed(2) }}%
                 </MotionValue>
               </div>
-              <div class="parade-metric p-3">
+              <div class="parade-metric p-2 sm:p-3">
                 <div class="flex items-center gap-2 text-xs text-muted-foreground">
-                  <TargetIcon class="size-3.5" />
+                  <TargetIcon class="hidden size-3.5 sm:inline" />
                   Benchmark
                 </div>
                 <MotionValue
                   :motion-key="editorResult.benchmarkDI.toFixed(2)"
                   as="div"
-                  class="motion-tabular mt-1 text-xl font-semibold"
+                  class="motion-tabular mt-1 text-base font-bold sm:text-xl"
                 >
                   {{ editorResult.benchmarkDI.toFixed(2) }}%
                 </MotionValue>
               </div>
-              <div class="rounded-2xl border border-warning-border bg-warning-surface p-3">
+              <div class="rounded-2xl border border-warning-border bg-warning-surface p-2 sm:p-3">
                 <div class="flex items-center gap-2 text-xs text-muted-foreground">
-                  <TrendingUpIcon class="size-3.5" />
+                  <TrendingUpIcon class="hidden size-3.5 sm:inline" />
                   Potential
                 </div>
                 <MotionValue
                   :motion-key="editorResult.opportunityDI.toFixed(2)"
                   as="div"
-                  class="motion-tabular mt-1 text-xl font-semibold"
+                  class="motion-tabular mt-1 text-base font-bold sm:text-xl"
                   :class="getGearPlanOpportunityTextClass(editorResult.opportunityDI)"
                 >
                   {{ editorResult.opportunityDI.toFixed(2) }}%
@@ -143,7 +162,7 @@ function getBreakdownScale(value) {
             </div>
 
             <section class="grid gap-2">
-              <div class="flex items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-3">
                 <h3 class="text-sm font-semibold">Final enchant lines</h3>
                 <div class="flex items-center gap-2">
                   <span class="motion-tabular text-xs text-muted-foreground">{{ editorResult.filledLineCount }} / 5 lines</span>
@@ -153,7 +172,7 @@ function getBreakdownScale(value) {
                       variant="outline"
                       :class="getGearPlanLineStatusClass(editorResult.lineStatus)"
                     >
-                      <CheckCircle2Icon v-if="editorResult.lineStatus === 'penta'" class="size-3.5" />
+                      <CheckCircle2Icon v-if="editorResult.lineStatus === 'penta'" class="hidden size-3.5 sm:inline" />
                       {{ getLineStatusLabel(editorResult) }}
                     </Badge>
                   </Transition>
@@ -208,7 +227,7 @@ function getBreakdownScale(value) {
             </section>
 
             <section class="grid gap-2">
-              <h3 class="text-sm font-semibold">Optimal max-penta benchmark</h3>
+              <h3 class="text-sm font-semibold">Optimal five-line benchmark</h3>
               <div class="flex flex-wrap gap-1.5">
                 <Badge
                   v-for="stat in selectedSlot.item.Optimal"

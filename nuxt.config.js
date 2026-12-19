@@ -37,9 +37,16 @@ export default defineNuxtConfig({
         ignore: [
           'background.png',
           'hammer.png',
+          'priring-faces.png',
+          'priring/**',
           'Icon_*.png',
           'Note_*.png',
         ],
+      },
+      {
+        baseName: 'snapshot-display',
+        dir: '../node_modules/@fontsource/fredoka/files',
+        pattern: 'fredoka-latin-600-normal.woff2',
       },
       {
         baseName: 'snapshot-fonts',
@@ -65,9 +72,7 @@ export default defineNuxtConfig({
       },
       title: 'LaTale Enchant Calculator',
       link: [
-        { rel: 'icon', href: '/favicon.ico' },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        { rel: 'icon', href: '/cool_priring.png' },
       ],
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },

@@ -1,17 +1,20 @@
 <script setup>
+import { cn } from '@/lib/utils'
 import { useMediaQuery } from '@vueuse/core'
 import {
-  ArrowLeftIcon,
+  BackpackIcon,
+  BookOpenIcon,
+  CalculatorIcon,
   CheckIcon,
   CircleAlertIcon,
   ClipboardIcon,
   CloudDownloadIcon,
   CloudIcon,
   CloudUploadIcon,
+  CrownIcon,
   LaptopIcon,
   LoaderCircleIcon,
   MoreHorizontalIcon,
-  PlusIcon,
   RotateCcwIcon,
   ShieldAlertIcon,
   TrendingUpIcon,
@@ -22,7 +25,7 @@ import {
 } from '@/features/gear-plan/status-styles.js'
 
 useHead({
-  title: 'Planner · LaTale Tools',
+  title: 'Gear Planner · LaTale Gear',
 })
 
 const gearPlan = useGearPlan()
@@ -218,7 +221,7 @@ function confirmDelete() {
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
-              <Button variant="ghost" size="icon" aria-label="Planner actions">
+              <Button variant="outline" size="icon" aria-label="Planner actions">
                 <MoreHorizontalIcon />
               </Button>
             </DropdownMenuTrigger>
@@ -264,7 +267,7 @@ function confirmDelete() {
       id="main-content"
       data-route-main="/plan"
       tabindex="-1"
-      class="parade-workspace grid gap-4"
+      class="parade-workspace grid gap-5"
     >
         <section
           v-if="planner.isSharedPreview"
@@ -280,7 +283,6 @@ function confirmDelete() {
           <div class="flex flex-wrap gap-2">
             <Button variant="outline" as-child>
               <NuxtLink to="/plan">
-                <ArrowLeftIcon />
                 My planner
               </NuxtLink>
             </Button>
@@ -301,16 +303,18 @@ function confirmDelete() {
           </div>
           <Button variant="outline" class="self-start sm:self-auto" as-child>
             <NuxtLink to="/plan">
-              <ArrowLeftIcon />
               My planner
             </NuxtLink>
           </Button>
         </section>
 
-        <section class="parade-card grid grid-cols-2 gap-3 rounded-[22px] border bg-card p-4 lg:grid-cols-[minmax(0,1fr)_repeat(3,minmax(140px,160px))] lg:items-stretch">
-          <div class="col-span-2 min-w-0 rounded-2xl border border-info-border bg-info-surface p-4 lg:col-span-1">
-            <div class="parade-metric-label">Best next upgrade</div>
-            <div class="min-h-28">
+        <section
+          v-if="planner.eligibleSlots.length"
+          class="parade-card grid grid-cols-3 items-center gap-3 rounded-[22px] p-4 lg:grid-cols-[minmax(0,1fr)_repeat(3,minmax(140px,160px))]"
+        >
+          <div class="col-span-3 min-w-0 rounded-2xl bg-info-surface p-4 lg:col-span-1">
+            <div class="text-sm font-semibold text-muted-foreground">Next upgrade</div>
+            <div class="mt-2">
               <Transition name="motion-swap" mode="out-in">
                 <div v-if="planner.topPriority" :key="topPriorityMotionKey">
                   <HoverCard
@@ -324,7 +328,7 @@ function confirmDelete() {
                         type="button"
                         class="mt-1 flex max-w-full items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                         :class="{ 'motion-feedback': planner.lastSavedSlotId === planner.topPriority.id }"
-                        :aria-label="`Edit top priority: ${planner.topPriority.pieceType}`"
+                        :aria-label="`View top priority: ${planner.topPriority.pieceType}`"
                         @click="planner.openEditor(planner.topPriority.id)"
                       >
                         <img class="gear-sprite size-14 rounded-lg bg-surface-inset p-1.5" :src="planner.topPriority.image" alt="">
@@ -354,211 +358,168 @@ function confirmDelete() {
                 </div>
                 <div v-else :key="topPriorityMotionKey">
                   <div class="mt-2 text-2xl font-bold">
-                    {{ planner.eligibleSlots.length ? 'No open potential' : 'No ranking yet' }}
+                    Benchmarks reached
                   </div>
-                  <div v-if="planner.eligibleSlots.length" class="mt-1 text-sm text-muted-foreground">
-                    Entered pieces meet or exceed their curated benchmarks.
+                  <div class="mt-1 text-sm text-muted-foreground">
+                    All ranked pieces meet or exceed their benchmarks.
                   </div>
                 </div>
               </Transition>
             </div>
           </div>
 
-          <div class="parade-metric">
-            <div class="parade-metric-label">Ranked</div>
-            <div class="parade-metric-value motion-tabular">
+          <div class="min-w-0 text-center">
+            <div class="text-sm font-semibold text-muted-foreground">Ranked</div>
+            <div class="parade-metric-value motion-tabular text-lg md:text-2xl">
               <Transition name="motion-swap" mode="out-in">
                 <span :key="planner.eligibleSlots.length" class="block">{{ planner.eligibleSlots.length }} / {{ planner.slotModels.length }}</span>
               </Transition>
             </div>
-            <p class="mt-1 text-xs text-muted-foreground">slots with 3+ lines</p>
+            <p class="mt-1 hidden text-sm text-muted-foreground sm:block">3+ enchant lines</p>
           </div>
-          <div class="parade-metric">
-            <div class="parade-metric-label">Loadout quality</div>
-            <div class="parade-metric-value motion-tabular">
+          <div class="min-w-0 text-center">
+            <div class="text-sm font-semibold text-muted-foreground">Quality</div>
+            <div class="parade-metric-value motion-tabular text-lg md:text-2xl">
               <Transition name="motion-swap" mode="out-in">
                 <span :key="planner.loadoutQualityPercent.toFixed(0)" class="block">{{ planner.loadoutQualityPercent.toFixed(0) }}%</span>
               </Transition>
             </div>
-            <p class="mt-1 text-xs text-muted-foreground">across ranked pieces</p>
+            <p class="mt-1 hidden text-sm text-muted-foreground sm:block">across ranked pieces</p>
           </div>
-          <div class="parade-metric hidden lg:block">
-            <div class="parade-metric-label">Potential</div>
-            <div class="parade-metric-value motion-tabular">
+          <div class="min-w-0 text-center">
+            <div class="text-sm font-semibold text-muted-foreground">Potential</div>
+            <div class="parade-metric-value motion-tabular text-lg md:text-2xl">
               <Transition name="motion-swap" mode="out-in">
                 <span :key="planner.totalOpportunityDI.toFixed(2)" class="block">{{ planner.totalOpportunityDI.toFixed(2) }}%</span>
               </Transition>
             </div>
-            <p class="mt-1 text-xs text-muted-foreground">total DI still open</p>
+            <p class="mt-1 hidden text-sm text-muted-foreground sm:block">possible DI gain</p>
           </div>
         </section>
 
-        <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
-          <section class="parade-card grid content-start gap-4 rounded-[22px] border bg-card p-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 class="text-lg font-bold">Upgrade priority</h2>
-                <Transition name="motion-swap" mode="out-in">
-                  <p :key="planner.sortMode" class="text-sm text-muted-foreground">
-                    {{ planner.sortMode === 'impact'
-                      ? 'Ranked by damage-impact opportunity.'
-                      : 'Lowest loadout quality ranks first.' }}
-                  </p>
-                </Transition>
-              </div>
-              <Tabs v-model="planner.sortMode" class="w-auto">
-                <TabsList
-                  aria-label="Rank upgrade priority"
-                >
-                  <TabsTrigger value="impact">Impact</TabsTrigger>
-                  <TabsTrigger value="quality">Quality</TabsTrigger>
-                </TabsList>
-              </Tabs>
+        <div class="grid min-w-0 items-start gap-5 lg:grid-cols-[1fr_1.05fr]">
+          <section class="parade-card @container/slots grid min-w-0 gap-5 rounded-[22px] p-4 sm:p-6">
+            <div>
+              <h2 class="flex items-center gap-2 font-heading text-2xl tracking-tight">
+                <BackpackIcon />
+                Gear slots
+              </h2>
+              <p class="mt-1 text-muted-foreground">
+                {{ planner.isSharedPreview
+                  ? 'Choose a slot to review its final values.'
+                  : 'Select a slot and enter at least three final enchant values.' }}
+              </p>
             </div>
 
-            <GearPlanOpportunityChart />
+            <div class="grid grid-cols-2 gap-2 @min-[29rem]/slots:grid-cols-3 @min-[44rem]/slots:grid-cols-4">
+              <HoverCard
+                v-for="slot in planner.slotModels"
+                :key="slot.position"
+                :open="!slot.result.eligible || planner.editorOpen || !hoverCardsEnabled ? false : undefined"
+                :open-delay="250"
+                :close-delay="100"
+                :enable-touch="false"
+              >
+                <HoverCardTrigger as-child>
+                  <Button
+                    :id="`planner-slot-${slot.position}`"
+                    variant="outline"
+                    :class="cn(
+                      'grid h-auto min-w-0 grid-cols-[auto_minmax(0,1fr)] justify-items-start gap-x-1 gap-y-1 rounded-xl border-2 px-1 py-2 text-left @min-[18rem]/slots:gap-x-2 @min-[18rem]/slots:px-2 @min-[33rem]/slots:p-3',
+                      slot.entry && 'border-primary/40 bg-secondary/30',
+                      planner.lastSavedSlotId === slot.id && 'motion-feedback',
+                    )"
+                    @click="planner.openEditor(slot.id)"
+                  >
+                    <img class="gear-sprite size-7 @min-[18rem]/slots:size-8 @min-[33rem]/slots:size-10" :src="slot.image" alt="">
+                    <span class="min-w-0 max-w-full">
+                      <strong class="block whitespace-normal leading-tight [overflow-wrap:anywhere]">{{ slot.position }}</strong>
+                      <span class="block truncate text-xs text-muted-foreground">{{ slot.entry && slot.position !== slot.pieceType ? slot.pieceType : slot.gearType.split(' ')[0] }}</span>
+                    </span>
+                    <Badge
+                      v-if="slot.result.eligible"
+                      variant="outline"
+                      :class="getGearPlanOpportunityStatusClass(slot.result.opportunityDI)"
+                      class="col-span-2"
+                    >
+                      {{ slot.result.qualityPercent.toFixed(0) }}% quality
+                    </Badge>
+                    <Badge v-else-if="slot.entry" variant="outline" class="col-span-2">
+                      Review values
+                    </Badge>
+                    <span v-if="slot.entry" class="sr-only">
+                      {{ slot.pieceType }} · {{ planner.getLineStatusLabel(slot.result) }}
+                      · {{ slot.result.opportunityDI.toFixed(2) }}% DI potential
+                    </span>
+                  </Button>
+                </HoverCardTrigger>
+                <HoverCardContent
+                  v-if="slot.result.eligible"
+                  side="bottom"
+                  align="start"
+                  :side-offset="8"
+                  :collision-padding="12"
+                  class="w-80 p-3"
+                >
+                  <GearPlanSlotPreview :slot="slot" />
+                </HoverCardContent>
+              </HoverCard>
+            </div>
+            <Button v-if="!planner.isSharedPreview" variant="outline" as-child>
+              <NuxtLink to="/">
+                <CalculatorIcon data-icon="inline-start" />
+                Add from calculator
+              </NuxtLink>
+            </Button>
           </section>
 
-          <section class="parade-card grid content-start gap-4 rounded-[22px] border bg-card p-5">
-            <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-              <div class="flex items-start justify-between gap-3 md:block">
-                <div>
-                  <h2 class="text-lg font-bold">Gear slots</h2>
-                  <p class="text-sm text-muted-foreground">Select a slot to review or edit it.</p>
-                </div>
-                <GearPlanSyncControl
-                  class="md:hidden"
-                  :status="isAccountUnavailable ? 'paused' : planner.syncStatus"
-                  :pause-reason="isAccountUnavailable ? 'cloud' : planner.pauseReason"
-                  @open-conflict="conflictOpen = true"
-                  @retry="retryCloudSave"
-                  @sign-in="startCloudSignIn"
-                />
-              </div>
-              <div class="flex w-full flex-wrap items-center justify-end gap-2 md:hidden">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  class="w-32 justify-center"
-                  :disabled="!planner.canCopyShareLink"
-                  :aria-label="shareButtonAriaLabel"
-                  @click="planner.copyShareLink"
-                >
-                  <Transition name="motion-swap" mode="out-in">
-                    <span :key="shareButtonText" class="flex items-center gap-2">
-                      <LoaderCircleIcon v-if="planner.sharePending" class="animate-spin" data-icon="inline-start" />
-                      <CheckIcon v-else-if="planner.shareCopied" data-icon="inline-start" />
-                      <CircleAlertIcon v-else-if="planner.shareFailed" data-icon="inline-start" />
-                      <ClipboardIcon v-else data-icon="inline-start" />
-                      {{ shareButtonText }}
-                    </span>
-                  </Transition>
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger as-child>
-                    <Button variant="ghost" size="icon" aria-label="Planner actions">
-                      <MoreHorizontalIcon />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem
-                        :disabled="!planner.eligibleSlots.length"
-                        @select="planner.copySnapshotLink"
-                      >
-                        <CheckIcon v-if="planner.snapshotCopied" />
-                        <ClipboardIcon v-else />
-                        {{ planner.snapshotCopied ? 'Snapshot link copied' : 'Copy snapshot link' }}
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem
-                        :disabled="planner.isSharedPreview || !planner.eligibleSlots.length"
-                        variant="destructive"
-                        @click="resetOpen = true"
-                      >
-                        <RotateCcwIcon />
-                        Reset planner
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
+          <section
+            class="parade-card flex min-w-0 flex-col gap-5 rounded-[22px] p-4 sm:p-6"
+            :class="{ 'max-lg:order-first': planner.eligibleSlots.length, 'self-stretch': !planner.eligibleSlots.length }"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="flex items-center gap-2 font-heading text-2xl tracking-tight">
+                <CrownIcon />
+                Upgrade priority
+              </h2>
+              <ToggleGroup
+                v-if="planner.eligibleSlots.length"
+                type="single"
+                variant="outline"
+                :spacing="1"
+                aria-label="Rank upgrade priority"
+                :model-value="planner.sortMode"
+                @update:model-value="planner.sortMode = $event || planner.sortMode"
+              >
+                <ToggleGroupItem value="impact">Impact</ToggleGroupItem>
+                <ToggleGroupItem value="quality">Quality</ToggleGroupItem>
+              </ToggleGroup>
             </div>
-
-            <div class="grid gap-5">
-              <div v-for="group in planner.categoryGroups" :key="group.gearType" class="grid gap-2">
-                <div class="text-xs font-medium uppercase text-muted-foreground">{{ group.gearType }}</div>
-                <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-2">
-                  <template v-for="slot in group.slots" :key="slot.id">
-                    <HoverCard
-                      v-if="slot.result.eligible"
-                      :open="planner.editorOpen || !hoverCardsEnabled ? false : undefined"
-                      :open-delay="250"
-                      :close-delay="100"
-                      :enable-touch="false"
-                    >
-                      <HoverCardTrigger as-child>
-                        <button
-                          type="button"
-                          :data-selected="planner.editorOpen && planner.selectedSlot?.id === slot.id"
-                          class="grid min-h-24 min-w-0 gap-2 rounded-lg border bg-surface-inset p-3 text-left transition-colors hover:border-primary/40 hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-[selected=true]:border-primary data-[selected=true]:bg-info-surface"
-                          :class="{ 'motion-feedback': planner.lastSavedSlotId === slot.id }"
-                          @click="planner.openEditor(slot.id)"
-                        >
-                          <div class="flex items-start justify-between gap-2">
-                            <img class="gear-sprite size-9 rounded-md bg-surface-raised p-0.5" :src="slot.image" alt="">
-                            <Badge
-                              variant="outline"
-                              :class="getGearPlanOpportunityStatusClass(slot.result.opportunityDI)"
-                            >
-                              <span class="motion-tabular">{{ slot.result.qualityPercent.toFixed(0) }}%</span>
-                            </Badge>
-                          </div>
-                          <div class="min-w-0">
-                            <div class="truncate text-sm font-medium">{{ slot.pieceType }}</div>
-                            <div class="truncate text-xs text-muted-foreground">
-                              {{ slot.result.opportunityDI <= 0.0001
-                                ? `${planner.getLineStatusLabel(slot.result)} / ${slot.result.aboveBenchmark ? 'Above benchmark' : 'At benchmark'}`
-                                : `${planner.getLineStatusLabel(slot.result)} / ${slot.result.opportunityDI.toFixed(2)}% DI open` }}
-                            </div>
-                          </div>
-                        </button>
-                      </HoverCardTrigger>
-                      <HoverCardContent
-                        side="left"
-                        align="start"
-                        :side-offset="8"
-                        :collision-padding="12"
-                        class="w-80 p-3"
-                      >
-                        <GearPlanSlotPreview :slot="slot" />
-                      </HoverCardContent>
-                    </HoverCard>
-                    <template v-else>
-                      <button
-                        type="button"
-                        :data-selected="planner.editorOpen && planner.selectedSlot?.id === slot.id"
-                        class="grid min-h-24 min-w-0 gap-2 rounded-lg border border-dashed bg-surface-inset/50 p-3 text-left transition-colors hover:border-primary/40 hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-[selected=true]:border-primary data-[selected=true]:border-solid data-[selected=true]:bg-info-surface"
-                        :class="{ 'motion-feedback': planner.lastSavedSlotId === slot.id }"
-                        @click="planner.openEditor(slot.id)"
-                      >
-                        <div class="flex items-start justify-between gap-2">
-                          <img class="gear-sprite size-9 rounded-md bg-surface-raised p-0.5" :src="slot.image" alt="">
-                          <Badge v-if="slot.entry" variant="outline">Review</Badge>
-                          <PlusIcon v-else class="size-4 text-muted-foreground" />
-                        </div>
-                        <div class="min-w-0">
-                          <div class="truncate text-sm font-medium">{{ slot.pieceType }}</div>
-                          <div v-if="slot.entry" class="text-xs text-warning-foreground">Above current max</div>
-                        </div>
-                      </button>
-                    </template>
-                  </template>
-                </div>
-              </div>
-            </div>
+            <template v-if="planner.eligibleSlots.length">
+              <p class="text-muted-foreground">
+                {{ planner.sortMode === 'impact'
+                  ? 'Highest potential damage gain first.'
+                  : 'Lowest quality relative to each benchmark first.' }}
+              </p>
+              <GearPlanOpportunityChart />
+            </template>
+            <Empty v-else class="bg-warning-surface px-4 py-8">
+              <EmptyHeader>
+                <EmptyMedia>
+                  <span class="priring-planner size-24" aria-hidden="true">
+                    <img src="/smart_priring.png" alt="">
+                  </span>
+                </EmptyMedia>
+                <EmptyTitle>Which piece should you upgrade?</EmptyTitle>
+                <EmptyDescription>
+                  Save your first piece to see how much damage you could gain. Add more gear to compare upgrades.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+            <Button variant="ghost" class="self-center" @click="planner.plannerNotesOpen = true">
+              <BookOpenIcon data-icon="inline-start" />
+              How ranking works
+            </Button>
           </section>
         </div>
     </main>

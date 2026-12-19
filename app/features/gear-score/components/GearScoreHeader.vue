@@ -2,12 +2,14 @@
 import {
   ArrowLeftRightIcon,
   CheckIcon,
-  ClipboardIcon,
+  Link2Icon,
+  ScanLineIcon,
   ExternalLinkIcon,
   TablePropertiesIcon,
 } from '@lucide/vue'
 
 const {
+  invalidInputs,
   gearSpreadsheetHref,
   damageCalculatorHref,
   damageComparisonHref,
@@ -17,6 +19,12 @@ const {
   clipboardTooltip,
   generateURL,
 } = useGearScoreCalculatorContext()
+
+const imageImportOpen = ref(false)
+const copyError = ref(false)
+async function copyLink() {
+  copyError.value = !await generateURL()
+}
 
 const appShell = useAppShellContext()
 const unregisterHelpHandler = appShell.registerHelpHandler('calculator', () => {
@@ -31,21 +39,25 @@ onBeforeUnmount(unregisterHelpHandler)
     <div class="contents">
       <Tooltip>
         <TooltipTrigger as-child>
-          <Button variant="outline" size="sm" class="min-w-[6.5rem]" @click="generateURL">
+          <Button variant="outline" class="link-button" :aria-label="clipboardTooltip ? 'Copied' : 'Copy link'" :disabled="invalidInputs" @click="copyLink">
             <Transition name="motion-pop" mode="out-in">
               <CheckIcon v-if="clipboardTooltip" key="copied" data-icon="inline-start" />
-              <ClipboardIcon v-else key="share" data-icon="inline-start" />
+              <Link2Icon v-else key="share" data-icon="inline-start" />
             </Transition>
-            <span>{{ clipboardTooltip ? 'Copied' : 'Share' }}</span>
+            <span>{{ clipboardTooltip ? 'Copied' : 'Copy link' }}</span>
           </Button>
         </TooltipTrigger>
         <TooltipContent>{{ clipboardTooltip ? 'Link copied' : 'Copy calculator link' }}</TooltipContent>
       </Tooltip>
       <span class="sr-only" aria-live="polite">{{ clipboardTooltip ? 'Link copied' : '' }}</span>
 
+      <Button class="import-button" @click="imageImportOpen = true">
+        <ScanLineIcon data-icon="inline-start" />
+        Import screenshot
+      </Button>
       <DropdownMenu>
         <DropdownMenuTrigger as-child>
-          <Button variant="ghost" size="icon" aria-label="Calculator resources">
+          <Button variant="outline" size="icon" aria-label="Calculator resources">
             <TablePropertiesIcon />
           </Button>
         </DropdownMenuTrigger>
@@ -85,6 +97,8 @@ onBeforeUnmount(unregisterHelpHandler)
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
+      <span v-if="copyError" role="alert">Clipboard access failed.</span>
     </div>
   </Teleport>
+  <GearImageImportDialog v-model:open="imageImportOpen" />
 </template>

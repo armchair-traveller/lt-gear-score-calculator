@@ -8,6 +8,7 @@ import gears, {
   getFinalUpgrade,
   getGearCategories,
   getGearImageKey,
+  isWeaponProfile,
   getGearPieceNames as getPieceNames,
   getGearSpreadsheetHref,
   getProjectionEnchantLevel as getCatalogEnchantLevel,
@@ -44,6 +45,7 @@ import {
   findBestQualityOddsOrder,
   getDefaultQualityTargetPercent,
   getFinalStatValue,
+  getRollValueAtPercent,
   getGearQualityBenchmark,
   getSelectedStatMaxValue,
   getStatRatingForValue,
@@ -51,6 +53,7 @@ import {
   getStatStep as getScoreStatStep,
   hasRolledValue as hasScoreRolledValue,
   isStatValueOverMax,
+  isValidRollValue,
 } from '@/features/gear-score/score-calculation.js'
 import {
   getQualityTargetKey,
@@ -103,8 +106,10 @@ export function useGearScoreCalculator() {
     eager: true,
   })
 
-  const hasSeenDisclaimer = localStorage.getItem('ltGearCalculatorDisclaimerAccepted') === 'true'
-  const disclaimerOpen = ref(!hasSeenDisclaimer)
+  const disclaimerOpen = ref(false)
+  const invalidInputs = computed(() => statType.value.some((stat, index) =>
+    !isValidRollValue(stat, statInput.value[index]) || isInputOverMax(index),
+  ))
   const gearSheetOpen = ref(false)
   const clipboardTooltip = ref(false)
   const clipboardToolTipTimeout = ref(null)
@@ -153,7 +158,7 @@ export function useGearScoreCalculator() {
   })
   const supportsGearPlan = computed(() => isGearPlanSlot(gearType.value, pieceType.value))
   const canSaveToGearPlan = computed(() => {
-    if (!supportsGearPlan.value || statType.value.length !== 5) {
+    if (!supportsGearPlan.value || statType.value.length !== 5 || invalidInputs.value) {
       return false
     }
 
@@ -162,8 +167,7 @@ export function useGearScoreCalculator() {
       const isBlank = value === '' || value === null || value === undefined || Number(value) === 0
       return isBlank || (
         currentItem.value?.Stats?.[statType.value[index]] &&
-        hasRolledValue(index) &&
-        !isInputOverMax(index)
+        hasRolledValue(index)
       )
     })
 
@@ -184,10 +188,7 @@ export function useGearScoreCalculator() {
       return 'Add a supported stat to compare'
     }
 
-    const hasInvalidLine = statType.value.some((_, index) =>
-      hasRolledValue(index) && isInputOverMax(index),
-    )
-    return hasInvalidLine ? 'Fix invalid rolls to compare' : ''
+    return invalidInputs.value ? 'Fix invalid rolls to compare' : ''
   })
   const canCompareInDamageCalculator = computed(() => !damageComparisonUnavailableReason.value)
   const damageComparisonHref = computed(() => buildGearComparisonUrl(
@@ -577,6 +578,13 @@ export function useGearScoreCalculator() {
     }
   }
 
+  function fillExample() {
+    // Approximate 90% rolls using the current item, level and stat increments.
+    statInput.value = statType.value.map((stat, index) =>
+      getRollValueAtPercent(90, getInputMaxValue(stat, index), getStatStep(stat)),
+    )
+  }
+
   function clearStatInputs() {
     rollContext.value = null
     resetOddsEnchantMethods()
@@ -711,7 +719,6 @@ export function useGearScoreCalculator() {
   }
 
   function acceptDisclaimer() {
-    localStorage.setItem('ltGearCalculatorDisclaimerAccepted', 'true')
     disclaimerOpen.value = false
   }
 
@@ -840,7 +847,6 @@ export function useGearScoreCalculator() {
         getQueryValue(route.query.els), gearType.value, getInputEnchantLevelNumber(),
       )
     }
-    disclaimerOpen.value = false
   }
 
   updateValues()
@@ -854,8 +860,8 @@ export function useGearScoreCalculator() {
 
     highlightedPiece.value = [nextGear, nextPiece]
     if (
-      nextGear === '[sLv10] Weapons' && previousGear === nextGear
-      && nextPiece !== 'Stone' && previousPiece !== 'Stone'
+      isWeaponProfile(nextGear, nextPiece)
+      && isWeaponProfile(previousGear, previousPiece)
       && statInput.value.some(value => Number(value) > 0)
     ) {
       // Compare the same rolls across weapon profiles without resetting them.
@@ -891,6 +897,7 @@ export function useGearScoreCalculator() {
     statInput,
     statPickerOpen,
     disclaimerOpen,
+    invalidInputs,
     gearSheetOpen,
     clipboardTooltip,
     gearPlanSaveSucceeded,
@@ -955,6 +962,7 @@ export function useGearScoreCalculator() {
     optimizeQualityOddsOrder,
     setQualityTargetPercent,
     clearStatInputs,
+    fillExample,
     applyGearImageImport,
     getFinalUpgrade,
     saveCurrentGearToPlan,

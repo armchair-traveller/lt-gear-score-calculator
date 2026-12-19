@@ -21,6 +21,14 @@ const localGeistFontUrls = geistFontWeights.map((weight) =>
 )
 let geistFontRegistered = false
 
+// Nitro serves these assets from its bundle. Standalone Node renders read the checkout.
+async function loadLocalAsset(collection, filename, url) {
+  const bytes = typeof useStorage === 'function'
+    ? await useStorage(`assets:${collection}`).getItemRaw(filename)
+    : await readFile(url)
+  return toBuffer(bytes)
+}
+
 const itemImageKeys = new Set([
   'Badge_3500.png',
   'Badge_9999.png',
@@ -149,6 +157,11 @@ async function decodeServerImage(source, timeoutMs) {
     return source
   }
 
+  if (source === gearSnapshotAssets.hero) {
+    const image = await loadLocalAsset('gear-images', 'priring.webp', new URL(source))
+    return image ? loadCanvasImage(image) : null
+  }
+
   const directBuffer = toBuffer(source)
   if (directBuffer) {
     return loadCanvasImage(directBuffer)
@@ -249,7 +262,6 @@ export async function renderGearSnapshotBuffer(payload, options = {}) {
     createCanvas,
     loadImage: imageLoader,
     assets,
-    discreteFontWeights: true,
     heroSource: options.heroImageUrl ?? gearSnapshotAssets.hero,
   })
 
@@ -276,11 +288,17 @@ export async function registerServerSnapshotFonts(geistFontBuffers) {
   }
 
   try {
+    const display = await loadLocalAsset(
+      'snapshot-display',
+      'fredoka-latin-600-normal.woff2',
+      new URL('../../node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2', import.meta.url),
+    )
     const registeredFonts = fontBuffers
       .map((fontBuffer) => GlobalFonts.register(fontBuffer, 'Geist'))
     geistFontRegistered =
       registeredFonts.length === geistFontWeights.length
       && registeredFonts.every(Boolean)
+      && Boolean(display && GlobalFonts.register(display, 'Fredoka'))
   }
   catch {
     geistFontRegistered = false

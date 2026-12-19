@@ -102,9 +102,19 @@ export function getStatStep(stat) {
   return isDecimalStat(stat) ? 0.1 : 1
 }
 
+export function isValidRollValue(stat, value) {
+  const units = Number(value ?? 0) / getStatStep(stat)
+  return Number.isFinite(units) && units >= 0 && Math.abs(units - Math.round(units)) <= 1e-7
+}
+
+export function getRollValueAtPercent(percent, maxValue, step) {
+  const units = Math.round((percent * maxValue / 100) / step)
+  return Number((units * step).toFixed(getDecimalPlaces(step)))
+}
+
 export function getInputValue(statInputs, index) {
   const value = parseFloat(statInputs[index])
-  return Number.isFinite(value) ? value : 0
+  return Number.isFinite(value) && value > 0 ? value : 0
 }
 
 export function hasRolledValue(statInputs, index) {
@@ -428,7 +438,8 @@ export function calculateGearPlanItem({
     const finalMaxValue = getFinalStatValue(statInfo, upgradeCount)
     const currentDI = getStatRatingForValue(statInfo, value) * weight
     const ceilingDI = getStatRatingForValue(statInfo, finalMaxValue) * weight
-    const valid = filled && Boolean(statInfo) && !isStatValueOverMax(statInfo, numericValue, finalMaxValue)
+    const valid = filled && Boolean(statInfo) && isValidRollValue(stat, numericValue)
+      && !isStatValueOverMax(statInfo, numericValue, finalMaxValue)
     const maxPercent = getMaxRollPercent(value, finalMaxValue, stat)
 
     return {

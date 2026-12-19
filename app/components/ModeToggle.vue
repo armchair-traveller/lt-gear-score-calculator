@@ -1,7 +1,8 @@
 <script setup>
-import { CheckIcon, MonitorIcon, MoonIcon, SunIcon } from '@lucide/vue'
+import { CheckIcon, MonitorIcon, MoonIcon, SmileIcon, SunIcon } from '@lucide/vue'
 import { useColorMode } from '@vueuse/core'
 
+const { animatePrirings } = useAppShellContext()
 const mode = useColorMode({
   disableTransition: true,
   emitAuto: true,
@@ -28,7 +29,7 @@ const currentIcon = computed(() => {
         <span class="sr-only">Toggle theme</span>
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="w-36">
+    <DropdownMenuContent align="end" class="w-52">
       <DropdownMenuItem
         v-for="option in options"
         :key="option.value"
@@ -41,6 +42,10 @@ const currentIcon = computed(() => {
         </span>
         <CheckIcon v-if="mode === option.value" class="size-4" />
       </DropdownMenuItem>
+      <DropdownMenuSeparator class="motion-reduce:hidden" />
+      <DropdownMenuCheckboxItem v-model="animatePrirings" class="motion-reduce:hidden">
+        <SmileIcon /> Animate Prirings
+      </DropdownMenuCheckboxItem>
     </DropdownMenuContent>
   </DropdownMenu>
 </template>

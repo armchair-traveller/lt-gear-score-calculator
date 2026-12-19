@@ -1,5 +1,5 @@
 <script setup>
-import { ArrowRightIcon, SearchIcon } from '@lucide/vue'
+import { SearchIcon } from '@lucide/vue'
 import { computed } from 'vue'
 import { useUpgradePlannerContext } from '@/features/upgrade/context.js'
 
@@ -31,9 +31,8 @@ const hasRecentAlternatives = computed(() =>
   <section class="upgrade-quick-picks" aria-labelledby="upgrade-quick-picks-title">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p class="upgrade-kicker">{{ hasRecentAlternatives ? 'Recent work orders' : 'Nearby in the catalog' }}</p>
-        <h2 id="upgrade-quick-picks-title" class="mt-1 text-xl font-bold tracking-tight">
-          Keep another route within reach
+        <h2 id="upgrade-quick-picks-title" class="mt-1 font-heading text-xl tracking-tight">
+          {{ hasRecentAlternatives ? 'Recent and related items' : 'Related items' }}
         </h2>
       </div>
       <Button variant="outline" @click="openItemPicker">
@@ -52,7 +51,7 @@ const hasRecentAlternatives = computed(() =>
         @click="selectItem(item.value)"
       >
         <span class="min-w-0 flex-1 text-left">
-          <strong class="block truncate">{{ item.name }}</strong>
+          <strong class="line-clamp-2 whitespace-normal">{{ item.name }}</strong>
           <span class="mt-1 block truncate text-xs font-normal text-muted-foreground">
             {{ item.summary.farm }} · {{ item.summary.quarter }}
           </span>
@@ -61,7 +60,6 @@ const hasRecentAlternatives = computed(() =>
             <span>{{ item.summary.total }} material</span>
           </span>
         </span>
-        <ArrowRightIcon data-icon="inline-end" class="shrink-0" />
       </Button>
     </div>
   </section>

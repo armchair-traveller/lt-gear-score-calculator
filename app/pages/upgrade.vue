@@ -6,7 +6,7 @@ import UpgradeQuickPicks from '@/features/upgrade/components/UpgradeQuickPicks.v
 import UpgradeWorkbench from '@/features/upgrade/components/UpgradeWorkbench.vue'
 
 useHead({
-  title: 'Upgrade Workbench · LaTale Tools',
+  title: 'Upgrade Workbench · LaTale Gear',
 })
 
 const planner = useUpgradePlanner()

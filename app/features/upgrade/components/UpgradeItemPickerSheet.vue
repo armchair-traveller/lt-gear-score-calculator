@@ -35,7 +35,7 @@ function getSearchText(item) {
       <SheetHeader class="border-b px-5 py-5 pr-14">
         <SheetTitle>Choose an upgrade item</SheetTitle>
         <SheetDescription>
-          Search all {{ availableItems.length }} confirmed work orders by item, source, or release quarter.
+          Find one of {{ availableItems.length }} items by name, location, or release quarter.
         </SheetDescription>
       </SheetHeader>
 
@@ -46,7 +46,7 @@ function getSearchText(item) {
       >
         <CommandInput
           aria-label="Search upgrade items"
-          placeholder="Search items, farms, or quarters…"
+          placeholder="Search by name, location, or quarter…"
         />
         <CommandList class="mt-2 max-h-none flex-1">
           <CommandEmpty>No upgrade items match that search.</CommandEmpty>
@@ -100,7 +100,7 @@ function getSearchText(item) {
       </Command>
 
       <SheetFooter class="border-t px-5 py-3 text-xs text-muted-foreground">
-        Unconfirmed entries remain visible for context but cannot be selected.
+        Items without confirmed costs are unavailable.
       </SheetFooter>
     </SheetContent>
   </Sheet>

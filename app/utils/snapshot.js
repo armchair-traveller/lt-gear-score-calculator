@@ -89,11 +89,16 @@ async function waitForSnapshotFonts() {
   }
 
   try {
-    await Promise.allSettled([
-      document.fonts.load('700 32px "Noto Sans KR"'),
-      document.fonts.load('700 20px "Geist"'),
+    // Keep the exported PNG in sync with Discord without loading these fonts on page open.
+    await Promise.all([
+      import('@fontsource/geist/latin-500.css'),
+      import('@fontsource/geist/latin-700.css'),
+      import('@fontsource/geist/latin-900.css'),
     ])
-    await document.fonts.ready
+    await Promise.all([
+      document.fonts.load('600 42px "Fredoka"'),
+      ...[500, 700, 900].map(weight => document.fonts.load(`${weight} 24px "Geist"`)),
+    ])
   }
   catch {
     // The renderer's font stacks provide local fallbacks.

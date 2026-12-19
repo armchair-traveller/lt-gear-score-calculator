@@ -1,14 +1,14 @@
 <script setup>
 import {
   CalculatorIcon,
-  DiamondIcon,
+  GemIcon,
   HelpCircleIcon,
   LoaderCircleIcon,
   LogInIcon,
   LogOutIcon,
   MoreHorizontalIcon,
   RefreshCwIcon,
-  Rows3Icon,
+  LayersIcon,
 } from '@lucide/vue'
 
 const props = defineProps({
@@ -16,17 +16,9 @@ const props = defineProps({
     type: String,
     required: true,
   },
-  eyebrow: {
-    type: String,
-    required: true,
-  },
   title: {
     type: String,
     required: true,
-  },
-  description: {
-    type: String,
-    default: '',
   },
   showHelp: {
     type: Boolean,
@@ -51,35 +43,9 @@ const {
 
 const navItems = [
   { value: 'calculator', label: 'Calculator', to: '/', icon: CalculatorIcon },
-  { value: 'upgrade', label: 'Upgrade', to: '/upgrade', icon: DiamondIcon },
-  { value: 'planner', label: 'Planner', to: '/plan', icon: Rows3Icon },
+  { value: 'upgrade', label: 'Upgrade', to: '/upgrade', icon: GemIcon },
+  { value: 'planner', label: 'Planner', to: '/plan', icon: LayersIcon },
 ]
-
-const primaryNavSegments = [
-  { offset: 0, width: 6.75 },
-  { offset: 6.75, width: 5.9375 },
-  { offset: 12.6875, width: 5.6875 },
-]
-
-const activeNavIndex = computed(() => {
-  return navItems.findIndex(item => item.value === props.active)
-})
-
-const primaryNavStyle = computed(() => {
-  const segment = primaryNavSegments[activeNavIndex.value]
-
-  if (!segment) {
-    return {
-      '--parade-primary-nav-pill-offset': '0rem',
-      '--parade-primary-nav-pill-width': '0rem',
-    }
-  }
-
-  return {
-    '--parade-primary-nav-pill-offset': `${segment.offset}rem`,
-    '--parade-primary-nav-pill-width': `${segment.width}rem`,
-  }
-})
 
 function startMobileSignIn() {
   void signInWithDiscord(route.fullPath)
@@ -105,49 +71,33 @@ function retryMobileSession() {
         aria-label="LaTale Gear Toolkit home"
         aria-current-value="false"
       >
-        <span class="parade-brand-mark">
-          <img src="/favicon.ico" alt="">
-        </span>
-        <span class="min-w-0">
-          <strong>LaTale Gear Toolkit</strong>
-          <small>Community calculator suite</small>
-        </span>
+        <span class="priring-logo" aria-hidden="true"><img src="/cool_priring.png" alt=""></span>
+        <strong>LaTale <span>Gear</span></strong>
       </NuxtLink>
 
-      <nav
-        class="parade-primary-nav"
-        aria-label="Primary navigation"
-        :style="primaryNavStyle"
-      >
-        <span class="parade-primary-nav-pill" aria-hidden="true" />
-
-        <Button
+      <nav class="parade-primary-nav" aria-label="Primary navigation">
+        <NuxtLink
           v-for="item in navItems"
           :key="item.value"
-          variant="ghost"
-          size="sm"
-          class="parade-primary-nav-item rounded-full"
-          as-child
+          :to="item.to"
+          :aria-current="props.active === item.value ? 'page' : undefined"
         >
-          <NuxtLink :to="item.to" :aria-current="props.active === item.value ? 'page' : undefined">
-            <component :is="item.icon" data-icon="inline-start" />
-            <span>{{ item.label }}</span>
-          </NuxtLink>
-        </Button>
+          <component :is="item.icon" />
+          {{ item.label }}
+        </NuxtLink>
       </nav>
 
       <div class="parade-utilities">
         <Button
           v-if="props.showHelp"
           variant="ghost"
-          size="sm"
-          class="parade-desktop-help"
+          size="icon"
+          aria-label="Help"
+          title="Help"
           @click="emit('help')"
         >
           <HelpCircleIcon data-icon="inline-start" />
-          Help
         </Button>
-        <slot name="utilities" />
         <AuthAccountControl />
         <ModeToggle />
         <DropdownMenu>
@@ -245,17 +195,10 @@ function retryMobileSession() {
       </div>
     </div>
 
-    <section class="parade-artband">
-      <div class="parade-artband-inner">
-        <div class="parade-art-copy">
-          <p class="parade-eyebrow">{{ props.eyebrow }}</p>
-          <h1>{{ props.title }}</h1>
-          <p v-if="props.description" class="parade-art-description">
-            {{ props.description }}
-          </p>
-        </div>
-      </div>
-    </section>
+    <div class="tool-heading">
+      <h1>{{ props.title }}<span class="title-spark" aria-hidden="true">✦</span></h1>
+      <slot name="utilities" />
+    </div>
 
     <nav class="parade-bottom-nav" aria-label="Mobile navigation">
       <NuxtLink

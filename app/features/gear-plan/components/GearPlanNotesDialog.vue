@@ -22,7 +22,7 @@ const steps = [
   {
     icon: ListPlusIcon,
     title: 'Enter final values',
-    text: 'Use the values shown after the piece is fully upgraded. Three filled lines are required for ranking; all five count as penta.',
+    text: 'Use fully upgraded values. A piece needs three lines to rank. Five filled lines count as penta.',
   },
   {
     icon: BarChart3Icon,
@@ -36,7 +36,7 @@ const steps = [
   <Dialog v-model:open="plannerNotesOpen">
     <DialogContent class="max-h-[90vh] overflow-y-auto rounded-lg sm:max-w-2xl">
       <DialogHeader>
-        <DialogTitle>Planner notes</DialogTitle>
+        <DialogTitle>How ranking works</DialogTitle>
         <DialogDescription>
           Compare your final gear and find the upgrades with the most open damage potential.
         </DialogDescription>
@@ -69,7 +69,7 @@ const steps = [
             </div>
             <div>
               <dt class="font-medium">Potential</dt>
-              <dd class="mt-0.5 leading-5 text-muted-foreground">The open DI between your piece and its curated optimal max-penta benchmark.</dd>
+              <dd class="mt-0.5 leading-5 text-muted-foreground">The estimated damage gain from reaching the five-line benchmark.</dd>
             </div>
             <div>
               <dt class="font-medium text-warning-foreground">Roll gap</dt>
@@ -80,8 +80,8 @@ const steps = [
               <dd class="mt-0.5 leading-5 text-muted-foreground">Potential from missing lines or replacing non-optimal stats.</dd>
             </div>
             <div>
-              <dt class="font-medium">Best next</dt>
-              <dd class="mt-0.5 leading-5 text-muted-foreground">The ranked piece with the highest open DI potential.</dd>
+              <dt class="font-medium">Next upgrade</dt>
+              <dd class="mt-0.5 leading-5 text-muted-foreground">The first piece in your chosen order that can still gain damage.</dd>
             </div>
             <div>
               <dt class="font-medium">Quality</dt>
@@ -93,7 +93,7 @@ const steps = [
         <section class="grid gap-2 border-t pt-4">
           <p class="flex items-start gap-2 leading-5 text-muted-foreground">
             <SparklesIcon class="mt-0.5 size-4 shrink-0" />
-            <span>The optimal max-penta benchmark is a general damage target. The best stats can vary by class, build, and content.</span>
+            <span>The five-line benchmark is a general damage target. The best stats can vary by class, build, and content.</span>
           </p>
           <p class="flex items-start gap-2 leading-5 text-muted-foreground">
             <ShieldAlertIcon class="mt-0.5 size-4 shrink-0" />

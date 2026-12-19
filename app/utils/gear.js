@@ -96,3 +96,16 @@ export function getGearSpreadsheetHref(gearType) {
 }
 
 export default gears
+
+// These weapon profiles share one equipment slot and the same rolled options.
+export const weaponProfiles = Object.freeze(['Direct', 'Hybrid', 'Summon'])
+
+export function isWeaponProfile(category, piece) {
+  return category === '[sLv10] Weapons' && weaponProfiles.includes(piece)
+}
+
+export const equipmentShortcuts = getGearCategories()
+  .filter(category => !legacyGearCategories.includes(category))
+  .flatMap(category => getGearPieceNames(category)
+    .filter(piece => !isWeaponProfile(category, piece) || piece === 'Hybrid')
+    .map(piece => ({ category, piece, label: isWeaponProfile(category, piece) ? 'Weapon' : piece })))

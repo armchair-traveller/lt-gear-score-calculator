@@ -32,9 +32,9 @@ const props = defineProps({
       <div class="upgrade-step-bar" aria-hidden="true">
         <span :style="{ width: `${props.step.barPercent}%` }" />
       </div>
-      <div class="mt-1 flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
-        <span>Enhancement material</span>
-        <span class="motion-tabular">Running {{ formatUpgradeNumber(props.step.runningMaterial) }}</span>
+      <div class="mt-1 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+        <span>Material</span>
+        <span class="motion-tabular">Total {{ formatUpgradeNumber(props.step.runningMaterial) }}</span>
       </div>
     </div>
 

@@ -171,7 +171,7 @@ async function copyInputLink() {
                 aria-describedby="snapshot-details"
               >
               <span
-                class="absolute bottom-2 right-2 grid size-7 place-items-center rounded-full bg-surface-raised/90 text-muted-foreground shadow-sm sm:hidden"
+                class="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-surface-raised/90 text-muted-foreground shadow-sm sm:hidden"
                 aria-hidden="true"
               >
                 <ExpandIcon class="size-4" />
@@ -225,7 +225,7 @@ async function copyInputLink() {
           <span v-else key="spacer" class="hidden sm:block sm:flex-1" aria-hidden="true" />
         </Transition>
 
-        <ButtonGroup class="w-full sm:w-auto" aria-label="Snapshot actions">
+        <ButtonGroup class="snapshot-actions w-full sm:w-auto" aria-label="Snapshot actions">
           <Button
             v-if="snapshotCanShare"
             class="min-w-[8.75rem] flex-1 sm:flex-none"

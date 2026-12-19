@@ -5,7 +5,7 @@ import { getBaseEnchantLevel } from '@/utils/gear.js'
 import { getQualityTargetPresetValues, tradeabilityLabels } from '../data.js'
 import { getTooltipIconStyle } from '../gear-image-icons.js'
 import { formatStatValue, getMaxRollPercentClass } from '../helpers.js'
-import { getIncompatibleOddsStats, getQualityUpgradeBudget, getStatStep } from '../score-calculation.js'
+import { getIncompatibleOddsStats, getQualityUpgradeBudget, isValidRollValue } from '../score-calculation.js'
 import QualityOddsMethods from './QualityOddsMethods.vue'
 import QualityOddsRollPlan from './QualityOddsRollPlan.vue'
 import QualityOddsCopies from './QualityOddsCopies.vue'
@@ -49,9 +49,7 @@ function saveTarget(value) {
 
 const invalidStats = computed(() => statType.value.filter((stat, index) => {
   if (!currentItem.value?.Stats[stat]?.DI) return false
-  const value = Number(statInput.value[index] ?? 0)
-  const units = value / getStatStep(stat)
-  return isInputOverMax(index) || !Number.isFinite(value) || value < 0 || Math.abs(units - Math.round(units)) > 1e-7
+  return isInputOverMax(index) || !isValidRollValue(stat, statInput.value[index])
 }))
 const budget = computed(() => getQualityUpgradeBudget({
   gearType: gearType.value, optionType: qualityContext.value?.optionType, odds: odds.value,

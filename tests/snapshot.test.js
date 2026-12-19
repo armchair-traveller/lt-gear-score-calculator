@@ -5,12 +5,15 @@ import {
   loadImage,
 } from '@napi-rs/canvas'
 import {
+  drawGearSnapshot,
+  gearSnapshotAssets,
   getGearSnapshotLayout,
   normalizeGearSnapshotPayload,
 } from '../app/utils/snapshot-renderer.js'
 import { renderGearSnapshot } from '../app/utils/snapshot.js'
 import {
   getGearSnapshotItemAssetUrl,
+  loadServerSnapshotImage,
   registerServerSnapshotFonts,
   renderGearSnapshotBuffer,
 } from '../server/utils/gear-snapshot.js'
@@ -74,20 +77,52 @@ async function getExactColorRatio(buffer, hexColor) {
   return matchingPixels / (image.width * image.height)
 }
 
-test('snapshot layout stays compatible with the existing five-line design', () => {
+test('snapshot layout keeps the five-line PNG dimensions and caps excess lines', () => {
   assert.deepEqual(
     getGearSnapshotLayout(5),
     {
       width: 1200,
       height: 880,
       legalY: 860,
-      linesY: 500,
+      linesY: 396,
       lineCount: 5,
     },
   )
 
   const normalized = normalizeGearSnapshotPayload(createSnapshotPayload(8))
   assert.equal(normalized.lines.length, 5)
+})
+
+test('snapshot artwork resolves locally without fetching the LaTale site', async () => {
+  assert.equal(new URL(gearSnapshotAssets.hero).protocol, 'file:')
+  const image = await loadServerSnapshotImage(gearSnapshotAssets.hero)
+  assert.ok(image.width > 0 && image.height > 0)
+})
+
+test('rating snapshot keeps mixed levels and both ends of projected ranges', () => {
+  const payload = {
+    metricMode: 'rating',
+    current: { value: '8.55%', levelLabel: 'Lv.2–4' },
+    projected: { value: '9.99% ~ 10.90%', levelLabel: 'Lv.5 Ascended' },
+    lines: [
+      {
+        stat: 'Lv.2 Maximum Damage',
+        value: '220',
+        currentMetric: '1.84%',
+        projectedValue: '270 ~ 280',
+        projectedMetric: '2.25% ~ 2.34%',
+      },
+    ],
+  }
+  const labels = []
+  const ctx = createCanvas(1200, 560).getContext('2d')
+  ctx.fillText = value => labels.push(value)
+  drawGearSnapshot(ctx, payload)
+  assert.ok(labels.includes('Lv.2–4 · Rating'))
+  assert.ok(labels.includes('9.99–10.90'))
+  assert.ok(labels.includes('Lv.2 Maximum Damage'))
+  assert.ok(labels.includes('270–280'))
+  assert.ok(labels.includes('2.25–2.34%'))
 })
 
 test('Node snapshot renderer creates a PNG and resolves a known local item asset', async () => {
@@ -111,12 +146,14 @@ test('Node snapshot renderer creates a PNG and resolves a known local item asset
     width: 1200,
     height: 880,
   })
+  const scoreRatio = await getExactColorRatio(buffer, '#7054c2')
+  const labelRatio = await getExactColorRatio(buffer, '#725870')
   assert.ok(
-    await getExactColorRatio(buffer, '#5964a8') < 0.03,
+    scoreRatio > 0 && scoreRatio < 0.03,
     'score text must not expand into oversized solid shapes',
   )
   assert.ok(
-    await getExactColorRatio(buffer, '#9d8594') < 0.03,
+    labelRatio > 0 && labelRatio < 0.03,
     'label text must not expand into oversized solid shapes',
   )
 })
@@ -150,7 +187,7 @@ test('browser snapshot API still returns a PNG Blob', async () => {
     const buffer = Buffer.from(await blob.arrayBuffer())
     assert.deepEqual(getPngDimensions(buffer), {
       width: 1200,
-      height: 624,
+      height: 560,
     })
   }
   finally {

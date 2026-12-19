@@ -12,9 +12,9 @@ const {
   <Dialog v-model:open="disclaimerOpen">
     <DialogContent class="max-h-[90vh] max-w-3xl overflow-y-auto rounded-lg">
       <DialogHeader>
-        <DialogTitle>LaTale Enchant Calculator</DialogTitle>
+        <DialogTitle>How scoring works</DialogTitle>
         <DialogDescription>
-          Hypothetical single-item damage scoring.
+          Estimates for a single item.
         </DialogDescription>
       </DialogHeader>
 
@@ -34,7 +34,7 @@ const {
       </div>
 
       <DialogFooter class="flex-col sm:flex-row-reverse">
-        <Button @click="acceptDisclaimer">Accept</Button>
+        <Button @click="acceptDisclaimer">Got it</Button>
         <Button variant="outline" as-child>
           <a :href="damageCalculatorHref" target="_blank" rel="noreferrer">
             <LinkIcon />

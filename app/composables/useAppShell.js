@@ -1,4 +1,5 @@
 import { inject, provide } from 'vue'
+import { useLocalStorage } from '@vueuse/core'
 
 const appShellKey = Symbol('appShell')
 
@@ -20,6 +21,7 @@ export function provideAppShell() {
   }
 
   const appShell = {
+    animatePrirings: useLocalStorage('ltGearAnimatePrirings', true),
     registerHelpHandler,
     openHelp,
   }

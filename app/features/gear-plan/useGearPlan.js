@@ -36,8 +36,7 @@ export function useGearPlan() {
   const lastSavedSlotId = ref('')
   const saveFeedbackMessage = ref('')
   const saveFeedbackTimeout = ref(null)
-  const hasAcceptedPlannerNotes = localStorage.getItem('ltGearPlanNotesAccepted') === 'true'
-  const plannerNotesOpen = ref(!hasAcceptedPlannerNotes)
+  const plannerNotesOpen = ref(false)
   const editorOpen = ref(false)
   const editorSlotId = ref('')
   const editorStatType = ref([])
@@ -385,7 +384,6 @@ export function useGearPlan() {
   }
 
   function acceptPlannerNotes() {
-    localStorage.setItem('ltGearPlanNotesAccepted', 'true')
     plannerNotesOpen.value = false
   }
 

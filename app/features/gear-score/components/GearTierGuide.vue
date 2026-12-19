@@ -179,7 +179,7 @@ onBeforeUnmount(() => {
               class="h-6 px-2.5 font-semibold"
               :class="getTierClass(displayTier)"
             >
-              Tier {{ displayTierLabel }}
+              {{ displayTierLabel }}
             </Badge>
           </button>
         </Button>

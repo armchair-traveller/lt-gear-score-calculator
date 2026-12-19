@@ -1,0 +1,175 @@
+.priring-idle {
+  display: block;
+  position: relative;
+  width: 86px;
+  height: 80px;
+  isolation: isolate;
+}
+.priring-body {
+  position: absolute;
+  left: -17px;
+  top: -23px;
+  width: 116px;
+  aspect-ratio: 1;
+  transform-origin: 50% 87%;
+  filter: url(#priring-tangerine) drop-shadow(0 1px .25px #ad583aca);
+}
+/* The top two cells share the same silhouette. Overlap the ear and face
+   layers slightly so a fractional zoom can't expose a gap between them. */
+.priring-body::before, .priring-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('../assets/priring/illustrated.png') 0 0 / 200% 200% no-repeat;
+}
+.priring-body::before { clip-path: inset(35% 0 0) }
+.priring-body::after {
+  clip-path: inset(0 0 64%);
+  transform-origin: 50% 35%;
+}
+.priring-idle::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 88% 8% -2%;
+  background: #6f384522;
+  border-radius: 50%;
+}
+
+/* Each illustrated reaction uses a cell of the same 4 × 2 sheet. */
+.priring {
+  position: absolute;
+  width: 45%;
+  aspect-ratio: 1;
+  right: -17%;
+  bottom: -3%;
+  filter: drop-shadow(0 4px 0 #42253d37);
+  transform-origin: 50% 90%;
+  rotate: 12deg;
+  pointer-events: none;
+}
+.priring-face {
+  display: block;
+  position: relative;
+  height: 100%;
+  transform-origin: 50% 90%;
+  background: url('../assets/priring-faces.png') 0 0 / 400% 200%;
+}
+:is([data-face=smile], [data-face=cheer]) .priring-face { background-position: calc(100% / 3) 0 }
+[data-face=dizzy] .priring-face { background-position: 100% 0 }
+[data-face=stars] .priring-face { background-position: 0 100% }
+[data-face=hearts] .priring-face { background-position: calc(100% / 3) 100% }
+
+.priring-logo, .priring-planner {
+  display: block;
+  position: relative;
+  transform-origin: 50% 87%;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-animate-prirings] {
+    .priring-body { animation: priring-hop 10s ease-in-out infinite }
+    .priring-body::before { animation: priring-idle 5s step-end 1s infinite }
+    .priring-body::after { animation: priring-ears 5s ease-in-out 1s infinite }
+    .priring-idle::after { animation: priring-shadow 10s ease-in-out infinite }
+    .priring:not([data-face=rest]) { animation: priring-jump .56s ease-out }
+    .priring-face { animation: priring-breathe 3.2s ease-in-out infinite, priring-hop 9s ease-in-out infinite }
+    [data-face=dizzy] .priring-face { animation: priring-sway 3.6s ease-in-out infinite }
+
+    /* Keep the silhouette, blush and mouth still. Only borrow eyes from other cells. */
+    [data-face=cheer] .priring-face::before,
+    :is([data-face=smile], [data-face=cheer], [data-face=stars]) .priring-face::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: inherit;
+      opacity: 0;
+    }
+    [data-face=cheer] .priring-face::before {
+      background-position: calc(200% / 3) 0;
+      clip-path: polygon(10.5% 37%, 32% 37%, 32% 53%, 10.5% 53%, 10.5% 37%,
+        49% 37%, 73% 37%, 73% 53%, 49% 53%, 49% 37%);
+      translate: 0 3.125%;
+      animation: priring-cheer .56s step-end;
+    }
+    :is([data-face=smile], [data-face=cheer], [data-face=stars]) .priring-face::after {
+      background-position: 100% 100%;
+      clip-path: polygon(10% 39%, 32% 39%, 32% 56%, 10% 56%, 10% 39%,
+        50% 39%, 72% 39%, 72% 56%, 50% 56%, 50% 39%);
+      animation: priring-blink 9s step-end infinite;
+    }
+    [data-face=stars] .priring-face::after { translate: -2% -3% }
+
+    .priring-logo { animation: priring-nod 11s ease-in-out -8s infinite }
+    .parade-brand:is(:hover, :focus-visible) .priring-logo img { animation: priring-jump .56s ease-out }
+    .priring-planner { animation: priring-breathe 3.6s ease-in-out infinite, priring-hop 10s ease-in-out infinite }
+    .priring-logo::after, .priring-planner::after {
+      content: "";
+      position: absolute;
+      inset: 30% 8% 36% 16%;
+      background: linear-gradient(112deg, transparent 38%, #fff9 42%, #fffe 45%, transparent 49%,
+        #fff8 52%, transparent 54%) 100% 0 / 350% 100%;
+      clip-path: polygon(0 0, 100% 30%, 91% 100%, 60% 87%, 49% 49%, 34% 77%, 8% 65%);
+      animation: priring-glint 11s linear -8s infinite;
+    }
+    .priring-planner::after {
+      inset: 25% 23% 30% 8%;
+      clip-path: polygon(0 0, 42% 0, 50% 40%, 78% 30%, 100% 65%, 88% 100%, 54% 100%, 45% 56%, 8% 56%);
+      animation-delay: -1s;
+    }
+  }
+}
+
+/* Keep the classic sprite's blink and ear timing, with a longer rest. */
+@keyframes priring-idle {
+  0%, 6%, 10%, 68%, 100% { background-position: 0 0 }
+  4%, 8%, 66% { background-position: 100% 0 }
+}
+@keyframes priring-ears {
+  0%, 18%, 22%, 26%, 100% { transform: none }
+  20%, 24% { transform: skewX(-5deg) scaleY(.87) }
+}
+@keyframes priring-cheer {
+  0%, 78%, 100% { opacity: 0 }
+  16% { opacity: 1 }
+}
+@keyframes priring-blink {
+  0%, 26.2%, 28.6%, 71.3%, 100% { opacity: 0 }
+  25%, 27.4%, 70% { opacity: 1 }
+}
+@keyframes priring-breathe {
+  0%, 100% { scale: 1 }
+  44% { scale: .989 1.028 }
+  78% { scale: 1.014 .98 }
+}
+@keyframes priring-sway {
+  0%, 100% { rotate: 0deg }
+  25% { rotate: -4deg }
+  75% { rotate: 3deg }
+}
+@keyframes priring-hop {
+  0%, 44%, 50%, 100% { transform: none }
+  45.2% { transform: scale(1.045, .93) }
+  47% { transform: translateY(-9%) scale(.98, 1.025) }
+  48.6% { transform: scale(1.04, .95) }
+}
+@keyframes priring-shadow {
+  0%, 45%, 49%, 100% { scale: 1; opacity: 1 }
+  47% { scale: .8; opacity: .55 }
+}
+@keyframes priring-jump {
+  0%, 100% { transform: none }
+  16% { transform: scale(1.09,.86) }
+  42% { transform: translateY(-18%) scale(.94,1.08) rotate(-7deg) }
+  71% { transform: scale(1.04,.94) }
+}
+@keyframes priring-nod {
+  0%, 92%, 100% { transform: none }
+  94% { transform: scale(1.03,.96) }
+  96.5% { transform: rotate(-4deg) }
+}
+@keyframes priring-glint {
+  0%, 93% { background-position: 100% 0 }
+  100% { background-position: 0 0 }
+}

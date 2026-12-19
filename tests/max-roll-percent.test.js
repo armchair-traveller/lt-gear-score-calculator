@@ -8,6 +8,8 @@ import {
 import {
   calculateGearPlanItem,
   calculateGearScore,
+  getRollValueAtPercent,
+  isValidRollValue,
 } from '../app/features/gear-score/score-calculation.js'
 import gears from '../app/utils/gear.js'
 import tiers from '../app/utils/tiers.js'
@@ -45,6 +47,45 @@ test("Kaulini's Silence uses the Lv. 2 denominators for the five current rolls",
   })
   assert.equal(projected[4].displayRollPercent, 91)
   assert.deepEqual(projected.map(line => line.displayRollPercent), plan.lines.map(line => line.maxPercent))
+})
+
+test('a negative enchant value behaves like a blank line for scoring, projections and odds', () => {
+  const gearType = '[sLv10] Weapons'
+  const item = gears[gearType].Hybrid
+  const score = lastValue => calculateGearScore({
+    gearType,
+    item,
+    statTypes: item.Optimal,
+    statInputs: [246, 180, 18, 19, lastValue],
+    tierEquivalence: tiers[gearType][item.Type],
+    qualityOddsOrder: [0, 1, 2, 3, 4],
+    qualityTargetPercent: 90,
+    remainingPotentialMultiplier: 3,
+    futurePotentialMultiplier: 3,
+  })
+
+  assert.deepEqual(score(-500), score(''))
+})
+
+test('the calculator, planner and odds agree on allowed roll increments', () => {
+  assert.equal(isValidRollValue('Maximum Damage', ''), true)
+  assert.equal(isValidRollValue('Maximum Damage', -1), false)
+  assert.equal(isValidRollValue('Maximum Damage', 10.5), false)
+  assert.equal(isValidRollValue('Cooldown Reduction', 0.3), true)
+  assert.equal(isValidRollValue('Cooldown Reduction', 0.31), false)
+  const item = gears['[sLv10] Weapons'].Hybrid
+  const plan = calculateGearPlanItem({
+    item, statTypes: item.Optimal, statInputs: [1, 1, 1, 1, 1.25], upgradeCount: 3,
+  })
+  assert.equal(plan.lines[4].invalid, true)
+  assert.equal(plan.eligible, false)
+})
+
+test('percentage entry and example rolls respect each enchant increment', () => {
+  assert.equal(getRollValueAtPercent(90, 261, 1), 235)
+  assert.equal(getRollValueAtPercent(90, 21, 1), 19)
+  assert.equal(getRollValueAtPercent(90, 6, 0.1), 5.4)
+  assert.equal(getRollValueAtPercent(100, 6.2, 0.1), 6.2)
 })
 
 test('tooltip percentages truncate only after single-precision division and multiplication', () => {
