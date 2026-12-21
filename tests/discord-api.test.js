@@ -113,17 +113,19 @@ test('builds a compact score summary and absolute calculator link', () => {
   const content = buildDiscordSuccessContent({
     gearType: '[9999] Armor',
     pieceType: 'Helmet',
-    sharePath: '/?it=abc&el=5',
+    summary: { ratingText: '6.83%' },
+    projection: { rating: '8.52% ~ 8.75%' },
     snapshotPayload: {
       itemName: '[9999] Armor · Helmet',
       current: { value: '72%', tier: 'S', levelLabel: 'Lv.2' },
       projected: { value: '90%', tier: 'SS', levelLabel: 'Lv.5 Ascended' },
     },
-  }, 'https://latale.example/calculator')
+  })
 
-  assert.match(content, /Lv\\\.2: \*\*72%\*\* · \*\*S tier\*\*/)
-  assert.match(content, /Lv\\\.5 Ascended: \*\*90%\*\* · \*\*SS tier\*\*/)
-  assert.match(content, /\[Open in the calculator\]\(https:\/\/latale\.example\/\?it=abc&el=5\)/)
+  assert.match(content, /Lv\\\.2 · \*\*72%\*\* · \*\*S tier\*\* · 6.83% DI/)
+  assert.match(content, /Lv\\\.5 Ascended · \*\*90%\*\* · \*\*SS tier\*\* · 8.52% ~ 8.75% DI/)
+  assert.equal(getDiscordShareUrl('https://latale.example/calculator', '/?it=abc&el=5'),
+    'https://latale.example/?it=abc&el=5')
   assert.equal(
     getDiscordShareUrl('javascript:alert(1)', '/?it=abc', ''),
     '',

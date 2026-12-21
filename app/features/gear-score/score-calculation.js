@@ -31,6 +31,7 @@ export function createEmptyGearScoreResult() {
     tier: '',
     potentialScore: '',
     potentialDI: '',
+    potentialDIRange: [0, 0],
     potentialTier: '',
     qualityOdds: getEmptyQualityOdds(),
   }
@@ -296,6 +297,7 @@ export function calculateGearScore({
 
   result.potentialScore = potentialText
   result.potentialDI = potentialDIText
+  result.potentialDIRange = [potentialDIMin, potentialDIMax].map(value => Number(value.toFixed(2)))
   result.potentialTier = potentialTierText
   result.qualityOdds = calculateQualityOdds({
     gearType,

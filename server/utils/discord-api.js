@@ -1,3 +1,5 @@
+import { discordImageRefillMs } from './discord-rate-limit.js'
+
 const discordApiBaseUrl = 'https://discord.com/api/v10'
 const allowedAttachmentHosts = new Set([
   'cdn.discordapp.com',
@@ -12,9 +14,13 @@ export const discordImageLimits = Object.freeze({
 
 const allowedImageTypes = new Set(['image/png', 'image/jpeg', 'image/webp'])
 
+export function isDiscordImageAttachment(attachment) {
+  return allowedImageTypes.has(normalizeMimeType(attachment?.content_type))
+}
+
 export function validateDiscordAttachment(attachment) {
   const mimeType = normalizeMimeType(attachment?.content_type)
-  if (!allowedImageTypes.has(mimeType)) {
+  if (!isDiscordImageAttachment(attachment)) {
     throw new DiscordApiError(
       'INVALID_IMAGE_TYPE',
       'Use a PNG, JPEG, or WebP image.',
@@ -80,7 +86,7 @@ export async function downloadDiscordAttachment(
   } = {},
 ) {
   const validated = validateDiscordAttachment(attachment)
-  const timeoutSignal = AbortSignal.timeout(30_000)
+  const timeoutSignal = AbortSignal.timeout(10_000)
   const requestSignal = signal
     ? AbortSignal.any([signal, timeoutSignal])
     : timeoutSignal
@@ -125,7 +131,16 @@ export async function downloadDiscordAttachment(
     throw new DiscordApiError('IMAGE_TOO_LARGE', 'Image must be smaller than 8 MB.')
   }
 
-  const buffer = await readBodyWithLimit(response, discordImageLimits.maxBytes)
+  let buffer
+  try {
+    buffer = await readBodyWithLimit(response, discordImageLimits.maxBytes)
+  }
+  catch (error) {
+    if (requestSignal.aborted) {
+      throw new DiscordApiError('IMAGE_DOWNLOAD_TIMEOUT', 'The image download timed out.', { cause: error })
+    }
+    throw error
+  }
   if (!buffer.length) {
     throw new DiscordApiError('INVALID_IMAGE', 'The attached image is empty.')
   }
@@ -140,6 +155,8 @@ export async function editOriginalDiscordResponse({
   applicationId,
   interactionToken,
   content,
+  embeds = [],
+  components = [],
   file,
   filename = 'latale-gear-score.png',
   fetchImpl = fetch,
@@ -148,6 +165,8 @@ export async function editOriginalDiscordResponse({
   const url = `${discordApiBaseUrl}/webhooks/${encodeURIComponent(applicationId)}/${encodeURIComponent(interactionToken)}/messages/@original`
   const payload = {
     content: String(content || ''),
+    embeds,
+    components,
     allowed_mentions: { parse: [] },
     attachments: file
       ? [{ id: 0, filename, description: 'LaTale gear-score evaluation snapshot' }]
@@ -186,22 +205,17 @@ export async function editOriginalDiscordResponse({
   return response
 }
 
-export function buildDiscordSuccessContent(evaluation, publicSiteUrl = '') {
+export function buildDiscordSuccessContent(evaluation, itemName) {
   const snapshot = evaluation?.snapshotPayload || {}
   const current = snapshot.current || {}
   const projected = snapshot.projected || null
   const lines = [
-    `**${escapeDiscordMarkdown(snapshot.itemName || `${evaluation?.gearType || ''} · ${evaluation?.pieceType || ''}`)}**`,
-    formatMetricLine(current),
+    `**${escapeDiscordMarkdown(itemName || snapshot.itemName)}**${itemName ? ` · ${escapeDiscordMarkdown(evaluation.pieceType)}` : ''}`,
+    formatMetricLine(current, evaluation.summary?.ratingText),
   ]
 
   if (projected) {
-    lines.push(formatMetricLine(projected, 'Estimated'))
-  }
-
-  const shareUrl = getDiscordShareUrl(publicSiteUrl, evaluation?.sharePath, evaluation?.shareQuery)
-  if (shareUrl) {
-    lines.push(`[Open in the calculator](${shareUrl})`)
+    lines.push(`Projected ${formatMetricLine(projected, evaluation.projection?.rating)}`)
   }
 
   return lines.filter(Boolean).join('\n')
@@ -252,7 +266,7 @@ export function getDiscordFailureContent(error) {
     'INVALID_EQUIPMENT',
     'INVALID_EQUIPMENT_HINT',
   ].includes(code)) {
-    return 'I could not identify the equipment confidently. Run `/gear-score` again and choose the **equipment** hint.'
+    return 'I could not identify the equipment. Include its title or choose an **equipment** hint for a single screenshot.'
   }
 
   if ([
@@ -303,10 +317,13 @@ export function getDiscordFailureContent(error) {
 
 export function getDiscordLimiterMessage(result) {
   if (result?.code === 'COOLDOWN') {
-    return `Please wait ${result.retryAfterSeconds || 1} seconds before submitting another screenshot.`
+    const seconds = result.retryAfterSeconds || 1
+    const remaining = result.remaining
+    const alternative = remaining ? ` You can send ${remaining} now.` : ''
+    return `Try again in ${seconds} second${seconds === 1 ? '' : 's'}.${alternative} One screenshot becomes available every ${discordImageRefillMs / 1000} seconds.`
   }
   if (result?.code === 'USER_ACTIVE') {
-    return 'Your previous screenshot is still being evaluated. Please wait for that result.'
+    return 'I’m still scoring your gear. Wait for the result, then choose **Add gear** or run `/gear-score` again.'
   }
   return 'The evaluator is handling other screenshots right now. Please try again shortly.'
 }
@@ -344,11 +361,11 @@ function normalizeMimeType(value) {
   return String(value || '').split(';', 1)[0].trim().toLowerCase()
 }
 
-function formatMetricLine(metric, fallbackLabel = 'Current') {
-  const label = escapeDiscordMarkdown(metric?.levelLabel || fallbackLabel)
+function formatMetricLine(metric, rating) {
+  const label = escapeDiscordMarkdown(metric?.levelLabel || 'Current')
   const value = escapeDiscordMarkdown(metric?.value || '—')
   const tier = String(metric?.tier || '').trim()
-  return `${label}: **${value}**${tier ? ` · **${escapeDiscordMarkdown(tier)} tier**` : ''}`
+  return `${label} · **${value}**${tier ? ` · **${escapeDiscordMarkdown(tier)} tier**` : ''}${rating ? ` · ${rating} DI` : ''}`
 }
 
 function escapeDiscordMarkdown(value) {

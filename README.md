@@ -32,4 +32,6 @@ See [docs/discord-auth.md](docs/discord-auth.md) for Discord OAuth, planner save
 
 ## Discord companion
 
-The same screenshot importer, scoring rules, and snapshot renderer are available through the user-installed `/gear-score` Discord command. See [docs/discord-bot.md](docs/discord-bot.md) for setup, deployment, and command registration.
+Run `/gear-score` in Discord to pick up to 10 screenshots, or use **Apps → Score gear** on a message with attachments. Both default to private results. Attach an `image` directly to the slash command for a quick public snapshot, or add `private: true` to keep it private.
+
+Copies of the same slot are compared by damage impact (DI), including two readable tooltips in a single screenshot. Each piece has its own calculator link. Add more gear to the result or select one copy per slot to preview in the planner. See [Discord setup and command registration](docs/discord-bot.md).

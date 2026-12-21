@@ -1,15 +1,25 @@
-const defaultCooldownMs = 30_000
+export const discordImageCapacity = 10
+export const discordImageRefillMs = 6_000
 const defaultMaxActiveJobs = 2
 
 export function createDiscordJobLimiter({
-  cooldownMs = defaultCooldownMs,
   maxActiveJobs = defaultMaxActiveJobs,
 } = {}) {
-  const activeUsers = new Set()
-  const lastStartedAt = new Map()
-  let activeJobs = 0
+  const activeUsers = new Map()
+  // Each screenshot pushes the time when the bucket will be full back by
+  // one refill interval. This preserves partial refills between submissions.
+  const fullAt = new Map()
 
-  function acquire(userKey, now = Date.now()) {
+  function available(userKey, now = Date.now()) {
+    const pendingMs = Math.max(0, (fullAt.get(String(userKey || '')) ?? now) - now)
+    return Math.max(0, discordImageCapacity - Math.ceil(pendingMs / discordImageRefillMs))
+  }
+
+  function check(userKey, now = Date.now(), count = 1) {
+    if (!Number.isInteger(count) || count < 1 || count > discordImageCapacity) {
+      return { ok: false, code: 'INVALID_COUNT', retryAfterSeconds: null }
+    }
+
     const normalizedUserKey = String(userKey || '')
     pruneOldEntries(now)
 
@@ -21,16 +31,25 @@ export function createDiscordJobLimiter({
       }
     }
 
-    const elapsed = now - (lastStartedAt.get(normalizedUserKey) ?? Number.NEGATIVE_INFINITY)
-    if (elapsed < cooldownMs) {
+    const nextFullAt = Math.max(now, fullAt.get(normalizedUserKey) ?? now) + count * discordImageRefillMs
+    const waitMs = nextFullAt - now - discordImageCapacity * discordImageRefillMs
+    if (waitMs > 0) {
       return {
         ok: false,
         code: 'COOLDOWN',
-        retryAfterSeconds: Math.max(1, Math.ceil((cooldownMs - elapsed) / 1000)),
+        remaining: available(normalizedUserKey, now),
+        retryAfterSeconds: Math.ceil(waitMs / 1000),
       }
     }
+    return { ok: true, nextFullAt, remaining: available(normalizedUserKey, now) }
+  }
 
-    if (activeJobs >= maxActiveJobs) {
+  function acquire(userKey, now = Date.now(), count = 1) {
+    const result = check(userKey, now, count)
+    if (!result.ok) return result
+    const { nextFullAt } = result
+    const normalizedUserKey = String(userKey || '')
+    if (activeUsers.size >= maxActiveJobs) {
       return {
         ok: false,
         code: 'BUSY',
@@ -38,45 +57,44 @@ export function createDiscordJobLimiter({
       }
     }
 
-    activeUsers.add(normalizedUserKey)
-    lastStartedAt.set(normalizedUserKey, now)
-    activeJobs += 1
-    let released = false
-
-    return {
+    const lease = {
       ok: true,
-      release() {
-        if (released) {
+      release(unprocessed = 0) {
+        if (activeUsers.get(normalizedUserKey) !== lease) {
           return
         }
 
-        released = true
         activeUsers.delete(normalizedUserKey)
-        activeJobs = Math.max(0, activeJobs - 1)
+        if (Number.isInteger(unprocessed) && unprocessed > 0 && unprocessed <= count) {
+          fullAt.set(normalizedUserKey, nextFullAt - unprocessed * discordImageRefillMs)
+        }
       },
     }
+    activeUsers.set(normalizedUserKey, lease)
+    fullAt.set(normalizedUserKey, nextFullAt)
+    return lease
   }
 
   function pruneOldEntries(now) {
-    const retentionMs = Math.max(cooldownMs * 2, 60_000)
-    for (const [userKey, startedAt] of lastStartedAt) {
-      if (!activeUsers.has(userKey) && now - startedAt >= retentionMs) {
-        lastStartedAt.delete(userKey)
+    for (const [userKey, timestamp] of fullAt) {
+      if (timestamp <= now && !activeUsers.has(userKey)) {
+        fullAt.delete(userKey)
       }
     }
   }
 
   function reset() {
     activeUsers.clear()
-    lastStartedAt.clear()
-    activeJobs = 0
+    fullAt.clear()
   }
 
   return {
     acquire,
+    available,
+    check,
     reset,
     get activeJobs() {
-      return activeJobs
+      return activeUsers.size
     },
   }
 }

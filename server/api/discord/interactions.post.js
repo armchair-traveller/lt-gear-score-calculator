@@ -6,20 +6,27 @@ import {
   readRawBody,
 } from 'h3'
 import {
-  buildDiscordSuccessContent,
   downloadDiscordAttachment,
   editOriginalDiscordResponse,
   getDiscordFailureContent,
   getDiscordLimiterMessage,
 } from '../../utils/discord-api.js'
 import { registerDiscordBackgroundTask } from '../../utils/discord-background.js'
+import { evaluateImportedGear } from '../../../app/features/gear-score/gear-evaluation.js'
 import {
   createDeferredDiscordResponse,
+  createGearScoreModalResponse,
   createImmediateDiscordMessage,
   discordInteractionResponseType,
   discordInteractionType,
-  parseGearScoreCommand,
 } from '../../utils/discord-command.js'
+import { getDiscordGearPosition } from '../../utils/discord-batch.js'
+import {
+  buildDiscordResult,
+  createPlannerPreview,
+  parseDiscordInteraction,
+  restoreDiscordResults,
+} from '../../utils/discord-results.js'
 import { discordJobLimiter } from '../../utils/discord-rate-limit.js'
 import {
   discordInteractionReplayGuard,
@@ -27,8 +34,10 @@ import {
   verifyDiscordRequest,
 } from '../../utils/discord-request.js'
 
-const backgroundDeadlineMs = 210_000
+const singleDeadlineMs = 15_000
+const batchDeadlineMs = 45_000
 const discordEditDeadlineMs = 15_000
+
 export default defineEventHandler(async (event) => {
   const applicationId = process.env.DISCORD_APPLICATION_ID
   const publicKey = process.env.DISCORD_PUBLIC_KEY
@@ -79,7 +88,7 @@ export default defineEventHandler(async (event) => {
 
   let command
   try {
-    command = parseGearScoreCommand(interaction)
+    command = parseDiscordInteraction(interaction)
   }
   catch (error) {
     return createImmediateDiscordMessage(error.message)
@@ -89,21 +98,43 @@ export default defineEventHandler(async (event) => {
   if (!interactionId) {
     return createImmediateDiscordMessage('Discord did not provide a valid interaction ID.')
   }
-  if (!discordInteractionReplayGuard.claim(interactionId)) {
-    return discordInteractionReplayGuard.getResponse(interactionId)
-      || createDeferredDiscordResponse(command.isPrivate)
+  const safetyIdentifier = getDiscordSafetyIdentifier(command.userId, applicationId)
+  const publicSiteUrl = getPublicSiteUrl(event)
+  // Opening a picker or previewing a plan never downloads or charges an image.
+  if (command.mode === 'modal') {
+    const quota = discordJobLimiter.check(safetyIdentifier)
+    if (!quota.ok) return createImmediateDiscordMessage(getDiscordLimiterMessage(quota))
+    return createGearScoreModalResponse(command, {
+      maxFiles: Math.min(command.maxFiles ?? quota.remaining, quota.remaining),
+      weaponProfile: command.weaponProfile,
+    })
+  }
+  if (command.mode === 'plan') {
+    try {
+      return createPlannerPreview(command.selected, publicSiteUrl)
+    }
+    catch {
+      return createImmediateDiscordMessage('This result could not be restored. Run `/gear-score` again.')
+    }
   }
 
-  const safetyIdentifier = getDiscordSafetyIdentifier(command.userId, applicationId)
-  const lease = discordJobLimiter.acquire(safetyIdentifier)
+  const response = command.previous
+    ? { type: discordInteractionResponseType.deferredUpdate }
+    : createDeferredDiscordResponse(command.isPrivate)
+  if (!discordInteractionReplayGuard.claim(interactionId)) {
+    return discordInteractionReplayGuard.getResponse(interactionId) || response
+  }
+
+  const attachments = command.attachments ?? [command.attachment]
+  const lease = discordJobLimiter.acquire(safetyIdentifier, Date.now(), attachments.length)
   if (!lease.ok) {
     const response = createImmediateDiscordMessage(getDiscordLimiterMessage(lease))
     discordInteractionReplayGuard.setResponse(interactionId, response)
     return response
   }
 
-  const publicSiteUrl = getPublicSiteUrl(event)
   let backgroundCancelled = false
+  let unstarted = attachments.length
   const backgroundTask = scheduleDiscordBackgroundTask(() => {
     if (backgroundCancelled) {
       return undefined
@@ -112,20 +143,23 @@ export default defineEventHandler(async (event) => {
     return processGearScoreInteraction({
       applicationId,
       interactionToken: interaction.token,
-      attachment: command.attachment,
+      attachments,
       gearHint: command.gearHint,
+      weaponProfile: command.weaponProfile,
+      previous: command.previous,
+      onStartImage: () => { unstarted-- },
       publicSiteUrl,
     })
   })
     .catch(error => logDiscordJob('background_failed', Date.now(), error))
-    .finally(() => lease.release())
+    .finally(() => lease.release(unstarted))
 
   try {
     registerDiscordBackgroundTask(event, backgroundTask)
   }
   catch (error) {
     backgroundCancelled = true
-    lease.release()
+    lease.release(unstarted)
     discordInteractionReplayGuard.release(interactionId)
     throw createError({
       statusCode: 500,
@@ -133,7 +167,6 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const response = createDeferredDiscordResponse(command.isPrivate)
   discordInteractionReplayGuard.setResponse(interactionId, response)
   return response
 })
@@ -142,64 +175,100 @@ export async function processGearScoreInteraction({
   applicationId,
   interactionToken,
   attachment,
+  attachments = [attachment],
+  previous,
   gearHint,
+  weaponProfile,
   publicSiteUrl,
+  onStartImage,
   importGearImageImpl,
-  evaluateImportedGearImpl,
+  evaluateImportedGearImpl: evaluateGear = evaluateImportedGear,
   renderGearSnapshotBufferImpl,
   downloadDiscordAttachmentImpl = downloadDiscordAttachment,
   editOriginalDiscordResponseImpl = editOriginalDiscordResponse,
   loadSnapshotItemImageImpl = loadSnapshotItemImage,
   loadSnapshotFontImpl = loadSnapshotFont,
+  signal = AbortSignal.timeout(attachments.length > 1 ? batchDeadlineMs : singleDeadlineMs),
 }) {
   const startedAt = Date.now()
-  const signal = AbortSignal.timeout(backgroundDeadlineMs)
+  const edit = payload => editOriginalDiscordResponseImpl({
+    applicationId,
+    interactionToken,
+    ...payload,
+    signal: AbortSignal.timeout(discordEditDeadlineMs),
+  })
 
   try {
-    const { buffer, mimeType } = await downloadDiscordAttachmentImpl(attachment, { signal })
     const importImage = importGearImageImpl
       || (await import('../../utils/gear-image-import-service.js')).importGearImage
-    const evaluateGear = evaluateImportedGearImpl
-      || (await import('../../../app/features/gear-score/gear-evaluation.js'))
-        .evaluateImportedGear
-    const imported = await importImage({ buffer, mimeType, gearHint, signal })
-    const evaluation = evaluateGear(imported)
+    const results = restoreDiscordResults(previous ?? [])
+    const offset = Math.max(0, ...results.map(item => parseInt(item.number, 10)))
 
-    const [itemImageBuffer, geistFontBuffers] = await Promise.all([
-      loadSnapshotItemImageImpl(evaluation.snapshotPayload),
-      loadSnapshotFontImpl(),
-    ])
-    const renderSnapshot = renderGearSnapshotBufferImpl
-      || (await import('../../utils/gear-snapshot.js')).renderGearSnapshotBuffer
-    const snapshotBuffer = await renderSnapshot(
-      evaluation.snapshotPayload,
-      {
-        ...(itemImageBuffer ? { itemImageBuffer } : {}),
-        ...(geistFontBuffers?.length ? { geistFontBuffers } : {}),
-      },
-    )
-    const content = buildDiscordSuccessContent(evaluation, publicSiteUrl)
+    // Limit peak decoded pixel memory to one image per job. Failures and
+    // skipped downloads keep their original numbers alongside verified items.
+    for (const [index, image] of attachments.entries()) {
+      const number = offset + index + 1
+      try {
+        signal.throwIfAborted()
+        onStartImage?.()
+        const { buffer, mimeType } = await downloadDiscordAttachmentImpl(image, { signal })
+        const imported = await importImage({
+          buffer, mimeType, gearHint, weaponProfile, signal, comparePosition: getDiscordGearPosition,
+        })
+        signal.throwIfAborted()
+        const pair = Array.isArray(imported)
+        for (const [side, item] of (pair ? imported : [imported]).entries()) {
+          const label = pair ? `${number}${side ? 'R' : 'L'}` : number
+          try {
+            results.push({ number: label, evaluation: evaluateGear(item), itemName: item.itemName })
+          }
+          catch (error) {
+            results.push({ number: label, error })
+          }
+        }
+      }
+      catch (error) {
+        results.push({ number, error })
+      }
+    }
 
-    await editOriginalDiscordResponseImpl({
-      applicationId,
-      interactionToken,
-      content,
-      file: snapshotBuffer,
-      signal: AbortSignal.timeout(discordEditDeadlineMs),
-    })
-    logDiscordJob('success', startedAt)
+    const response = buildDiscordResult(results, publicSiteUrl)
+    if (results.length === 1 && results[0].evaluation && !signal.aborted) {
+      const { snapshotPayload } = results[0].evaluation
+      try {
+        const [itemImageBuffer, geistFontBuffers] = await Promise.all([
+          loadSnapshotItemImageImpl(snapshotPayload),
+          loadSnapshotFontImpl(),
+        ])
+        const renderSnapshot = renderGearSnapshotBufferImpl
+          || (await import('../../utils/gear-snapshot.js')).renderGearSnapshotBuffer
+        signal.throwIfAborted()
+        const file = await renderSnapshot(snapshotPayload, {
+          ...(itemImageBuffer ? { itemImageBuffer } : {}),
+          ...(geistFontBuffers?.length ? { geistFontBuffers } : {}),
+        })
+        if (!signal.aborted) response.file = file
+      }
+      catch (error) {
+        // A missing font or failed render shouldn't cost the player a score.
+        logDiscordJob('snapshot_failed', startedAt, error)
+      }
+    }
+
+    await edit(response)
+    const failure = results.find(item => item.error)
+    const outcome = results.some(item => item.evaluation) ? 'partial' : 'evaluation_failed'
+    logDiscordJob(failure ? outcome : 'success', startedAt, failure?.error)
   }
   catch (error) {
-    try {
-      await editOriginalDiscordResponseImpl({
-        applicationId,
-        interactionToken,
-        content: getDiscordFailureContent(error),
-        signal: AbortSignal.timeout(discordEditDeadlineMs),
-      })
-    }
-    catch (editError) {
-      logDiscordJob('edit_failed', startedAt, editError)
+    // Preserve the original scores if a continuation cannot be restored or edited.
+    if (!previous) {
+      try {
+        await edit({ content: getDiscordFailureContent(error) })
+      }
+      catch (editError) {
+        logDiscordJob('edit_failed', startedAt, editError)
+      }
     }
     logDiscordJob('evaluation_failed', startedAt, error)
   }

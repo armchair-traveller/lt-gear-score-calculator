@@ -26,7 +26,9 @@ a single static image up to 8 MiB on the server.
 4. `resolve.js` checks the literal option label and units for that item,
    translates printed to mechanical levels and checks any visible percentage
    against the maximum at that level. It preserves uncertain reads for
-   review. Discord requires a single unambiguous item and verifiable lines.
+   review. Discord verifies each item independently. With no equipment hint,
+   two readable titles for the same slot trigger a left/right comparison.
+   The multipart endpoint still requires a single unambiguous item.
 5. `review.js` keeps independent edits for each item. A skipped line disappears
    from the import. An untouched Lv.1 placeholder keeps a zero-valued slot.
    A real Lv.1 Badge roll scores normally. Scoring uses the calculator's own

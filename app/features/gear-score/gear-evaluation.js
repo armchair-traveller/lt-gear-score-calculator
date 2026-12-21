@@ -21,8 +21,15 @@ import {
   getDefaultQualityTargetPercent,
   getFinalStatValue,
   isStatValueOverMax,
+  isValidRollValue,
 } from './score-calculation.js'
-import { encodeShareState, getShareParams } from './share-url.js'
+import {
+  encodeShareState,
+  getShareParams,
+  parseSharedLineLevels,
+  parseSharedRollContext,
+  parseShareState,
+} from './share-url.js'
 
 const maximumGearLines = 5
 
@@ -36,13 +43,9 @@ export class GearEvaluationError extends Error {
   }
 }
 
-export function evaluateImportedGear(importResult, { calculatorPath = '/' } = {}) {
-  const equipment = requireResolvedEquipment(importResult)
-  const gearType = importResult.gearType
-  const pieceType = importResult.pieceType
+function getEvaluationGear(gearType, pieceType, missingTitle = false) {
   const item = gears[gearType]?.[pieceType]
   const tierEquivalence = item ? tiers[gearType]?.[item.Type] : null
-  const missingTitle = titleOnlyGearCategories.includes(gearType) && (equipment.source !== 'image' || !importResult.itemName)
   if (!item || !tierEquivalence || missingTitle) {
     throw new GearEvaluationError(
       'equipment_unsupported',
@@ -55,13 +58,91 @@ export function evaluateImportedGear(importResult, { calculatorPath = '/' } = {}
       },
     )
   }
+  return { gearType, pieceType, item, tierEquivalence }
+}
 
+export function evaluateImportedGear(importResult, { calculatorPath = '/' } = {}) {
+  const equipment = requireResolvedEquipment(importResult)
+  const { gearType, pieceType } = importResult
+  const missingTitle = titleOnlyGearCategories.includes(gearType) && (equipment.source !== 'image' || !importResult.itemName)
+  const gear = getEvaluationGear(gearType, pieceType, missingTitle)
   const activeLines = getActiveImportLines(importResult.lines)
-  validateImportLines(activeLines, item)
+  validateImportLines(activeLines, gear.item)
   const lineEnchantLevels = getImportLineLevels(importResult)
   const inputEnchantLevel = lineEnchantLevels
     ? Math.max(...lineEnchantLevels)
     : normalizeInputEnchantLevel(gearType, importResult.inputEnchantLevel)
+
+  return evaluateGear({
+    ...gear,
+    ...buildGearImageImportInputs(importResult.lines, gear.item),
+    equipment,
+    activeLines,
+    inputEnchantLevel,
+    lineEnchantLevels,
+    rollContext: getImportRollContext(importResult),
+    calculatorPath,
+  })
+}
+
+// Restore a previously issued calculator link without inventing OCR evidence.
+export function evaluateSharedGear(shareQuery, { calculatorPath = '/' } = {}) {
+  const params = new URLSearchParams(shareQuery)
+  let parsed
+  try {
+    parsed = parseShareState(params.get('it') ?? '')
+  }
+  catch {
+    throw new GearEvaluationError('invalid_share', 'Invalid shared equipment.')
+  }
+
+  const { gearName: gearType, pieceName, statNames: statTypes, statValues } = parsed
+  const gear = getEvaluationGear(gearType, pieceName)
+  const inputEnchantLevel = normalizeInputEnchantLevel(gearType, params.get('el'))
+  const lineEnchantLevels = parseSharedLineLevels(params.get('els'), gearType, inputEnchantLevel)
+  const rollContext = parseSharedRollContext(params.get('op'), params.get('seed'), gear.item, statTypes)
+  const activeLines = []
+  const statInputs = statTypes.map((stat, index) => {
+    const value = statValues[index]
+    const level = lineEnchantLevels?.[index] ?? inputEnchantLevel
+    const seeded = rollContext?.seededStats.includes(stat)
+    if (!gear.item.Stats[stat] || !isValidRollValue(stat, value)
+      || (seeded && value > 0) || (!value && level !== inputEnchantLevel)) {
+      throw new GearEvaluationError('invalid_share', 'Invalid shared enchant line.')
+    }
+    if (value) {
+      activeLines.push({ stat, value, level })
+      return value
+    }
+    // Both blank slots and untouched options encode as zero. A seed flag
+    // or a later filled slot identifies an untouched option.
+    return seeded || statValues.slice(index + 1).some(Boolean) ? 0 : ''
+  })
+  if (!activeLines.length) throw new GearEvaluationError('invalid_share', 'Missing shared enchant lines.')
+  validateDistinctStats(statTypes)
+  const evaluation = evaluateGear({
+    ...gear,
+    equipment: { status: 'resolved', source: 'share' },
+    activeLines,
+    statTypes,
+    statInputs,
+    inputEnchantLevel,
+    lineEnchantLevels,
+    rollContext,
+    calculatorPath,
+  })
+  // The browser parsers tolerate malformed optional fields. Never silently
+  // change an earlier score by falling back to a different level or recipe.
+  if (evaluation.shareQuery !== params.toString()) {
+    throw new GearEvaluationError('invalid_share', 'Invalid shared equipment parameters.')
+  }
+  return evaluation
+}
+
+function evaluateGear({
+  gearType, pieceType, item, tierEquivalence, equipment, activeLines,
+  inputEnchantLevel, lineEnchantLevels, statTypes, statInputs, rollContext, calculatorPath,
+}) {
   const baseLevel = getBaseEnchantLevel(gearType)
   const inputUpgradeCount = inputEnchantLevel - baseLevel
   const lineUpgradeCounts = lineEnchantLevels?.map(level => level - baseLevel)
@@ -71,8 +152,6 @@ export function evaluateImportedGear(importResult, { calculatorPath = '/' } = {}
       : inputUpgradeCount
   ))
 
-  const { statTypes, statInputs } = buildGearImageImportInputs(importResult.lines, item)
-  const rollContext = getImportRollContext(importResult)
   const futurePotentialMultiplier = getProjectionEnchantLevel(gearType) - baseLevel
   const remainingPotentialMultiplier = futurePotentialMultiplier - inputUpgradeCount
   const qualityTargetPercent = getDefaultQualityTargetPercent({ tierEquivalence })
@@ -242,13 +321,17 @@ function validateImportLines(lines, item) {
     )
   }
 
+  validateDistinctStats(lines.map(line => line.stat))
+}
+
+function validateDistinctStats(stats) {
   const seenStats = new Set()
   const duplicateStats = new Set()
-  lines.forEach((line) => {
-    if (!repeatableStats.includes(line.stat) && seenStats.has(line.stat)) {
-      duplicateStats.add(line.stat)
+  stats.forEach((stat) => {
+    if (!repeatableStats.includes(stat) && seenStats.has(stat)) {
+      duplicateStats.add(stat)
     }
-    seenStats.add(line.stat)
+    seenStats.add(stat)
   })
   if (duplicateStats.size) {
     throw new GearEvaluationError(

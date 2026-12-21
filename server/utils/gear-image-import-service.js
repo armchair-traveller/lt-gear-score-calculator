@@ -1,6 +1,7 @@
 import sharp from 'sharp'
 import { scan } from '../../app/features/gear-score/screenshot/reader.js'
 import { matchesEquipment, resolveTooltip } from '../../app/features/gear-score/screenshot/resolve.js'
+import { isWeaponProfile } from '../../app/utils/gear.js'
 
 export const maxGearImageBytes = 8 * 1024 * 1024
 export const maxGearImagePixels = 20_000_000
@@ -23,7 +24,14 @@ export class GearImageImportError extends Error {
   }
 }
 
-export async function importGearImage({ buffer, mimeType, gearHint, signal } = {}) {
+export async function importGearImage({
+  buffer,
+  mimeType,
+  gearHint,
+  weaponProfile = 'Hybrid',
+  comparePosition,
+  signal,
+} = {}) {
   signal?.throwIfAborted()
   const image = await validateGearImage({ buffer, mimeType })
   let decoded
@@ -40,12 +48,22 @@ export async function importGearImage({ buffer, mimeType, gearHint, signal } = {
   signal?.throwIfAborted()
   const { data, info: { width, height } } = decoded
   const tooltips = scan({ data, width, height })
+  signal?.throwIfAborted()
   if (!tooltips.length) {
     throw new GearImageImportError('lines_missing', 422, 'No enchant lines found.')
   }
 
-  // A Discord attachment has no review step. A hint can select one of two
-  // visible items or identify a title-less crop, but cannot override a title.
+  // Only callers that can present a comparison opt into a pair. The reader
+  // returns tooltips in left-to-right order, each with its own title and rows.
+  if (!gearHint && comparePosition && tooltips.length === 2 && tooltips.every(({ item }) => item?.name)) {
+    const [left, right] = tooltips.map(({ item }) => comparePosition(item.gearType, item.pieceType))
+    if (left && left === right) {
+      return tooltips.map(tooltip => resolveItem(tooltip, gearHint, weaponProfile))
+    }
+  }
+
+  // A hint can select a visible item or identify a title-less crop, but
+  // cannot override a title.
   const matches = tooltips.filter(({ item }) => item && matchesEquipment(item, gearHint))
   const selected = tooltips.length === 1 ? tooltips[0] : matches.length === 1 ? matches[0] : null
   if (!selected) {
@@ -54,10 +72,20 @@ export async function importGearImage({ buffer, mimeType, gearHint, signal } = {
   if (selected.item && gearHint?.gearType && gearHint?.pieceType && !matches.length) {
     throw new GearImageImportError('equipment_hint_conflict', 422, 'Equipment does not match the selected hint.')
   }
-  if (selected.lines.length > 5) {
+  return resolveItem(selected, gearHint, weaponProfile)
+}
+
+function resolveItem(tooltip, gearHint, weaponProfile) {
+  if (tooltip.lines.length > 5) {
     throw new GearImageImportError('lines_too_many', 422, 'Too many enchant rows.')
   }
-  return resolveTooltip(selected, gearHint)
+  // A build preference applies to a recognized weapon only. It never supplies
+  // an equipment identity for a cropped title or changes an elemental stone.
+  const { item } = tooltip
+  const hint = !gearHint && item && isWeaponProfile(item.gearType, item.pieceType)
+    ? { gearType: item.gearType, pieceType: weaponProfile }
+    : gearHint
+  return resolveTooltip(tooltip, hint)
 }
 
 export async function validateGearImage({ buffer, mimeType } = {}) {
