@@ -18,6 +18,11 @@ import {
   renderGearSnapshotBuffer,
 } from '../server/utils/gear-snapshot.js'
 
+// Canvas caches fallback fonts on the first text measurement, even across canvases.
+test.before(async () => {
+  assert.equal(await registerServerSnapshotFonts(), true)
+})
+
 function createSnapshotPayload(lineCount = 5) {
   return {
     itemName: '[9999] Armor · Chestplate',
@@ -126,7 +131,6 @@ test('rating snapshot keeps mixed levels and both ends of projected ranges', () 
 })
 
 test('Node snapshot renderer creates a PNG and resolves a known local item asset', async () => {
-  assert.equal(await registerServerSnapshotFonts(), true)
   assert.match(getGearSnapshotItemAssetUrl('Chestplate_9999.png').pathname, /Chestplate_9999\.png$/)
   for (const piece of ['Direct', 'Hybrid', 'Summon', 'Stone']) {
     const url = getGearSnapshotItemAssetUrl(`${piece}_sLv10.png`)
