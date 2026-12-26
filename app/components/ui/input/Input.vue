@@ -1,10 +1,8 @@
 <script setup>
-import { useVModel } from "@vueuse/core";
 import { cn } from "@/lib/utils";
 
 const props = defineProps({
   defaultValue: { type: [String, Number], required: false },
-  modelValue: { type: [String, Number], required: false },
   class: {
     type: [Boolean, null, String, Object, Array],
     required: false,
@@ -12,11 +10,9 @@ const props = defineProps({
   },
 });
 
-const emits = defineEmits(["update:modelValue"]);
-
-const modelValue = useVModel(props, "modelValue", emits, {
-  passive: true,
-  defaultValue: props.defaultValue,
+const modelValue = defineModel({
+  type: [String, Number],
+  default: ({ defaultValue }) => defaultValue,
 });
 </script>
 

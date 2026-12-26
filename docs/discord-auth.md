@@ -151,7 +151,7 @@ Display names and avatars are Discord-managed identity fields. The generic Bette
 
 Migration `0002_public_gear_plan_share.sql` is additive and must be applied before deploying the routes that create or read public builds. It does not rewrite existing planners or automatically publish them; a publication row is created only by the owner's first successful **Share build** action.
 
-The earlier planner migration `0001_cloud_gear_plan.sql` also creates the migration-owned unique index on `account(provider_id, account_id)` that Better Auth 1.6.25 cannot generate. Before applying that migration to an existing database, run this count-only duplicate preflight and stop if the result is not zero:
+The earlier planner migration `0001_cloud_gear_plan.sql` creates the unique index on `account(provider_id, account_id)` required by Better Auth 1.7. The SQL migration owns this index. Before applying that migration to an existing database, run this count-only duplicate preflight and stop if the result is not zero:
 
 ```sql
 SELECT COUNT(*) AS duplicate_pair_count
@@ -167,7 +167,7 @@ The production order is: verify the database target, run the duplicate preflight
 
 ## Continuous integration
 
-The GitHub Actions workflow uses Node.js 24 and runs `npm ci`, credential-free Better Auth schema generation with a checked-in drift check, the complete test suite, and the Nuxt server build. CI does not connect to Turso, apply migrations, use Discord credentials, or require repository secrets.
+The GitHub Actions workflow and Vercel both read the Node.js version from `engines.node` in `package.json`. CI runs `npm ci`, credential-free Better Auth schema generation with a checked-in drift check, the complete test suite, and the Nuxt server build. CI does not connect to Turso, apply migrations, use Discord credentials, or require repository secrets.
 
 ## Local verification
 

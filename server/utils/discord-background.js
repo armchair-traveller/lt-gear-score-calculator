@@ -1,25 +1,8 @@
-import { waitUntil as vercelWaitUntil } from '@vercel/functions'
-
-export function registerDiscordBackgroundTask(
-  event,
-  promise,
-  {
-    isVercel = Boolean(process.env.VERCEL),
-    vercelWaitUntilImpl = vercelWaitUntil,
-  } = {},
-) {
-  let registered = false
-  if (typeof event?.waitUntil === 'function') {
-    event.waitUntil(promise)
-    registered = true
-  }
-
-  if (isVercel) {
-    vercelWaitUntilImpl(promise)
-    registered = true
-  }
-
-  if (!registered) {
+export function registerDiscordBackgroundTask(event, promise) {
+  // Nitro exposes the platform hook (including Vercel's) on the request.
+  // H3's event.waitUntil silently does nothing when that hook is absent.
+  if (typeof event.req.waitUntil !== 'function') {
     throw new Error('This server runtime does not support background request work.')
   }
+  event.waitUntil(promise)
 }

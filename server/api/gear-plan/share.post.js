@@ -1,8 +1,9 @@
-import { defineEventHandler } from 'h3'
+import { defineHandler } from 'nitro/h3'
 import { getAuth, getDatabase } from '../../utils/auth.js'
 import {
   requireGearPlanSameOrigin,
   requireGearPlanUserId,
+  setGearPlanCacheHeaders,
 } from '../../utils/gear-plan-api.js'
 import {
   getPublicBuildShareOutcome,
@@ -10,7 +11,6 @@ import {
   publicBuildOutcome,
   publishGearPlan,
   readPublicBuildShareBody,
-  setPublicBuildCacheHeaders,
   writePublicBuildOutcome,
 } from '../../utils/public-build-api.js'
 
@@ -20,8 +20,8 @@ export function createGearPlanSharePostHandler({
   getDatabaseInstance = getDatabase,
   writeOutcome = writePublicBuildOutcome,
 } = {}) {
-  return defineEventHandler(async (event) => {
-    setPublicBuildCacheHeaders(event, { privateResponse: true })
+  return defineHandler(async (event) => {
+    setGearPlanCacheHeaders(event)
 
     try {
       const auth = getAuthInstance()

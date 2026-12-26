@@ -1,10 +1,4 @@
-import {
-  createError,
-  defineEventHandler,
-  getHeader,
-  getRequestURL,
-  readRawBody,
-} from 'h3'
+import { defineHandler, HTTPError } from 'nitro/h3'
 import {
   downloadDiscordAttachment,
   editOriginalDiscordResponse,
@@ -38,19 +32,16 @@ const singleDeadlineMs = 15_000
 const batchDeadlineMs = 45_000
 const discordEditDeadlineMs = 15_000
 
-export default defineEventHandler(async (event) => {
+export default defineHandler(async (event) => {
   const applicationId = process.env.DISCORD_APPLICATION_ID
   const publicKey = process.env.DISCORD_PUBLIC_KEY
   if (!applicationId || !publicKey) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: 'Discord interactions are not configured.',
-    })
+    throw new HTTPError('Discord interactions are not configured.', { status: 500 })
   }
 
-  const signature = getHeader(event, 'x-signature-ed25519')
-  const timestamp = getHeader(event, 'x-signature-timestamp')
-  const rawBody = await readRawBody(event, false)
+  const signature = event.req.headers.get('x-signature-ed25519')
+  const timestamp = event.req.headers.get('x-signature-timestamp')
+  const rawBody = Buffer.from(await event.req.arrayBuffer())
   const isVerified = await verifyDiscordRequest({
     body: rawBody,
     signature,
@@ -58,10 +49,7 @@ export default defineEventHandler(async (event) => {
     publicKey,
   })
   if (!isVerified) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Invalid Discord request signature.',
-    })
+    throw new HTTPError('Invalid Discord request signature.', { status: 401 })
   }
 
   let interaction
@@ -69,17 +57,11 @@ export default defineEventHandler(async (event) => {
     interaction = JSON.parse(rawBody.toString('utf8'))
   }
   catch {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Invalid Discord interaction payload.',
-    })
+    throw new HTTPError('Invalid Discord interaction payload.', { status: 400 })
   }
 
   if (String(interaction.application_id || '') !== applicationId) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Discord application ID does not match.',
-    })
+    throw new HTTPError('Discord application ID does not match.', { status: 401 })
   }
 
   if (interaction.type === discordInteractionType.ping) {
@@ -161,10 +143,7 @@ export default defineEventHandler(async (event) => {
     backgroundCancelled = true
     lease.release(unstarted)
     discordInteractionReplayGuard.release(interactionId)
-    throw createError({
-      statusCode: 500,
-      statusMessage: error.message,
-    })
+    throw new HTTPError(error.message, { status: 500 })
   }
 
   discordInteractionReplayGuard.setResponse(interactionId, response)
@@ -186,8 +165,6 @@ export async function processGearScoreInteraction({
   renderGearSnapshotBufferImpl,
   downloadDiscordAttachmentImpl = downloadDiscordAttachment,
   editOriginalDiscordResponseImpl = editOriginalDiscordResponse,
-  loadSnapshotItemImageImpl = loadSnapshotItemImage,
-  loadSnapshotFontImpl = loadSnapshotFont,
   signal = AbortSignal.timeout(attachments.length > 1 ? batchDeadlineMs : singleDeadlineMs),
 }) {
   const startedAt = Date.now()
@@ -236,17 +213,10 @@ export async function processGearScoreInteraction({
     if (results.length === 1 && results[0].evaluation && !signal.aborted) {
       const { snapshotPayload } = results[0].evaluation
       try {
-        const [itemImageBuffer, geistFontBuffers] = await Promise.all([
-          loadSnapshotItemImageImpl(snapshotPayload),
-          loadSnapshotFontImpl(),
-        ])
         const renderSnapshot = renderGearSnapshotBufferImpl
           || (await import('../../utils/gear-snapshot.js')).renderGearSnapshotBuffer
         signal.throwIfAborted()
-        const file = await renderSnapshot(snapshotPayload, {
-          ...(itemImageBuffer ? { itemImageBuffer } : {}),
-          ...(geistFontBuffers?.length ? { geistFontBuffers } : {}),
-        })
+        const file = await renderSnapshot(snapshotPayload)
         if (!signal.aborted) response.file = file
       }
       catch (error) {
@@ -274,31 +244,6 @@ export async function processGearScoreInteraction({
   }
 }
 
-async function loadSnapshotItemImage(snapshotPayload) {
-  const itemImageKey = String(snapshotPayload?.itemImageKey || '').split('/').pop()
-  if (!itemImageKey) {
-    return null
-  }
-
-  const itemImage = await useStorage('assets:gear-images').getItemRaw(itemImageKey)
-  if (!itemImage) {
-    return null
-  }
-
-  return Buffer.from(itemImage)
-}
-
-async function loadSnapshotFont() {
-  const storage = useStorage('assets:snapshot-fonts')
-  const fontBuffers = await Promise.all(
-    [400, 500, 600, 700, 800, 900].map(async (weight) => {
-      const font = await storage.getItemRaw(`geist-latin-${weight}-normal.woff2`)
-      return font ? Buffer.from(font) : null
-    }),
-  )
-  return fontBuffers.filter(Boolean)
-}
-
 export function scheduleDiscordBackgroundTask(task, schedule = setTimeout) {
   return new Promise((resolve) => {
     schedule(resolve, 0)
@@ -315,7 +260,7 @@ function getPublicSiteUrl(event) {
       : `https://${configuredUrl}`
   }
 
-  return getRequestURL(event).origin
+  return event.url.origin
 }
 
 function logDiscordJob(outcome, startedAt, error) {

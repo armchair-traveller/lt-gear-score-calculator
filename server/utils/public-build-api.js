@@ -1,14 +1,9 @@
-import {
-  createError,
-  getRequestHeader,
-  isError,
-  setResponseHeader,
-} from 'h3'
+import { HTTPError } from 'nitro/h3'
 import { eq } from 'drizzle-orm'
 import { user } from '../db/auth-schema.js'
 import { gearPlan } from '../db/gear-plan-schema.js'
 import { gearPlanShare } from '../db/gear-plan-share-schema.js'
-import { formatGearPlanSnapshot, readRequestBodyWithLimit } from './gear-plan-api.js'
+import { formatGearPlanSnapshot, readPlannerJson } from './gear-plan-api.js'
 
 export const publicBuildEmptyCode = 'PUBLIC_BUILD_EMPTY'
 export const publicBuildNotFoundCode = 'PUBLIC_BUILD_NOT_FOUND'
@@ -38,15 +33,6 @@ export function writePublicBuildOutcome(outcome) {
   }
 
   console.info(`[public-build] ${outcome}`)
-}
-
-export function setPublicBuildCacheHeaders(event, { privateResponse = false } = {}) {
-  setResponseHeader(
-    event,
-    'cache-control',
-    privateResponse ? 'private, no-store' : 'no-store',
-  )
-  setResponseHeader(event, 'pragma', 'no-cache')
 }
 
 export function normalizePublicBuildSlugBase(displayName) {
@@ -86,9 +72,8 @@ export function isValidPublicBuildSlug(slug) {
 }
 
 function createPublicBuildEmptyError() {
-  return createError({
-    statusCode: 409,
-    statusMessage: 'Add gear to the saved cloud plan before sharing it.',
+  return new HTTPError('Add gear to the saved cloud plan before sharing it.', {
+    status: 409,
     data: {
       code: publicBuildEmptyCode,
     },
@@ -96,9 +81,8 @@ function createPublicBuildEmptyError() {
 }
 
 function createPublicBuildNotFoundError() {
-  return createError({
-    statusCode: 404,
-    statusMessage: 'Public build not found.',
+  return new HTTPError('Public build not found.', {
+    status: 404,
     data: {
       code: publicBuildNotFoundCode,
     },
@@ -106,83 +90,27 @@ function createPublicBuildNotFoundError() {
 }
 
 export function normalizePublicBuildRouteError(error) {
-  if (isError(error)) {
+  if (HTTPError.isError(error)) {
     return error
   }
 
-  return createError({
-    statusCode: 503,
-    statusMessage: 'Public builds are temporarily unavailable.',
+  return new HTTPError('Public builds are temporarily unavailable.', {
+    status: 503,
     data: {
       code: publicBuildUnavailableCode,
     },
   })
 }
 
-function createPublicBuildShareBodyTooLargeError() {
-  return createError({
-    statusCode: 413,
-    statusMessage: 'Public build share request is too large.',
-  })
-}
-
 export async function readPublicBuildShareBody(event) {
-  const contentType = getRequestHeader(event, 'content-type') || ''
-  if (contentType.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
-    throw createError({
-      statusCode: 415,
-      statusMessage: 'Public build sharing must use application/json.',
-    })
-  }
-
-  const contentLength = getRequestHeader(event, 'content-length')
-  if (
-    contentLength
-    && Number.isFinite(Number(contentLength))
-    && Number(contentLength) > publicBuildShareBodyLimitBytes
-  ) {
-    throw createPublicBuildShareBodyTooLargeError()
-  }
-
-  let rawBody
-  try {
-    rawBody = await readRequestBodyWithLimit(event, publicBuildShareBodyLimitBytes)
-  }
-  catch (error) {
-    if (isError(error) && error.statusCode === 413) {
-      throw createPublicBuildShareBodyTooLargeError()
-    }
-    throw error
-  }
-
-  if (!rawBody || rawBody.byteLength === 0) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Public build share body is required.',
-    })
-  }
-
-  let body
-  try {
-    body = JSON.parse(rawBody.toString('utf8'))
-  }
-  catch {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Public build share request contains invalid JSON.',
-    })
-  }
-
+  const body = await readPlannerJson(event, publicBuildShareBodyLimitBytes, 'Public build share request')
   if (
     !body
     || typeof body !== 'object'
     || Array.isArray(body)
     || Object.keys(body).length > 0
   ) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Public build share body must be an empty JSON object.',
-    })
+    throw new HTTPError('Public build share body must be an empty JSON object.', { status: 400 })
   }
 
   return body
@@ -353,10 +281,10 @@ export async function readPublicGearPlan(db, slug) {
 }
 
 export function getPublicBuildShareOutcome(error) {
-  if (error?.statusCode === 401) {
+  if (error?.status === 401) {
     return publicBuildOutcome.shareAuthRequired
   }
-  if (error?.statusCode === 403) {
+  if (error?.status === 403) {
     return publicBuildOutcome.shareOriginRejected
   }
   if (error?.data?.code === publicBuildEmptyCode) {

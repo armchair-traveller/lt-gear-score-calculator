@@ -1,4 +1,4 @@
-import { defineEventHandler } from 'h3'
+import { defineHandler } from 'nitro/h3'
 import { getAuth, getDatabase } from '../utils/auth.js'
 import {
   normalizeGearPlanRouteError,
@@ -11,7 +11,7 @@ export function createGearPlanGetHandler({
   getAuthInstance = getAuth,
   getDatabaseInstance = getDatabase,
 } = {}) {
-  return defineEventHandler(async (event) => {
+  return defineHandler(async (event) => {
     setGearPlanCacheHeaders(event)
 
     try {

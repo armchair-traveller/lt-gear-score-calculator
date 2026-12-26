@@ -185,24 +185,6 @@ export async function validateGearImage({ buffer, mimeType } = {}) {
   }
 }
 
-export function getMultipartFields(parts = []) {
-  return (Array.isArray(parts) ? parts : []).reduce((fields, part) => {
-    if (!part.name) {
-      return fields
-    }
-
-    fields[part.name] = part.filename
-      ? {
-          data: part.data,
-          type: part.type || 'application/octet-stream',
-          filename: part.filename,
-        }
-      : { value: String(part.data || '') }
-
-    return fields
-  }, {})
-}
-
 function toBuffer(value) {
   if (Buffer.isBuffer(value)) {
     return value

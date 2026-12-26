@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { testUtils } from 'better-auth/plugins'
 import { eq } from 'drizzle-orm'
 import { migrate } from 'drizzle-orm/libsql/migrator'
-import { createApp, toWebHandler } from 'h3'
+import { H3 } from 'nitro/h3'
 import { createPublicBuildGetHandler } from '../server/api/build/[slug].get.js'
 import { createGearPlanSharePostHandler } from '../server/api/gear-plan/share.post.js'
 import { createGearPlanPutHandler } from '../server/api/gear-plan.put.js'
@@ -59,14 +59,13 @@ async function createTestContext() {
   })
   const outcomes = []
 
-  const shareApp = createApp()
-  shareApp.use(createGearPlanSharePostHandler({
+  const app = new H3()
+  app.post('/api/gear-plan/share', createGearPlanSharePostHandler({
     getAuthInstance: () => auth,
     getDatabaseInstance: () => db,
     writeOutcome: outcome => outcomes.push(outcome),
   }))
-  const putApp = createApp()
-  putApp.use(createGearPlanPutHandler({
+  app.put('/api/gear-plan', createGearPlanPutHandler({
     getAuthInstance: () => auth,
     getDatabaseInstance: () => db,
   }))
@@ -76,8 +75,7 @@ async function createTestContext() {
     client,
     db,
     outcomes,
-    putFetch: toWebHandler(putApp),
-    shareFetch: toWebHandler(shareApp),
+    fetch: app.fetch,
   }
 }
 
@@ -132,13 +130,12 @@ function putRequest(fetch, login, plan, expectedRevision = 0) {
 }
 
 function publicBuildRequest({ db, slug, writeOutcome = () => {} }) {
-  const app = createApp()
-  app.use(createPublicBuildGetHandler({
+  const app = new H3()
+  app.get('/api/build/:slug', createPublicBuildGetHandler({
     getDatabaseInstance: () => db,
-    getSlug: () => slug,
     writeOutcome,
   }))
-  return toWebHandler(app)(
+  return app.fetch(
     new Request(`http://localhost:3000/api/build/${encodeURIComponent(slug)}`),
   )
 }
@@ -168,21 +165,21 @@ test('share API requires auth, exact origin, JSON, and an empty object', async (
     name: 'Share Validation',
   })
 
-  const anonymousResponse = await shareRequest(context.shareFetch, { headers: {} })
+  const anonymousResponse = await shareRequest(context.fetch, { headers: {} })
   assert.equal(anonymousResponse.status, 401)
   assert.equal(anonymousResponse.headers.get('cache-control'), 'private, no-store')
 
-  const wrongOrigin = await shareRequest(context.shareFetch, login, {
+  const wrongOrigin = await shareRequest(context.fetch, login, {
     headers: { origin: 'https://attacker.example' },
   })
   assert.equal(wrongOrigin.status, 403)
 
-  const wrongContentType = await shareRequest(context.shareFetch, login, {
+  const wrongContentType = await shareRequest(context.fetch, login, {
     headers: { 'content-type': 'text/plain' },
   })
   assert.equal(wrongContentType.status, 415)
 
-  const missingBody = await context.shareFetch(new Request(
+  const missingBody = await context.fetch(new Request(
     'http://localhost:3000/api/gear-plan/share',
     {
       method: 'POST',
@@ -194,15 +191,15 @@ test('share API requires auth, exact origin, JSON, and an empty object', async (
   ))
   assert.equal(missingBody.status, 400)
 
-  const invalidJson = await shareRequest(context.shareFetch, login, { body: '{' })
+  const invalidJson = await shareRequest(context.fetch, login, { body: '{' })
   assert.equal(invalidJson.status, 400)
 
-  const extraFields = await shareRequest(context.shareFetch, login, {
+  const extraFields = await shareRequest(context.fetch, login, {
     body: JSON.stringify({ userId: 'someone-else' }),
   })
   assert.equal(extraFields.status, 400)
 
-  const oversized = await shareRequest(context.shareFetch, login, {
+  const oversized = await shareRequest(context.fetch, login, {
     body: JSON.stringify({ padding: 'x'.repeat(publicBuildShareBodyLimitBytes) }),
   })
   assert.equal(oversized.status, 413)
@@ -225,17 +222,17 @@ test('share API rejects absent or empty plans and hides corrupt storage', async 
     name: 'Empty Public Owner',
   })
 
-  const absentResponse = await shareRequest(context.shareFetch, login)
+  const absentResponse = await shareRequest(context.fetch, login)
   assert.equal(absentResponse.status, 409)
   assert.equal((await absentResponse.json()).data.code, 'PUBLIC_BUILD_EMPTY')
 
   const emptyWrite = await putRequest(
-    context.putFetch,
+    context.fetch,
     login,
     { version: 1, slots: {} },
   )
   assert.equal(emptyWrite.status, 200)
-  const emptyResponse = await shareRequest(context.shareFetch, login)
+  const emptyResponse = await shareRequest(context.fetch, login)
   assert.equal(emptyResponse.status, 409)
   assert.equal((await emptyResponse.json()).data.code, 'PUBLIC_BUILD_EMPTY')
 
@@ -243,7 +240,7 @@ test('share API rejects absent or empty plans and hides corrupt storage', async 
     .update(schema.gearPlan)
     .set({ plan: { version: 999, slots: {} } })
     .where(eq(schema.gearPlan.userId, 'empty-public-owner'))
-  const invalidResponse = await shareRequest(context.shareFetch, login)
+  const invalidResponse = await shareRequest(context.fetch, login)
   assert.equal(invalidResponse.status, 503)
   assert.equal((await invalidResponse.json()).data.code, 'PUBLIC_BUILD_UNAVAILABLE')
   assert.equal(invalidResponse.headers.get('cache-control'), 'private, no-store')
@@ -262,17 +259,17 @@ test('share API allocates stable collision suffixes and is idempotent', async (t
   })
 
   assert.equal(
-    (await putRequest(context.putFetch, firstLogin, createValidPlan(1))).status,
+    (await putRequest(context.fetch, firstLogin, createValidPlan(1))).status,
     200,
   )
   assert.equal(
-    (await putRequest(context.putFetch, secondLogin, createValidPlan(2))).status,
+    (await putRequest(context.fetch, secondLogin, createValidPlan(2))).status,
     200,
   )
 
   const [firstConcurrentShare, secondConcurrentShare] = await Promise.all([
-    shareRequest(context.shareFetch, firstLogin),
-    shareRequest(context.shareFetch, firstLogin),
+    shareRequest(context.fetch, firstLogin),
+    shareRequest(context.fetch, firstLogin),
   ])
   assert.equal(firstConcurrentShare.status, 200)
   assert.equal(secondConcurrentShare.status, 200)
@@ -283,7 +280,7 @@ test('share API allocates stable collision suffixes and is idempotent', async (t
     path: '/build/same-display-name',
   })
 
-  const secondPublicationResponse = await shareRequest(context.shareFetch, secondLogin)
+  const secondPublicationResponse = await shareRequest(context.fetch, secondLogin)
   assert.equal(secondPublicationResponse.status, 200)
   assert.deepEqual(await secondPublicationResponse.json(), {
     slug: 'same-display-name-2',
@@ -294,7 +291,7 @@ test('share API allocates stable collision suffixes and is idempotent', async (t
     .update(schema.user)
     .set({ name: 'A Completely Different Name' })
     .where(eq(schema.user.id, 'collision-owner-a'))
-  const afterRename = await shareRequest(context.shareFetch, firstLogin)
+  const afterRename = await shareRequest(context.fetch, firstLogin)
   assert.equal(afterRename.status, 200)
   assert.deepEqual(await afterRename.json(), firstPublication)
 
@@ -315,8 +312,8 @@ test('anonymous public read returns the live plan and only public owner fields',
     image: 'https://cdn.discordapp.com/avatars/visible/avatar.png',
   })
   const initialPlan = createValidPlan(1)
-  assert.equal((await putRequest(context.putFetch, login, initialPlan)).status, 200)
-  const shareResponse = await shareRequest(context.shareFetch, login)
+  assert.equal((await putRequest(context.fetch, login, initialPlan)).status, 200)
+  const shareResponse = await shareRequest(context.fetch, login)
   const { slug } = await shareResponse.json()
 
   const readOutcomes = []
@@ -367,10 +364,10 @@ test('public builds never emit an owner-controlled avatar URL', async (t) => {
     image: 'https://tracker.example/pixel.png?viewer=public-build',
   })
   assert.equal(
-    (await putRequest(context.putFetch, login, createValidPlan())).status,
+    (await putRequest(context.fetch, login, createValidPlan())).status,
     200,
   )
-  const { slug } = await (await shareRequest(context.shareFetch, login)).json()
+  const { slug } = await (await shareRequest(context.fetch, login)).json()
 
   const response = await publicBuildRequest({ db: context.db, slug })
   assert.equal(response.status, 200)
@@ -390,7 +387,12 @@ test('public read hides lookup details and normalizes corrupt or failed storage'
     const response = await publicBuildRequest({ db: context.db, slug })
     assert.equal(response.status, 404)
     assert.equal(response.headers.get('cache-control'), 'private, no-store')
-    assert.equal((await response.json()).data.code, 'PUBLIC_BUILD_NOT_FOUND')
+    assert.equal(response.headers.get('referrer-policy'), 'no-referrer')
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+    assert.equal(response.headers.get('x-frame-options'), 'DENY')
+    const error = await response.json()
+    assert.equal(error.status, 404)
+    assert.equal(error.data.code, 'PUBLIC_BUILD_NOT_FOUND')
   }
 
   const login = await createLogin(context.auth, {
@@ -398,10 +400,10 @@ test('public read hides lookup details and normalizes corrupt or failed storage'
     name: 'Corrupt Public Owner',
   })
   assert.equal(
-    (await putRequest(context.putFetch, login, createValidPlan())).status,
+    (await putRequest(context.fetch, login, createValidPlan())).status,
     200,
   )
-  const { slug } = await (await shareRequest(context.shareFetch, login)).json()
+  const { slug } = await (await shareRequest(context.fetch, login)).json()
   await context.db
     .update(schema.gearPlan)
     .set({ plan: { version: 999, slots: {} } })
@@ -435,8 +437,8 @@ test('share database failures return a private no-store unavailable response', a
   })
 
   const outcomes = []
-  const app = createApp()
-  app.use(createGearPlanSharePostHandler({
+  const app = new H3()
+  app.post('/api/gear-plan/share', createGearPlanSharePostHandler({
     getAuthInstance: () => context.auth,
     getDatabaseInstance: () => ({
       select() {
@@ -445,7 +447,7 @@ test('share database failures return a private no-store unavailable response', a
     }),
     writeOutcome: outcome => outcomes.push(outcome),
   }))
-  const response = await shareRequest(toWebHandler(app), login)
+  const response = await shareRequest(app.fetch, login)
   assert.equal(response.status, 503)
   assert.equal(response.headers.get('cache-control'), 'private, no-store')
   const body = await response.json()

@@ -4,6 +4,7 @@ import {
   createCanvas,
   loadImage,
 } from '@napi-rs/canvas'
+import gears, { getGearImageKey, getGearPieceNames } from '../app/utils/gear.js'
 import {
   drawGearSnapshot,
   gearSnapshotAssets,
@@ -19,8 +20,8 @@ import {
 } from '../server/utils/gear-snapshot.js'
 
 // Canvas caches fallback fonts on the first text measurement, even across canvases.
-test.before(async () => {
-  assert.equal(await registerServerSnapshotFonts(), true)
+test.before(() => {
+  assert.equal(registerServerSnapshotFonts(), true)
 })
 
 function createSnapshotPayload(lineCount = 5) {
@@ -130,19 +131,23 @@ test('rating snapshot keeps mixed levels and both ends of projected ranges', () 
   assert.ok(labels.includes('2.25–2.34%'))
 })
 
-test('Node snapshot renderer creates a PNG and resolves a known local item asset', async () => {
-  assert.match(getGearSnapshotItemAssetUrl('Chestplate_9999.png').pathname, /Chestplate_9999\.png$/)
-  for (const piece of ['Direct', 'Hybrid', 'Summon', 'Stone']) {
-    const url = getGearSnapshotItemAssetUrl(`${piece}_sLv10.png`)
-    const image = await loadImage(url.pathname)
-    assert.equal(image.width, 128)
-    assert.equal(image.height, 128)
+test('each gear piece resolves to its own local snapshot artwork', async () => {
+  for (const type of Object.keys(gears)) {
+    for (const piece of getGearPieceNames(type)) {
+      const key = getGearImageKey(type, piece)
+      const url = getGearSnapshotItemAssetUrl(key)
+      assert.equal(url?.href, new URL(`../app/assets/${key}`, import.meta.url).href, key)
+      const image = await loadServerSnapshotImage(url)
+      assert.equal(image.width, 128, key)
+      assert.equal(image.height, 128, key)
+    }
   }
   assert.equal(getGearSnapshotItemAssetUrl('../background.png'), null)
+  assert.equal(getGearSnapshotItemAssetUrl('toString'), null)
+})
 
-  const buffer = await renderGearSnapshotBuffer(createSnapshotPayload(), {
-    heroImage: null,
-  })
+test('Node snapshot renderer creates a PNG with the bundled artwork and fonts', async () => {
+  const buffer = await renderGearSnapshotBuffer(createSnapshotPayload())
 
   assert.ok(Buffer.isBuffer(buffer))
   assert.ok(buffer.length > 50_000)

@@ -1,11 +1,4 @@
-import {
-  appendResponseHeader,
-  createError,
-  getRequestHeader,
-  getRequestHeaders,
-  isError,
-  setResponseHeader,
-} from 'h3'
+import { assertBodySize, HTTPError } from 'nitro/h3'
 import { and, eq } from 'drizzle-orm'
 import {
   GearPlanValidationError,
@@ -21,42 +14,33 @@ export const gearPlanUnavailableCode = 'GEAR_PLAN_UNAVAILABLE'
 export const gearPlanBodyLimitBytes = 32 * 1024
 
 export function setGearPlanCacheHeaders(event) {
-  setResponseHeader(event, 'cache-control', 'private, no-store')
-  setResponseHeader(event, 'pragma', 'no-cache')
+  for (const headers of [event.res.headers, event.res.errHeaders]) {
+    headers.set('cache-control', 'private, no-store')
+    headers.set('pragma', 'no-cache')
+  }
+  event.res.errHeaders.set('referrer-policy', 'no-referrer')
+  event.res.errHeaders.set('x-content-type-options', 'nosniff')
+  event.res.errHeaders.set('x-frame-options', 'DENY')
 }
 
 export function normalizeGearPlanRouteError(error) {
-  if (isError(error)) {
+  if (HTTPError.isError(error)) {
     return error
   }
 
-  return createError({
-    statusCode: 503,
-    statusMessage: 'Cloud planner is temporarily unavailable.',
+  return new HTTPError('Cloud planner is temporarily unavailable.', {
+    status: 503,
     data: {
       code: gearPlanUnavailableCode,
     },
   })
 }
 
-function appendSessionCookies(event, headers) {
-  if (!headers) {
-    return
-  }
-
-  const cookies = typeof headers.getSetCookie === 'function'
-    ? headers.getSetCookie()
-    : []
-  for (const cookie of cookies) {
-    appendResponseHeader(event, 'set-cookie', cookie)
-  }
-}
-
 export async function requireGearPlanUserId(event, auth) {
   let result
   try {
     result = await auth.api.getSession({
-      headers: new Headers(getRequestHeaders(event)),
+      headers: event.req.headers,
       query: {
         disableCookieCache: true,
       },
@@ -64,23 +48,22 @@ export async function requireGearPlanUserId(event, auth) {
     })
   }
   catch {
-    throw createError({
-      statusCode: 503,
-      statusMessage: 'Account data is temporarily unavailable.',
+    throw new HTTPError('Account data is temporarily unavailable.', {
+      status: 503,
       data: {
         code: gearPlanUnavailableCode,
       },
     })
   }
 
-  appendSessionCookies(event, result.headers)
+  for (const cookie of result.headers.getSetCookie()) {
+    event.res.headers.append('set-cookie', cookie)
+    event.res.errHeaders.append('set-cookie', cookie)
+  }
 
   const userId = result.response?.user?.id
   if (typeof userId !== 'string' || !userId) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Sign in to use cloud planner storage.',
-    })
+    throw new HTTPError('Sign in to use cloud planner storage.', { status: 401 })
   }
 
   return userId
@@ -88,259 +71,35 @@ export async function requireGearPlanUserId(event, auth) {
 
 export function requireGearPlanSameOrigin(event, auth, expectedOrigin) {
   const trustedOrigin = expectedOrigin || new URL(auth.options.baseURL).origin
-  if (getRequestHeader(event, 'origin') !== trustedOrigin) {
-    throw createError({
-      statusCode: 403,
-      statusMessage: 'Cross-origin planner updates are not allowed.',
-    })
+  if (event.req.headers.get('origin') !== trustedOrigin) {
+    throw new HTTPError('Cross-origin planner updates are not allowed.', { status: 403 })
   }
 }
 
-function createGearPlanBodyTooLargeError() {
-  return createError({
-    statusCode: 413,
-    statusMessage: 'Planner update is too large.',
-  })
-}
+export async function readPlannerJson(event, maxBytes, label) {
+  const contentType = event.req.headers.get('content-type') || ''
+  if (contentType.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
+    throw new HTTPError(`${label} must use application/json.`, { status: 415 })
+  }
 
-function toBodyChunk(value) {
-  if (Buffer.isBuffer(value)) {
-    return value
+  assertBodySize(event, maxBytes)
+  const rawBody = await event.req.text()
+  if (!rawBody) {
+    throw new HTTPError(`${label} body is required.`, { status: 400 })
   }
-  if (typeof value === 'string') {
-    return Buffer.from(value, 'utf8')
-  }
-  if (value instanceof ArrayBuffer) {
-    return Buffer.from(value)
-  }
-  if (ArrayBuffer.isView(value)) {
-    return Buffer.from(value.buffer, value.byteOffset, value.byteLength)
-  }
-  return Buffer.from(value)
-}
-
-function assertBodyChunkFits(totalBytes, chunk, maxBytes) {
-  const nextTotal = totalBytes + chunk.byteLength
-  if (nextTotal > maxBytes) {
-    throw createGearPlanBodyTooLargeError()
-  }
-  return nextTotal
-}
-
-async function readWebBodyWithLimit(stream, maxBytes) {
-  const reader = stream.getReader()
-  const chunks = []
-  let totalBytes = 0
 
   try {
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) {
-        break
-      }
-
-      const chunk = toBodyChunk(value)
-      try {
-        totalBytes = assertBodyChunkFits(totalBytes, chunk, maxBytes)
-      }
-      catch (error) {
-        await reader.cancel().catch(() => {})
-        throw error
-      }
-      chunks.push(chunk)
-    }
+    return JSON.parse(rawBody)
   }
-  finally {
-    reader.releaseLock()
+  catch {
+    throw new HTTPError(`${label} contains invalid JSON.`, { status: 400 })
   }
-
-  return Buffer.concat(chunks, totalBytes)
-}
-
-async function readAsyncBodyWithLimit(stream, maxBytes) {
-  const iterator = stream[Symbol.asyncIterator]()
-  const chunks = []
-  let totalBytes = 0
-
-  while (true) {
-    const { done, value } = await iterator.next()
-    if (done) {
-      break
-    }
-
-    const chunk = toBodyChunk(value)
-    try {
-      totalBytes = assertBodyChunkFits(totalBytes, chunk, maxBytes)
-    }
-    catch (error) {
-      await iterator.return?.()
-      throw error
-    }
-    chunks.push(chunk)
-  }
-
-  return Buffer.concat(chunks, totalBytes)
-}
-
-function readNodeBodyWithLimit(request, maxBytes) {
-  return new Promise((resolve, reject) => {
-    const chunks = []
-    let totalBytes = 0
-    let settled = false
-
-    function removeReadListeners() {
-      request.off('data', onData)
-      request.off('end', onEnd)
-      request.off('error', onError)
-    }
-
-    function finishDrain() {
-      request.off('end', finishDrain)
-      request.off('close', finishDrain)
-      request.off('error', onDrainError)
-    }
-
-    function onDrainError() {
-      finishDrain()
-    }
-
-    function drainRemainingBody() {
-      request.once('end', finishDrain)
-      request.once('close', finishDrain)
-      request.on('error', onDrainError)
-      request.resume()
-    }
-
-    function onData(value) {
-      const chunk = toBodyChunk(value)
-      const nextTotal = totalBytes + chunk.byteLength
-      if (nextTotal > maxBytes) {
-        settled = true
-        removeReadListeners()
-        drainRemainingBody()
-        reject(createGearPlanBodyTooLargeError())
-        return
-      }
-
-      totalBytes = nextTotal
-      chunks.push(chunk)
-    }
-
-    function onEnd() {
-      if (settled) {
-        return
-      }
-      settled = true
-      removeReadListeners()
-      resolve(Buffer.concat(chunks, totalBytes))
-    }
-
-    function onError(error) {
-      if (settled) {
-        return
-      }
-      settled = true
-      removeReadListeners()
-      reject(error)
-    }
-
-    request.on('data', onData)
-    request.once('end', onEnd)
-    request.once('error', onError)
-  })
-}
-
-async function readMaterializedBodyWithLimit(source, maxBytes) {
-  const value = await source
-  if (value === undefined || value === null) {
-    return undefined
-  }
-  if (typeof value.getReader === 'function') {
-    return readWebBodyWithLimit(value, maxBytes)
-  }
-  if (typeof value[Symbol.asyncIterator] === 'function') {
-    return readAsyncBodyWithLimit(value, maxBytes)
-  }
-
-  let bodyValue = value
-  if (value.constructor === Object) {
-    bodyValue = JSON.stringify(value)
-  }
-  else if (value instanceof URLSearchParams) {
-    bodyValue = value.toString()
-  }
-
-  const body = toBodyChunk(bodyValue)
-  if (body.byteLength > maxBytes) {
-    throw createGearPlanBodyTooLargeError()
-  }
-  return body
-}
-
-export async function readRequestBodyWithLimit(event, maxBytes) {
-  const request = event.node?.req
-  const rawBodySymbol = Symbol.for('h3RawBody')
-  const materializedBody = event._requestBody
-    ?? event.web?.request?.body
-    ?? request?.[rawBodySymbol]
-    ?? request?.rawBody
-    ?? request?.body
-
-  if (materializedBody !== undefined && materializedBody !== null) {
-    return readMaterializedBodyWithLimit(materializedBody, maxBytes)
-  }
-  if (!request) {
-    return undefined
-  }
-  if (request.readableEnded) {
-    return Buffer.alloc(0)
-  }
-
-  return readNodeBodyWithLimit(request, maxBytes)
 }
 
 export async function readGearPlanPutBody(event) {
-  const contentType = getRequestHeader(event, 'content-type') || ''
-  if (contentType.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
-    throw createError({
-      statusCode: 415,
-      statusMessage: 'Planner updates must use application/json.',
-    })
-  }
-
-  const contentLength = getRequestHeader(event, 'content-length')
-  if (
-    contentLength
-    && Number.isFinite(Number(contentLength))
-    && Number(contentLength) > gearPlanBodyLimitBytes
-  ) {
-    throw createGearPlanBodyTooLargeError()
-  }
-
-  const rawBody = await readRequestBodyWithLimit(event, gearPlanBodyLimitBytes)
-  if (!rawBody || rawBody.byteLength === 0) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Planner update body is required.',
-    })
-  }
-
-  let body
-  try {
-    body = JSON.parse(rawBody.toString('utf8'))
-  }
-  catch {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Planner update contains invalid JSON.',
-    })
-  }
-
+  const body = await readPlannerJson(event, gearPlanBodyLimitBytes, 'Planner update')
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Planner update body is invalid.',
-    })
+    throw new HTTPError('Planner update body is invalid.', { status: 400 })
   }
 
   const expectedRevision = body.expectedRevision
@@ -349,10 +108,7 @@ export async function readGearPlanPutBody(event) {
     || expectedRevision < 0
     || expectedRevision >= Number.MAX_SAFE_INTEGER
   ) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Planner revision is invalid.',
-    })
+    throw new HTTPError('Planner revision is invalid.', { status: 400 })
   }
 
   let plan
@@ -364,9 +120,8 @@ export async function readGearPlanPutBody(event) {
       throw error
     }
 
-    throw createError({
-      statusCode: 422,
-      statusMessage: gearPlanValidationMessage,
+    throw new HTTPError(gearPlanValidationMessage, {
+      status: 422,
       data: {
         code: gearPlanValidationCode,
       },
@@ -469,9 +224,8 @@ export async function writeGearPlanSnapshot({
   }
 
   const cloud = await readGearPlanSnapshot(db, userId)
-  throw createError({
-    statusCode: 409,
-    statusMessage: 'Cloud planner changed in another session.',
+  throw new HTTPError('Cloud planner changed in another session.', {
+    status: 409,
     data: {
       code: gearPlanConflictCode,
       cloud,

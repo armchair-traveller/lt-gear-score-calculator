@@ -4,6 +4,7 @@ import {
   sign,
 } from 'node:crypto'
 import test from 'node:test'
+import { H3Event } from 'nitro/h3'
 import { scheduleDiscordBackgroundTask } from '../server/api/discord/interactions.post.js'
 import { registerDiscordBackgroundTask } from '../server/utils/discord-background.js'
 import {
@@ -103,33 +104,20 @@ test('hashes Discord user IDs into stable non-reversible safety identifiers', ()
   assert.notEqual(first, getDiscordSafetyIdentifier('user-123', 'another-application'))
 })
 
-test('registers one background promise with both H3 and Vercel lifecycles', () => {
+test('registers a background promise once through the Nitro request lifecycle', () => {
   const calls = []
   const task = Promise.resolve()
-  registerDiscordBackgroundTask(
-    {
-      waitUntil(promise) {
-        calls.push(['h3', promise])
-      },
-    },
-    task,
-    {
-      isVercel: true,
-      vercelWaitUntilImpl(promise) {
-        calls.push(['vercel', promise])
-      },
-    },
-  )
+  const request = new Request('http://localhost/api/discord/interactions')
+  request.waitUntil = promise => calls.push(promise)
 
-  assert.deepEqual(calls, [
-    ['h3', task],
-    ['vercel', task],
-  ])
+  registerDiscordBackgroundTask(new H3Event(request), task)
+  assert.deepEqual(calls, [task])
 })
 
 test('rejects a runtime with no background lifecycle support', () => {
+  const event = new H3Event(new Request('http://localhost/api/discord/interactions'))
   assert.throws(
-    () => registerDiscordBackgroundTask({}, Promise.resolve(), { isVercel: false }),
+    () => registerDiscordBackgroundTask(event, Promise.resolve()),
     /does not support background request work/,
   )
 })

@@ -1,4 +1,4 @@
-import { defineEventHandler, toWebRequest } from 'h3'
+import { defineHandler } from 'nitro/h3'
 import { getAuth } from '../../utils/auth.js'
 
 export function createAuthEventHandler(getAuthInstance = getAuth) {
@@ -6,8 +6,8 @@ export function createAuthEventHandler(getAuthInstance = getAuth) {
     throw new TypeError('getAuthInstance must be a function.')
   }
 
-  return defineEventHandler((event) => {
-    return getAuthInstance().handler(toWebRequest(event))
+  return defineHandler((event) => {
+    return getAuthInstance().handler(event.req)
   })
 }
 

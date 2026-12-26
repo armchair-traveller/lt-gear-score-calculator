@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { testUtils } from 'better-auth/plugins'
 import { eq } from 'drizzle-orm'
 import { migrate } from 'drizzle-orm/libsql/migrator'
-import { createApp, toWebHandler } from 'h3'
+import { H3 } from 'nitro/h3'
 import { createAuthEventHandler } from '../server/api/auth/[...all].js'
 import { createDatabase } from '../server/db/client.js'
 import * as schema from '../server/db/schema.js'
@@ -35,14 +35,14 @@ async function createTestAuth({
     plugins: [testUtils()],
   })
 
-  const app = createApp()
-  app.use(createAuthEventHandler(() => auth))
+  const app = new H3()
+  app.all('/api/auth/**', createAuthEventHandler(() => auth))
 
   return {
     auth,
     client,
     db,
-    fetch: toWebHandler(app),
+    fetch: app.fetch,
   }
 }
 
@@ -124,10 +124,10 @@ test('Better Auth sessions resolve, expire, and revoke through the H3 route', as
     createdAt: new Date(),
     updatedAt: new Date(),
   })
-  const discordAccount = await context.internalAdapter.findAccountByProviderId(
-    '987654321098765432',
-    'discord',
-  )
+  const discordAccount = await context.internalAdapter.findAccountByKey({
+    accountId: '987654321098765432',
+    providerId: 'discord',
+  })
   assert.equal(discordAccount.accountId, '987654321098765432')
   assert.equal(discordAccount.providerId, 'discord')
   assert.equal(discordAccount.userId, 'better-auth-user')

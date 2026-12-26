@@ -5,10 +5,6 @@ import {
 } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import {
-  createApp,
-  toWebHandler,
-} from 'h3'
 import discordInteractionHandler from '../server/api/discord/interactions.post.js'
 import { discordJobLimiter } from '../server/utils/discord-rate-limit.js'
 import { discordInteractionReplayGuard, getDiscordSafetyIdentifier } from '../server/utils/discord-request.js'
@@ -37,9 +33,6 @@ test('Discord interaction route verifies and answers a signed PING', async () =>
   process.env.DISCORD_PUBLIC_KEY = publicKeyHex
 
   try {
-    const app = createApp()
-    app.use(discordInteractionHandler)
-    const handle = toWebHandler(app)
     const response = await handle(new Request(
       'http://localhost/api/discord/interactions',
       {
@@ -99,7 +92,6 @@ test('Discord interaction route verifies and answers a signed PING', async () =>
 test('duplicate signed commands keep the original deferred response semantics', async () => {
   const previousApplicationId = process.env.DISCORD_APPLICATION_ID
   const previousPublicKey = process.env.DISCORD_PUBLIC_KEY
-  const previousVercel = process.env.VERCEL
   const originalFetch = globalThis.fetch
   const fixture = createSignedGearScoreCommand({
     applicationId: '987654321',
@@ -110,7 +102,6 @@ test('duplicate signed commands keep the original deferred response semantics', 
 
   process.env.DISCORD_APPLICATION_ID = fixture.applicationId
   process.env.DISCORD_PUBLIC_KEY = fixture.publicKeyHex
-  delete process.env.VERCEL
   discordInteractionReplayGuard.reset()
   discordJobLimiter.reset()
   globalThis.fetch = async (url, options = {}) => {
@@ -127,14 +118,8 @@ test('duplicate signed commands keep the original deferred response semantics', 
   }
 
   try {
-    const app = createApp()
-    app.use((event) => {
-      event.waitUntil = promise => backgroundTasks.push(promise)
-    })
-    app.use(discordInteractionHandler)
-    const handle = toWebHandler(app)
-    const first = await handle(fixture.createRequest())
-    const duplicate = await handle(fixture.createRequest())
+    const first = await handle(fixture.createRequest(), backgroundTasks)
+    const duplicate = await handle(fixture.createRequest(), backgroundTasks)
 
     assert.equal(first.status, 200)
     assert.equal(duplicate.status, 200)
@@ -152,7 +137,6 @@ test('duplicate signed commands keep the original deferred response semantics', 
     discordJobLimiter.reset()
     restoreEnvironmentVariable('DISCORD_APPLICATION_ID', previousApplicationId)
     restoreEnvironmentVariable('DISCORD_PUBLIC_KEY', previousPublicKey)
-    restoreEnvironmentVariable('VERCEL', previousVercel)
   }
 })
 
@@ -168,7 +152,6 @@ test('signed picker scores duplicates once, keeps partial results and appends to
     DISCORD_APPLICATION_ID: fixture.applicationId,
     DISCORD_PUBLIC_KEY: fixture.publicKeyHex,
     NUXT_PUBLIC_SITE_URL: 'https://latale.example',
-    VERCEL: undefined,
   }
   for (const [name, value] of Object.entries(env)) {
     const previous = process.env[name]
@@ -194,14 +177,8 @@ test('signed picker scores duplicates once, keeps partial results and appends to
     edits.push({ url, ...JSON.parse(body) })
     return Response.json({})
   })
-  const app = createApp()
-  app.use((event) => {
-    event.waitUntil = promise => tasks.push(promise)
-  })
-  app.use(discordInteractionHandler)
-  const handle = toWebHandler(app)
   async function send(id, type, data, extra = {}) {
-    const response = await handle(fixture.createRequest({ id, type, data, token: id, ...extra }))
+    const response = await handle(fixture.createRequest({ id, type, data, token: id, ...extra }), tasks)
     assert.equal(response.status, 200)
     return response.json()
   }
@@ -282,7 +259,6 @@ test('signed picker scores duplicates once, keeps partial results and appends to
 test('duplicate limiter rejections replay the original immediate response', async () => {
   const previousApplicationId = process.env.DISCORD_APPLICATION_ID
   const previousPublicKey = process.env.DISCORD_PUBLIC_KEY
-  const previousVercel = process.env.VERCEL
   const originalFetch = globalThis.fetch
   const fixture = createSignedGearScoreCommand({
     applicationId: '246813579',
@@ -292,7 +268,6 @@ test('duplicate limiter rejections replay the original immediate response', asyn
 
   process.env.DISCORD_APPLICATION_ID = fixture.applicationId
   process.env.DISCORD_PUBLIC_KEY = fixture.publicKeyHex
-  delete process.env.VERCEL
   discordInteractionReplayGuard.reset()
   discordJobLimiter.reset()
   globalThis.fetch = async () => {
@@ -303,15 +278,8 @@ test('duplicate limiter rejections replay the original immediate response', asyn
     assert.equal(discordJobLimiter.acquire('blocker-1').ok, true)
     assert.equal(discordJobLimiter.acquire('blocker-2').ok, true)
 
-    const app = createApp()
-    app.use((event) => {
-      event.waitUntil = promise => backgroundTasks.push(promise)
-    })
-    app.use(discordInteractionHandler)
-    const handle = toWebHandler(app)
-
-    const first = await handle(fixture.createRequest())
-    const duplicate = await handle(fixture.createRequest())
+    const first = await handle(fixture.createRequest(), backgroundTasks)
+    const duplicate = await handle(fixture.createRequest(), backgroundTasks)
     const firstPayload = await first.json()
     const duplicatePayload = await duplicate.json()
 
@@ -329,14 +297,12 @@ test('duplicate limiter rejections replay the original immediate response', asyn
     discordJobLimiter.reset()
     restoreEnvironmentVariable('DISCORD_APPLICATION_ID', previousApplicationId)
     restoreEnvironmentVariable('DISCORD_PUBLIC_KEY', previousPublicKey)
-    restoreEnvironmentVariable('VERCEL', previousVercel)
   }
 })
 
 test('failed background registration cancels work and releases the replay claim', async () => {
   const previousApplicationId = process.env.DISCORD_APPLICATION_ID
   const previousPublicKey = process.env.DISCORD_PUBLIC_KEY
-  const previousVercel = process.env.VERCEL
   const originalFetch = globalThis.fetch
   const fixture = createSignedGearScoreCommand({
     applicationId: '135792468',
@@ -346,7 +312,6 @@ test('failed background registration cancels work and releases the replay claim'
 
   process.env.DISCORD_APPLICATION_ID = fixture.applicationId
   process.env.DISCORD_PUBLIC_KEY = fixture.publicKeyHex
-  delete process.env.VERCEL
   discordInteractionReplayGuard.reset()
   discordJobLimiter.reset()
   globalThis.fetch = async () => {
@@ -355,9 +320,7 @@ test('failed background registration cancels work and releases the replay claim'
   }
 
   try {
-    const app = createApp()
-    app.use(discordInteractionHandler)
-    const response = await toWebHandler(app)(fixture.createRequest())
+    const response = await handle(fixture.createRequest())
 
     assert.equal(response.status, 500)
     await new Promise(resolve => setTimeout(resolve, 10))
@@ -374,9 +337,13 @@ test('failed background registration cancels work and releases the replay claim'
     discordJobLimiter.reset()
     restoreEnvironmentVariable('DISCORD_APPLICATION_ID', previousApplicationId)
     restoreEnvironmentVariable('DISCORD_PUBLIC_KEY', previousPublicKey)
-    restoreEnvironmentVariable('VERCEL', previousVercel)
   }
 })
+
+function handle(request, tasks) {
+  if (tasks) request.waitUntil = promise => tasks.push(promise)
+  return discordInteractionHandler.fetch(request)
+}
 
 function createSignedGearScoreCommand({
   applicationId,

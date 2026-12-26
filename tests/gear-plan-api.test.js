@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { testUtils } from 'better-auth/plugins'
 import { eq } from 'drizzle-orm'
 import { migrate } from 'drizzle-orm/libsql/migrator'
-import { createApp, toWebHandler } from 'h3'
+import { H3 } from 'nitro/h3'
 import { createGearPlanGetHandler } from '../server/api/gear-plan.get.js'
 import { createGearPlanPutHandler } from '../server/api/gear-plan.put.js'
 import { createDatabase } from '../server/db/client.js'
@@ -50,13 +50,12 @@ async function createTestContext() {
     plugins: [testUtils()],
   })
 
-  const getApp = createApp()
-  getApp.use(createGearPlanGetHandler({
+  const app = new H3()
+  app.get('/api/gear-plan', createGearPlanGetHandler({
     getAuthInstance: () => auth,
     getDatabaseInstance: () => db,
   }))
-  const putApp = createApp()
-  putApp.use(createGearPlanPutHandler({
+  app.put('/api/gear-plan', createGearPlanPutHandler({
     getAuthInstance: () => auth,
     getDatabaseInstance: () => db,
   }))
@@ -65,8 +64,7 @@ async function createTestContext() {
     auth,
     client,
     db,
-    getFetch: toWebHandler(getApp),
-    putFetch: toWebHandler(putApp),
+    fetch: app.fetch,
   }
 }
 
@@ -109,21 +107,21 @@ test('gear plan API requires a Better Auth session and isolates ownership', asyn
   const context = await createTestContext()
   t.after(() => context.client.close())
 
-  const anonymousResponse = await request(context.getFetch)
+  const anonymousResponse = await request(context.fetch)
   assert.equal(anonymousResponse.status, 401)
   assert.equal(anonymousResponse.headers.get('cache-control'), 'private, no-store')
 
   const ownerLogin = await createLogin(context.auth, 'plan-owner')
   const otherLogin = await createLogin(context.auth, 'plan-other')
 
-  const invalidSessionResponse = await request(context.getFetch, {
+  const invalidSessionResponse = await request(context.fetch, {
     headers: {
       cookie: 'better-auth.session_token=invalid-session-token',
     },
   })
   assert.equal(invalidSessionResponse.status, 401)
 
-  const emptyResponse = await request(context.getFetch, {
+  const emptyResponse = await request(context.fetch, {
     headers: ownerLogin.headers,
   })
   assert.equal(emptyResponse.status, 200)
@@ -135,7 +133,7 @@ test('gear plan API requires a Better Auth session and isolates ownership', asyn
   })
 
   const plan = createValidPlan()
-  const writeResponse = await putRequest(context.putFetch, ownerLogin, {
+  const writeResponse = await putRequest(context.fetch, ownerLogin, {
     plan,
     expectedRevision: 0,
     userId: 'plan-other',
@@ -147,7 +145,7 @@ test('gear plan API requires a Better Auth session and isolates ownership', asyn
   assert.equal(written.revision, 1)
   assert.ok(Number.isFinite(Date.parse(written.updatedAt)))
 
-  const ownerResponse = await request(context.getFetch, {
+  const ownerResponse = await request(context.fetch, {
     headers: ownerLogin.headers,
   })
   assert.deepEqual(await ownerResponse.json(), written)
@@ -156,13 +154,13 @@ test('gear plan API requires a Better Auth session and isolates ownership', asyn
     .update(schema.session)
     .set({ expiresAt: new Date(Date.now() + (5 * 24 * 60 * 60 * 1_000)) })
     .where(eq(schema.session.id, ownerLogin.session.id))
-  const refreshingResponse = await request(context.getFetch, {
+  const refreshingResponse = await request(context.fetch, {
     headers: ownerLogin.headers,
   })
   assert.equal(refreshingResponse.status, 200)
   assert.ok(refreshingResponse.headers.getSetCookie().length > 0)
 
-  const otherResponse = await request(context.getFetch, {
+  const otherResponse = await request(context.fetch, {
     headers: otherLogin.headers,
   })
   assert.deepEqual(await otherResponse.json(), {
@@ -175,7 +173,7 @@ test('gear plan API requires a Better Auth session and isolates ownership', asyn
     .update(schema.session)
     .set({ expiresAt: new Date(Date.now() - 1_000) })
     .where(eq(schema.session.id, otherLogin.session.id))
-  const expiredSessionResponse = await request(context.getFetch, {
+  const expiredSessionResponse = await request(context.fetch, {
     headers: otherLogin.headers,
   })
   assert.equal(expiredSessionResponse.status, 401)
@@ -187,7 +185,7 @@ test('gear plan PUT enforces same-origin JSON, size, and strict validation', asy
   t.after(() => context.client.close())
   const login = await createLogin(context.auth, 'validated-owner')
 
-  const wrongOrigin = await request(context.putFetch, {
+  const wrongOrigin = await request(context.fetch, {
     method: 'PUT',
     headers: authenticatedHeaders(login, {
       'content-type': 'application/json',
@@ -197,7 +195,7 @@ test('gear plan PUT enforces same-origin JSON, size, and strict validation', asy
   })
   assert.equal(wrongOrigin.status, 403)
 
-  const wrongContentType = await request(context.putFetch, {
+  const wrongContentType = await request(context.fetch, {
     method: 'PUT',
     headers: authenticatedHeaders(login, {
       'content-type': 'text/plain',
@@ -207,7 +205,7 @@ test('gear plan PUT enforces same-origin JSON, size, and strict validation', asy
   })
   assert.equal(wrongContentType.status, 415)
 
-  const invalidJsonResponse = await request(context.putFetch, {
+  const invalidJsonResponse = await request(context.fetch, {
     method: 'PUT',
     headers: authenticatedHeaders(login, {
       'content-type': 'application/json',
@@ -219,7 +217,7 @@ test('gear plan PUT enforces same-origin JSON, size, and strict validation', asy
 
   const invalidPlan = createValidPlan()
   invalidPlan.slots['[sLv5] Accessories::Cloak'].statInput[0] = '1'
-  const invalidResponse = await putRequest(context.putFetch, login, {
+  const invalidResponse = await putRequest(context.fetch, login, {
     plan: invalidPlan,
     expectedRevision: 0,
   })
@@ -233,7 +231,7 @@ test('gear plan PUT enforces same-origin JSON, size, and strict validation', asy
     padding: 'x'.repeat(gearPlanBodyLimitBytes),
   })
   assert.ok(Buffer.byteLength(oversizedBody) > gearPlanBodyLimitBytes)
-  const oversizedResponse = await request(context.putFetch, {
+  const oversizedResponse = await request(context.fetch, {
     method: 'PUT',
     headers: authenticatedHeaders(login, {
       'content-type': 'application/json',
@@ -242,6 +240,18 @@ test('gear plan PUT enforces same-origin JSON, size, and strict validation', asy
     body: oversizedBody,
   })
   assert.equal(oversizedResponse.status, 413)
+
+  const underreportedResponse = await request(context.fetch, {
+    method: 'PUT',
+    headers: authenticatedHeaders(login, {
+      'content-length': '1',
+      'content-type': 'application/json',
+      origin: 'http://localhost:3000',
+    }),
+    body: oversizedBody,
+  })
+  assert.equal(underreportedResponse.status, 413)
+  assert.equal(underreportedResponse.headers.get('cache-control'), 'private, no-store')
 
   const availableChunkCount = 100
   let chunkCount = 0
@@ -272,13 +282,13 @@ test('gear plan PUT enforces same-origin JSON, size, and strict validation', asy
     },
   )
   assert.equal(chunkedRequest.headers.has('content-length'), false)
-  const chunkedResponse = await context.putFetch(chunkedRequest)
+  const chunkedResponse = await context.fetch(chunkedRequest)
   assert.equal(chunkedResponse.status, 413)
   assert.equal(chunkedResponse.headers.get('cache-control'), 'private, no-store')
   assert.equal(streamCancelled, true)
   assert.ok(chunkCount < availableChunkCount)
 
-  const declaredOversizedResponse = await request(context.putFetch, {
+  const declaredOversizedResponse = await request(context.fetch, {
     method: 'PUT',
     headers: authenticatedHeaders(login, {
       'content-length': String(gearPlanBodyLimitBytes + 1),
@@ -302,7 +312,7 @@ test('gear plan PUT enforces same-origin JSON, size, and strict validation', asy
     ),
   })
   assert.equal(Buffer.byteLength(exactBody), gearPlanBodyLimitBytes)
-  const exactLimitResponse = await request(context.putFetch, {
+  const exactLimitResponse = await request(context.fetch, {
     method: 'PUT',
     headers: authenticatedHeaders(login, {
       'content-type': 'application/json',
@@ -318,8 +328,8 @@ test('gear plan database failures return a private no-store 503', async (t) => {
   t.after(() => context.client.close())
   const login = await createLogin(context.auth, 'failed-database-owner')
 
-  const app = createApp()
-  app.use(createGearPlanGetHandler({
+  const app = new H3()
+  app.get('/api/gear-plan', createGearPlanGetHandler({
     getAuthInstance: () => context.auth,
     getDatabaseInstance: () => ({
       select() {
@@ -328,7 +338,7 @@ test('gear plan database failures return a private no-store 503', async (t) => {
     }),
   }))
 
-  const response = await request(toWebHandler(app), {
+  const response = await request(app.fetch, {
     headers: login.headers,
   })
   assert.equal(response.status, 503)
@@ -343,7 +353,7 @@ test('gear plan PUT uses atomic revisions, returns conflicts, and persists reset
   t.after(() => context.client.close())
   const login = await createLogin(context.auth, 'revision-owner')
 
-  const initialResponse = await putRequest(context.putFetch, login, {
+  const initialResponse = await putRequest(context.fetch, login, {
     plan: createValidPlan(1),
     expectedRevision: 0,
   })
@@ -351,11 +361,11 @@ test('gear plan PUT uses atomic revisions, returns conflicts, and persists reset
   assert.equal((await initialResponse.json()).revision, 1)
 
   const [firstUpdate, secondUpdate] = await Promise.all([
-    putRequest(context.putFetch, login, {
+    putRequest(context.fetch, login, {
       plan: createValidPlan(2),
       expectedRevision: 1,
     }),
-    putRequest(context.putFetch, login, {
+    putRequest(context.fetch, login, {
       plan: createValidPlan(3),
       expectedRevision: 1,
     }),
@@ -372,7 +382,7 @@ test('gear plan PUT uses atomic revisions, returns conflicts, and persists reset
   assert.equal(conflictBody.data.cloud.revision, 2)
   assert.ok(conflictBody.data.cloud.plan)
 
-  const resetResponse = await putRequest(context.putFetch, login, {
+  const resetResponse = await putRequest(context.fetch, login, {
     plan: { version: 1, slots: {} },
     expectedRevision: 2,
   })
@@ -381,7 +391,7 @@ test('gear plan PUT uses atomic revisions, returns conflicts, and persists reset
   assert.deepEqual(reset.plan, { version: 1, slots: {} })
   assert.equal(reset.revision, 3)
 
-  const readResponse = await request(context.getFetch, {
+  const readResponse = await request(context.fetch, {
     headers: login.headers,
   })
   assert.deepEqual(await readResponse.json(), reset)

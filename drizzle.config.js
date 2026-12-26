@@ -1,6 +1,9 @@
-import { config as loadEnv } from 'dotenv'
+import { existsSync } from 'node:fs'
+import { loadEnvFile } from 'node:process'
 
-loadEnv({ path: '.env.local', quiet: true })
+if (existsSync('.env.local')) {
+  loadEnvFile('.env.local')
+}
 
 export default {
   schema: './server/db/schema.js',

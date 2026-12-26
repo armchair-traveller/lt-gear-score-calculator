@@ -38,16 +38,8 @@ test('imports, evaluates, renders, and edits the same Discord response', async (
       calls.push(['evaluate', input])
       return evaluation
     },
-    loadSnapshotItemImageImpl: async (payload) => {
-      calls.push(['asset', payload])
-      return Buffer.from('item')
-    },
-    loadSnapshotFontImpl: async () => {
-      calls.push(['font'])
-      return [Buffer.from('font')]
-    },
-    renderGearSnapshotBufferImpl: async (payload, options) => {
-      calls.push(['render', payload, options])
+    renderGearSnapshotBufferImpl: async (payload) => {
+      calls.push(['render', payload])
       return Buffer.from('snapshot')
     },
     editOriginalDiscordResponseImpl: async (input) => {
@@ -61,15 +53,14 @@ test('imports, evaluates, renders, and edits the same Discord response', async (
     pieceType: 'Helmet',
   })
   assert.equal(calls[1][0], 'evaluate')
-  assert.deepEqual(calls[4][2], {
-    itemImageBuffer: Buffer.from('item'),
-    geistFontBuffers: [Buffer.from('font')],
-  })
-  assert.equal(calls[5][1].applicationId, 'application')
-  assert.equal(calls[5][1].interactionToken, 'token')
-  assert.deepEqual(calls[5][1].file, Buffer.from('snapshot'))
-  assert.match(calls[5][1].content, /72%/)
-  const [open, add] = calls[5][1].components[0].components
+  assert.deepEqual(calls[2], ['render', evaluation.snapshotPayload])
+  const [action, edit] = calls[3]
+  assert.equal(action, 'edit')
+  assert.equal(edit.applicationId, 'application')
+  assert.equal(edit.interactionToken, 'token')
+  assert.deepEqual(edit.file, Buffer.from('snapshot'))
+  assert.match(edit.content, /72%/)
+  const [open, add] = edit.components[0].components
   assert.equal(open.label, 'Open in the calculator')
   assert.equal(open.url, 'https://latale.example/?it=abc')
   assert.equal(add.custom_id, 'gear-score:add')
@@ -89,7 +80,6 @@ test('edits the deferred response with guidance when evaluation fails', async ()
       mimeType: 'image/png',
     }),
     importGearImageImpl: async () => ({ imported: true }),
-    loadSnapshotFontImpl: async () => null,
     evaluateImportedGearImpl: () => {
       const error = new Error('review')
       error.code = 'lines_need_review'
@@ -140,8 +130,6 @@ function createProcessOptions({
       buffer: imageBuffer,
       mimeType: 'image/png',
     }),
-    loadSnapshotItemImageImpl: async () => null,
-    loadSnapshotFontImpl: async () => null,
     renderGearSnapshotBufferImpl: async () => Buffer.from('snapshot'),
     editOriginalDiscordResponseImpl: async () => {},
     ...overrides,

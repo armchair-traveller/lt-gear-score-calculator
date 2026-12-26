@@ -1,30 +1,31 @@
-import { createError, defineEventHandler, readMultipartFormData } from 'h3'
+import { assertBodySize, defineHandler, HTTPError, readBody } from 'nitro/h3'
 import {
   GearImageImportError,
-  getMultipartFields,
   importGearImage,
+  maxGearImageBytes,
 } from '../utils/gear-image-import-service.js'
 
-export default defineEventHandler(async (event) => {
-  const parts = await readMultipartFormData(event)
-  const fields = getMultipartFields(parts)
-  const image = fields.image
+// Allow room for the multipart headers, boundaries and equipment hints.
+const maxMultipartBytes = maxGearImageBytes + 64 * 1024
+
+export default defineHandler(async (event) => {
+  assertBodySize(event, maxMultipartBytes)
+  const { image, gearType, pieceType } = await readBody(event, { type: 'formData' })
 
   try {
     return await importGearImage({
-      buffer: image?.data,
+      buffer: image instanceof File ? await image.arrayBuffer() : undefined,
       mimeType: image?.type,
       gearHint: {
-        gearType: fields.gearType?.value,
-        pieceType: fields.pieceType?.value,
+        gearType: typeof gearType === 'string' ? gearType : undefined,
+        pieceType: typeof pieceType === 'string' ? pieceType : undefined,
       },
     })
   }
   catch (error) {
     if (error instanceof GearImageImportError) {
-      throw createError({
-        statusCode: error.statusCode,
-        statusMessage: error.message,
+      throw new HTTPError(error.message, {
+        status: error.statusCode,
         data: {
           code: error.code,
           ...(error.details ? { details: error.details } : {}),
